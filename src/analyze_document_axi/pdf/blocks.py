@@ -1,0 +1,172 @@
+"""Block formation (design D4): pure functions over the reader's lines, no PDF library.
+
+Rules, applied per page to MuPDF's lines in order:
+1. whitespace-only lines are dropped;
+2. each MuPDF block is split into runs of lines with the same mono-ness; a non-mono run is a block;
+3. adjacent mono runs merge into one code block when they overlap horizontally and the gap is at
+   most `MAX_CODE_GAP` line heights; empty lines are rebuilt from the vertical gap;
+4. code indentation is rebuilt from the line's x position;
+5. a code block is marked "geometry" when 3 or 4 added anything or any of its lines was joined
+   from several fragments with gaps rebuilt from positions (`RawLine.rebuilt`), else "text-layer";
+6. `order` is the block's index on its page; `font` is the dominant line font by characters;
+7. a line whose `group` is a key of `tables` is a marker for a table found by `pdf/tables.py`: it
+   forms a block of its own, kind "table", with `text` = the marker's text (one row per line, cells
+   split by tabs), `lines` = the rows and `table` = the mapping's value. It never merges with a
+   neighbouring run, so a table between two code runs keeps them two code blocks.
+
+Rows of fragments on one baseline are joined before this module, by `pdf/rows.py`; a mixed row of
+mono and other fragments arrives here as one non-mono line and stays inside its text block.
+"""
+
+import math
+import statistics
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+from analyze_document_axi.contracts import Block, FontInfo, Table, block_id
+from analyze_document_axi.pdf.reader import RawLine
+
+MAX_CODE_GAP = 2.5  # line heights between two mono runs that still form one code block
+
+
+@dataclass(frozen=True)
+class _Run:
+    mono: bool
+    lines: tuple[RawLine, ...]
+    table: Table | None = None  # set for the run of a table marker line
+
+
+def form_blocks(
+    page: int,
+    lines: Sequence[RawLine],
+    pdf_sha256: str,
+    tables: Mapping[int, Table] | None = None,
+) -> list[Block]:
+    """Blocks of one page in order, with ids from `contracts.block_id`.
+
+    `tables` maps the `group` of a marker line to its table (see rule 7); `None` means no tables.
+    """
+    kept = [line for line in lines if line.text.strip()]
+    runs = _merge_code_runs(_split_runs(kept, tables or {}))
+    blocks: list[Block] = []
+    for order, run in enumerate(runs):
+        if run.table is not None:
+            text, whitespace = run.lines[0].text, None
+        elif run.mono:
+            text, whitespace = _code_text(run.lines)
+        else:
+            text, whitespace = "\n".join(line.text for line in run.lines), None
+        bbox = _union(run.lines)
+        blocks.append(
+            {
+                "id": block_id(pdf_sha256, page, order, bbox),
+                "page": page,
+                "order": order,
+                "kind": "table" if run.table is not None else "code" if run.mono else "text",
+                "bbox": bbox,
+                "text": text,
+                "lines": text.count("\n") + 1,
+                "font": _dominant_font(run.lines),
+                "furniture": None,
+                "level": None,
+                "section": None,
+                "whitespace": whitespace,
+                "table": run.table,
+            }
+        )
+    return blocks
+
+
+def _split_runs(lines: Sequence[RawLine], tables: Mapping[int, Table]) -> list[_Run]:
+    """Rule 2: a new run starts when the MuPDF block or the mono-ness changes; rule 7: a marker
+    line is a run of its own."""
+    runs: list[_Run] = []
+    current: list[RawLine] = []
+    for line in lines:
+        if line.group in tables:
+            if current:
+                runs.append(_Run(current[-1].mono, tuple(current)))
+                current = []
+            runs.append(_Run(False, (line,), tables[line.group]))
+            continue
+        if current and (line.group != current[-1].group or line.mono != current[-1].mono):
+            runs.append(_Run(current[-1].mono, tuple(current)))
+            current = []
+        current.append(line)
+    if current:
+        runs.append(_Run(current[-1].mono, tuple(current)))
+    return runs
+
+
+def _merge_code_runs(runs: Sequence[_Run]) -> list[_Run]:
+    """Rule 3: merge neighbouring mono runs that overlap horizontally and sit close together."""
+    merged: list[_Run] = []
+    for run in runs:
+        if merged and merged[-1].mono and run.mono and _belong_together(merged[-1], run):
+            merged[-1] = _Run(True, merged[-1].lines + run.lines)
+        else:
+            merged.append(run)
+    return merged
+
+
+def _belong_together(previous: _Run, run: _Run) -> bool:
+    last, first = previous.lines[-1], run.lines[0]
+    px0, _, px1, _ = _union(previous.lines)
+    nx0, _, nx1, _ = _union(run.lines)
+    if min(px1, nx1) <= max(px0, nx0):
+        return False
+    if first.bbox[1] <= last.bbox[1]:  # not below the previous line: another column or a re-start
+        return False
+    height = _line_height(previous.lines + run.lines)
+    return first.bbox[1] - last.bbox[3] <= MAX_CODE_GAP * height
+
+
+def _code_text(lines: Sequence[RawLine]) -> tuple[str, Literal["text-layer", "geometry"]]:
+    """Rules 3-5: join code lines, rebuilding blank lines and indentation from geometry."""
+    height = _line_height(lines)
+    width = statistics.median((ln.bbox[2] - ln.bbox[0]) / len(ln.text) for ln in lines)
+    left = min(ln.bbox[0] for ln in lines)
+    rebuilt = any(line.rebuilt for line in lines)
+    out: list[str] = []
+    previous: RawLine | None = None
+    for line in lines:
+        if previous is not None:
+            blanks = max(0, _round_half_up((line.bbox[1] - previous.bbox[3]) / height))
+            if blanks:
+                rebuilt = True
+                out.extend([""] * blanks)
+        indent = _round_half_up((line.bbox[0] - left) / width) if width > 0 else 0
+        if indent > 0:
+            rebuilt = True
+        out.append(" " * max(0, indent) + line.text)
+        previous = line
+    return "\n".join(out), "geometry" if rebuilt else "text-layer"
+
+
+def _round_half_up(value: float) -> int:
+    return math.floor(value + 0.5)
+
+
+def _line_height(lines: Sequence[RawLine]) -> float:
+    return statistics.median(ln.bbox[3] - ln.bbox[1] for ln in lines) or 1.0
+
+
+def _union(lines: Sequence[RawLine]) -> list[float]:
+    """Bounding box of the lines in PDF points, rounded to 1 decimal (D3)."""
+    return [
+        round(min(ln.bbox[0] for ln in lines), 1),
+        round(min(ln.bbox[1] for ln in lines), 1),
+        round(max(ln.bbox[2] for ln in lines), 1),
+        round(max(ln.bbox[3] for ln in lines), 1),
+    ]
+
+
+def _dominant_font(lines: Sequence[RawLine]) -> FontInfo:
+    """The (name, size, bold, mono) holding the most characters; the first wins a tie."""
+    weight: dict[tuple[str, float, bool, bool], int] = {}
+    for ln in lines:
+        key = (ln.font, ln.size, ln.bold, ln.mono)
+        weight[key] = weight.get(key, 0) + len(ln.text.strip())
+    name, size, bold, mono = max(weight, key=lambda key: weight[key])
+    return {"name": name, "size": size, "bold": bold, "mono": mono}

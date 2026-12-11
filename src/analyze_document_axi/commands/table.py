@@ -1,0 +1,260 @@
+"""`table <job> [block-id]`: list the tables of an indexed PDF, or read one with a box per cell."""
+
+import argparse
+from typing import Any
+
+from analyze_document_axi.contracts import (
+    DEFAULT_MAX_TOKENS,
+    EXTRACT_SCHEMA,
+    Block,
+    CliError,
+    Payload,
+    Table,
+    TableCell,
+    column_keys,
+    est_tokens,
+)
+from analyze_document_axi.output import BIN, command_line
+from analyze_document_axi.store import Job, open_job
+from analyze_document_axi.view import (
+    bbox_text,
+    document,
+    format_cursor,
+    int_at_least,
+    parse_cursor,
+)
+
+SUMMARY = "List the tables of an indexed PDF, or read one table cell by cell"
+DEFAULT_LIMIT = 200
+COLUMNS_WIDTH = 60  # characters of the `columns` field in the list
+
+_EXAMPLES = f"""\
+examples:
+  {BIN} table 3f2a9c01
+  {BIN} table 3f2a9c01 b4e1c0a97d21
+  {BIN} table 3f2a9c01 b4e1c0a97d21 --cursor c212.15
+"""
+
+
+def configure(parser: argparse.ArgumentParser) -> None:
+    parser.epilog = _EXAMPLES
+    parser.description = (
+        "Without a block id: list the tables in document order. With the full block id of a "
+        "table: its cells, one row per header or data row, each with row, column, box and text."
+    )
+    parser.add_argument("job", help="job id or a unique prefix of at least 4 characters")
+    parser.add_argument(
+        "block_id", nargs="?", default=None, help="full id of a table block (see `table <job>`)"
+    )
+    parser.add_argument(
+        "--cursor",
+        default=None,
+        metavar="C",
+        help="continue after the rows shown by an earlier output (its `next` value)",
+    )
+    parser.add_argument(
+        "--limit",
+        type=int_at_least(1),
+        default=None,
+        metavar="N",
+        help=f"tables to list (default {DEFAULT_LIMIT}; list form only)",
+    )
+    parser.add_argument(
+        "--offset",
+        type=int_at_least(0),
+        default=None,
+        metavar="N",
+        help="tables to skip (default 0; list form only)",
+    )
+
+
+def run(args: argparse.Namespace) -> Payload:
+    block_id: str | None = args.block_id
+    if block_id is None:
+        if args.cursor is not None:
+            raise CliError(
+                "--cursor needs a table block id",
+                help=[f"Run `{BIN} table {args.job}` to list the tables and their ids"],
+                code=2,
+            )
+        return _list(args)
+    if args.limit is not None or args.offset is not None:
+        raise CliError(
+            "--limit and --offset page the list of tables; they cannot be combined with a block id",
+            help=[f"Run `{BIN} table {args.job} --limit 10` to page the list of tables"],
+            code=2,
+        )
+    cursor = parse_cursor(args.cursor, "table") if args.cursor is not None else None
+    return _one(args, block_id, cursor)
+
+
+# --- list form -----------------------------------------------------------------------------------
+
+
+def _columns_text(table: Table) -> str:
+    text = " | ".join(column_keys(table))
+    return text if len(text) <= COLUMNS_WIDTH else text[: COLUMNS_WIDTH - 3] + "..."
+
+
+def _list(args: argparse.Namespace) -> Payload:
+    job = open_job(args.job)
+    manifest = job.manifest()
+    limit: int = DEFAULT_LIMIT if args.limit is None else args.limit
+    offset: int = 0 if args.offset is None else args.offset
+    found = [
+        (b, t) for b in job.blocks() if b["kind"] == "table" and (t := b.get("table")) is not None
+    ]
+    data: dict[str, Any] = {
+        "job": job.id,
+        "file": manifest["source"]["name"],
+        "source": str(job.path("blocks").absolute()),
+    }
+    if not found:
+        data["message"] = "0 tables found (no block of this document is a table)"
+        help_lines = [f"Run `{BIN} page {job.id} --page 1` to read the first page"]
+        if manifest["extract_schema"] < EXTRACT_SCHEMA:
+            help_lines.append(
+                f"Run `{BIN} index <pdf> --force` to extract it again with table detection"
+            )
+        return Payload(data=data, help=help_lines)
+    chosen = found[offset : offset + limit]
+    if not chosen:
+        data["message"] = f"0 tables from offset {offset} ({len(found)} in total)"
+        return Payload(
+            data=data, help=[f"Run `{BIN} table {job.id}` to start from the first table"]
+        )
+    data["tables"] = [
+        {
+            "id": b["id"],
+            "page": b["page"],
+            "rows": t["rows"],
+            "cols": t["cols"],
+            "columns": _columns_text(t),
+        }
+        for b, t in chosen
+    ]
+    first = chosen[0][0]
+    help_lines = [
+        f"Run `{BIN} table {job.id} {first['id']}` to read that table cell by cell",
+        f"Run `{BIN} page {job.id} --page {first['page']}` to read its page",
+    ]
+    return Payload(data=data, rows_key="tables", total=len(found), offset=offset, help=help_lines)
+
+
+# --- one table -----------------------------------------------------------------------------------
+
+
+def _find(job: Job, block_id: str) -> tuple[int, Block, Table]:
+    """(global block index, block, table) of a table block; anything else is an error (1)."""
+    for index, block in enumerate(job.blocks()):
+        if block["id"] != block_id:
+            continue
+        table = block.get("table")
+        if block["kind"] != "table" or table is None:
+            raise CliError(
+                f"block {block_id} is a {block['kind']} block, not a table",
+                help=[
+                    f"Run `{BIN} page {job.id} --page {block['page']}` to read its page",
+                    f"Run `{BIN} table {job.id}` to list the tables",
+                ],
+            )
+        return index, block, table
+    raise CliError(
+        f"no block with the id {block_id} in job {job.id} (the whole id is needed)",
+        help=[f"Run `{BIN} table {job.id}` to list the tables and their ids"],
+    )
+
+
+def _rows_of(table: Table) -> list[list[TableCell]]:
+    """The cells of each row, in column order; a row without cells is an empty list."""
+    rows: list[list[TableCell]] = [[] for _ in range(table["rows"])]
+    for cell in table["cells"]:
+        rows[cell["row"]].append(cell)
+    for cells in rows:
+        cells.sort(key=lambda c: c["col"])
+    return rows
+
+
+def _one(args: argparse.Namespace, block_id: str, cursor: tuple[int, int] | None) -> Payload:
+    job = open_job(args.job)
+    manifest = job.manifest()
+    index, block, table = _find(job, block_id)
+    total = table["rows"]
+    start = 0
+    if cursor is not None:
+        at, start = cursor
+        if at != index:
+            raise CliError(
+                f"cursor {format_cursor(at, start)} points into another block, not into "
+                f"table {block_id}",
+                help=[f"Use the value of `next` from the previous `{BIN} table` output"],
+                code=2,
+            )
+        if start >= total:
+            raise CliError(
+                f"cursor {format_cursor(at, start)} points past the {total} rows of its table",
+                help=[f"Use the value of `next` from the previous `{BIN} table` output"],
+                code=2,
+            )
+    rows = _rows_of(table)
+    record = next(p for p in job.pages() if p["page"] == block["page"])
+    head: dict[str, Any] = {
+        "job": job.id,
+        "file": manifest["source"]["name"],
+        "table": block["id"],
+        "page": block["page"],
+        "label": record["label"],
+        "bbox": bbox_text(block["bbox"]),
+        "size": f"{total}x{table['cols']}",
+        "header_rows": table["header_rows"],
+        "columns": column_keys(table),
+        "source": str(job.path("blocks").absolute()),
+    }
+
+    def build(shown: int) -> tuple[dict[str, Any], list[str]]:
+        end = start + shown
+        following = format_cursor(index, end) if end < total else None
+        data = {**head, "count": f"{shown} of {total} total", "truncated": following is not None}
+        if following is not None:
+            data["next"] = following
+        data["cells"] = [
+            {
+                "row": c["row"] + 1,
+                "col": c["col"] + 1,
+                "span": c["span"],
+                "bbox": bbox_text(c["bbox"]),
+                "text": c["text"],
+            }
+            for r in range(start, end)
+            for c in rows[r]
+        ]
+        return data, _help(job, args, block, following)
+
+    def fits(shown: int) -> bool:
+        data, help_lines = build(shown)
+        return est_tokens(document(data, help_lines) + "\n") <= args.max_tokens
+
+    shown = total - start
+    if not fits(shown):
+        low, high = 1, shown - 1  # leading whole rows that fit; at least one is shown
+        while low < high:
+            mid = (low + high + 1) // 2
+            if fits(mid):
+                low = mid
+            else:
+                high = mid - 1
+        shown = low
+    data, help_lines = build(shown)
+    return Payload(data=data, help=help_lines)
+
+
+def _help(job: Job, args: argparse.Namespace, block: Block, following: str | None) -> list[str]:
+    lines: list[str] = []
+    if following is not None:
+        argv = ["table", job.id, block["id"], "--cursor", following]
+        if args.max_tokens != DEFAULT_MAX_TOKENS:
+            argv += ["--max-tokens", str(args.max_tokens)]
+        lines.append(f"Run `{command_line(argv)}` to continue this table")
+    lines.append(f"Run `{BIN} page {job.id} --page {block['page']}` to read its page")
+    lines.append(f"Run `{BIN} table {job.id}` to list the tables")
+    return lines

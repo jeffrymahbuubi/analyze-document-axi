@@ -1,0 +1,67 @@
+"""`index <pdf>`: extract a born-digital PDF once into the job store and print a summary."""
+
+import argparse
+import sys
+from pathlib import Path
+from time import perf_counter
+from typing import Any
+
+from analyze_document_axi.contracts import Payload
+from analyze_document_axi.output import BIN
+from analyze_document_axi.pipeline import index_pdf
+
+SUMMARY = "Index a born-digital PDF into the store (once per file content)"
+
+_EXAMPLES = f"""\
+examples:
+  {BIN} index book.pdf
+  {BIN} index book.pdf --force
+"""
+
+
+def configure(parser: argparse.ArgumentParser) -> None:
+    parser.epilog = _EXAMPLES
+    parser.description = (
+        "Read the PDF's text layer into the store: pages, labels, blocks, code whitespace and "
+        "the section tree. No model, no GPU, no network. A file already indexed is reused."
+    )
+    parser.add_argument("pdf", type=Path, help="path of the PDF to index")
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="extract again even when a finished job of the current schema exists",
+    )
+
+
+def _progress(done: int, total: int) -> None:
+    print(f"indexing: page {done}/{total}", file=sys.stderr, flush=True)
+
+
+def run(args: argparse.Namespace) -> Payload:
+    started = perf_counter()
+    job, manifest, reused = index_pdf(args.pdf, force=args.force, progress=_progress)
+    counts = manifest["counts"]
+    data: dict[str, Any] = {
+        "job": job.id,
+        "file": manifest["source"]["name"],
+        "pages": manifest["pdf"]["page_count"],
+        "pages_without_text": counts["pages_without_text"],
+        "blocks": counts["blocks"],
+        "code_blocks": counts["code_blocks"],
+        "table_blocks": counts["table_blocks"],
+        "furniture_blocks": counts["furniture_blocks"],
+        "sections": counts["sections"],
+        "toc_source": manifest["toc_source"],
+        "reused": reused,
+        "seconds": round(perf_counter() - started, 2),
+        "store": str(job.dir),
+    }
+    help_lines = [
+        f"Run `{BIN} toc {job.id}` to see the table of contents",
+        f"Run `{BIN} page {job.id} --page 1` to read the first page",
+    ]
+    if counts["table_blocks"]:
+        help_lines.append(f"Run `{BIN} table {job.id}` to list the tables")
+    if reused:
+        help_lines.append(f"Run `{BIN} index <pdf> --force` to extract it again")
+    return Payload(data=data, help=help_lines)

@@ -1,0 +1,57 @@
+[project]
+name = "analyze-document-axi"
+version = "0.1.0"
+description = "AXI-style CLI that lets AI agents understand documents beyond their plain text"
+readme = "README.md"
+license = "AGPL-3.0-only"
+license-files = ["LICENSE"]
+authors = [
+    { name = "Aunuun Jeffry Mahbuubi", email = "66674041+jeffrymahbuubi@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = ["pymupdf>=2.2,<3", "toon-format>=1.2,<2"]
+
+[project.scripts]
+analyze-document-axi = "analyze_document_axi:main"
+
+[build-system]
+requires = ["uv_build>=0.12.3,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pip-audit>=2.10.1",
+    "pre-commit>=4.7.0",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = [".claude", ".agents", "openspec", "references", "resources", "scripts/audit_release.py"]
+force-exclude = true
+
+[tool.ruff.lint]
+# E/W pycodestyle, F pyflakes, I isort, B bugbear, UP pyupgrade, S bandit (unsafe patterns),
+# SIM simplify, PTH pathlib, RUF ruff-specific
+select = ["E", "W", "F", "I", "B", "UP", "S", "SIM", "PTH", "RUF"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is fine in tests
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "strict"
+pythonVersion = "3.12"
+venvPath = "."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not gpu'"
+markers = [
+    "gpu: needs an NVIDIA GPU and downloaded models (run with -m gpu)",
+]

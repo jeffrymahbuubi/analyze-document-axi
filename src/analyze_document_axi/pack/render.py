@@ -1,0 +1,86 @@
+"""Render one block (or a piece of it) as Markdown with its citation line (rules R1-R4).
+
+Imports `contracts` only. Text is printed as stored; nothing is escaped, joined or summarised,
+except `|` inside a table cell. Every rendered block ends with one blank line.
+"""
+
+import re
+
+from analyze_document_axi.contracts import Block
+
+# A citation line: `[p14 b4e1c0a97d21]`, or for a table cell `[p2 b4e1c0a97d21 r4c5]`.
+CITATION = re.compile(r"\[p(\d+) (b[0-9a-f]{12})(?: r(\d+)c(\d+))?\]")
+
+_MIN_FENCE = 3
+_REBUILT_NOTE = "whitespace rebuilt, verify before quoting"
+
+
+def cite(block: Block, row: int | None = None, col: int | None = None) -> str:
+    """The citation of a block, or of one cell of a table; `row` and `col` are 0-based in."""
+    if row is None or col is None:
+        return f"[p{block['page']} {block['id']}]"
+    return f"[p{block['page']} {block['id']} r{row + 1}c{col + 1}]"
+
+
+def unit_count(block: Block) -> int:
+    """Lines of the block's text (the rows of a table)."""
+    return len(block["text"].split("\n"))
+
+
+def render_block(block: Block, first: int = 0, last: int | None = None) -> str:
+    """The citation line and the content of units `[first, last)` of `block` (R1-R4).
+
+    Units are lines, or rows of a table. A piece of a block carries a `lines a-b of n` note.
+    """
+    lines = block["text"].split("\n")
+    count = len(lines)
+    stop = count if last is None else min(last, count)
+    start = max(first, 0)
+    is_table = block["kind"] == "table" and block["table"] is not None
+    notes: list[str] = []
+    table = block["table"]
+    if is_table and table is not None:
+        header = table["header_rows"]
+        noun = "header row" if header == 1 else "header rows"
+        notes.append(f"table {table['rows']}x{table['cols']}, {header} {noun}")
+    if (start, stop) != (0, count):
+        unit = "rows" if is_table else "lines"
+        notes.append(f"{unit} {start + 1}-{stop} of {count}")
+    if block["kind"] == "code" and block["whitespace"] == "geometry":
+        notes.append(_REBUILT_NOTE)
+    citation = cite(block) + (" " + "; ".join(notes) if notes else "")
+
+    if block["kind"] == "code":
+        body = _fenced(lines[start:stop])
+    elif is_table and table is not None:
+        body = _table_lines(block, lines, start, stop)
+    else:
+        body = lines[start:stop]
+    return "\n".join([citation, *body]) + "\n\n"
+
+
+def _fenced(lines: list[str]) -> list[str]:
+    longest = max((len(run) for line in lines for run in re.findall(r"`+", line)), default=0)
+    fence = "`" * max(_MIN_FENCE, longest + 1)
+    return [fence + "text", *lines, fence]
+
+
+def _table_lines(block: Block, lines: list[str], start: int, stop: int) -> list[str]:
+    table = block["table"]
+    if table is None:  # pragma: no cover - callers check
+        return []
+    cols = table["cols"]
+    names = table["columns"]
+    heads = [
+        f"c{n}: {name}" if name else f"c{n}"
+        for n, name in enumerate((" ".join(raw.split()) for raw in names), start=1)
+    ]
+    heads += [f"c{n}" for n in range(len(heads) + 1, cols + 1)]
+    out = ["| " + " | ".join(["row", *heads[:cols]]) + " |", "|" + "---|" * (cols + 1)]
+    for row in range(max(start, table["header_rows"]), stop):
+        cells = lines[row].split("\t")
+        cells = (cells + [""] * cols)[:cols]
+        out.append(
+            "| " + " | ".join([f"r{row + 1}", *(c.replace("|", "\\|") for c in cells)]) + " |"
+        )
+    return out

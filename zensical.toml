@@ -1,0 +1,43 @@
+[project]
+site_name = "analyze-document-axi"
+site_description = "Index a PDF once, locally, then let an AI agent look up its sections, pages and tables, search it and export a cited Markdown pack."
+site_url = "https://jeffrymahbuubi.github.io/analyze-document-axi/"
+repo_url = "https://github.com/jeffrymahbuubi/analyze-document-axi"
+docs_dir = "docs-site"
+site_dir = "site"
+strict = true
+nav = [
+  { "Home" = "index.md" },
+  { "Get started" = [
+    "install.md",
+    "quickstart.md",
+  ] },
+  { "Guides" = [
+    "guide/indexing.md",
+    "guide/lookups.md",
+    "guide/notes.md",
+    "guide/configuration.md",
+  ] },
+  { "Command reference" = [
+    "reference/index.md",
+    "reference/home.md",
+    "reference/index-command.md",
+    "reference/toc.md",
+    "reference/page.md",
+    "reference/section.md",
+    "reference/table.md",
+    "reference/search.md",
+    "reference/export.md",
+  ] },
+]
+
+[project.theme]
+font = false
+features = [
+  "content.code.copy",
+  "navigation.footer",
+  "navigation.indexes",
+  "navigation.sections",
+  "navigation.top",
+  "search.highlight",
+]
