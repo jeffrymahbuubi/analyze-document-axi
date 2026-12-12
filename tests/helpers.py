@@ -44,6 +44,16 @@ class Text:
     size: float = 10
 
 
+Stroke = tuple[float, float, float, float]  # x0, y0, x1, y1 of a drawn line
+
+
+def grid_strokes(xs: Sequence[float], ys: Sequence[float]) -> list[Stroke]:
+    """The lines of a full grid: one horizontal line per `ys`, one vertical line per `xs`."""
+    across = [(xs[0], y, xs[-1], y) for y in ys]
+    down = [(x, ys[0], x, ys[-1]) for x in xs]
+    return across + down
+
+
 def make_pdf(
     path: Path,
     pages: Sequence[Sequence[Text]],
@@ -52,17 +62,21 @@ def make_pdf(
     labels: Sequence[dict[str, Any]] = (),
     width: float = 432,
     height: float = 648,
+    strokes: Sequence[Sequence[Stroke]] = (),
 ) -> Path:
     """Write a born-digital PDF (same bytes for the same input) and return `path`.
 
     `toc` rows are (level, title, 1-based page); `labels` are PyMuPDF page-label rules such as
     `{"startpage": 0, "prefix": "", "style": "r", "firstpagenum": 1}`. Test text holds no tabs.
+    `strokes` holds one list of drawn lines per page (0.5 pt wide); pages past its end get none.
     """
     doc = pymupdf.open()
-    for runs in pages:
+    for number, runs in enumerate(pages):
         page = doc.new_page(width=width, height=height)
         for run in runs:
             page.insert_text((run.x, run.y), run.text, fontname=run.font, fontsize=run.size)
+        for x0, y0, x1, y1 in strokes[number] if number < len(strokes) else ():
+            page.draw_line((x0, y0), (x1, y1), width=0.5)
     if toc:
         doc.set_toc([list(row) for row in toc])
     if labels:

@@ -114,6 +114,8 @@ out of it, with their number and the `toc` command. Top-level sections are alway
 
 ## From pack to notes
 
+The Agent Skill that `setup --skill` installs holds this workflow; see [connect your agent](agents.md).
+
 A prompt for your agent can be as short as this:
 
 ```text

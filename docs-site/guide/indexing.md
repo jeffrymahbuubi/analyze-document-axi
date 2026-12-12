@@ -1,7 +1,7 @@
 # What indexing extracts
 
-`index` reads the text layer of a PDF once and stores what it finds in a job folder. It uses no model,
-no OCR, no GPU and no network. This page lists what ends up in the job, so you know what a lookup can
+`index` reads the text layer of a PDF and the straight lines drawn on its pages once, and stores what
+it finds in a job folder. It uses no model, no OCR, no GPU and no network. This page lists what ends up in the job, so you know what a lookup can
 and cannot return.
 
 ## Blocks
@@ -69,19 +69,32 @@ the first block of that page and `toc --fields anchor` shows `page` instead of `
 
 ## Tables
 
-Tables are found from the geometry of the text layer: where the pieces of text sit, not drawn lines.
-A region becomes a `table` block when its cells line up in at least two columns, at least three rows
-fill every column and one column besides the first holds numbers. A table block holds:
+Tables are found in two ways, both without a model:
+
+- **From the geometry of the text layer.** A region becomes a `table` block when its cells line up in
+  at least two columns, at least three rows fill every column and one column besides the first holds
+  numbers.
+- **From drawn cell borders.** A region becomes a `table` block when straight lines drawn on the page
+  form a grid around its text with side lines on the left and right and at least two rows and two
+  columns that hold text. Each band between two neighbouring lines is a row or a column, and text
+  that wraps over several lines inside one cell stays one cell. This also finds tables of words.
+
+A table that the first rule finds is stored as that rule gives it, whether or not lines are drawn
+around it. A table block holds:
 
 - its number of rows and columns;
 - every non-empty cell with its row, first column, span, bounding box and text;
 - **header rows**: up to three leading rows with at least two cells and no number, which also give
-  the **column names** (several header rows are joined with a space).
+  the **column names** (several header rows are joined with a space). A drawn table of words has no
+  header row: its columns are named `c1`, `c2`, ... in `table` and `page`. A drawn table with a column
+  of numbers keeps its header rows and their names;
+- its `source`: `geometry` for the first way, `rulings` for the second.
 
 Cell text is the text layer's characters, unchanged: `12.500.000,00` stays the string
-`12.500.000,00`, never a number. Tables whose rows have no column of numbers, code with aligned
-comments, lists, contents pages with dot leaders and two-column running text are **not** tables and
-stay ordinary blocks.
+`12.500.000,00`, never a number. These stay ordinary blocks: grids without lines on their left and
+right side, rows that no line separates, tables without lines and without a column of numbers, code
+with aligned comments, lists, contents pages with dot leaders and two-column running text. Lines on a
+rotated page are not read.
 
 ## What is left out
 

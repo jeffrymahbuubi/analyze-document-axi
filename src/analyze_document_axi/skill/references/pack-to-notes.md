@@ -1,0 +1,65 @@
+# From a PDF to cited notes (and, when asked, an Agent Skill)
+
+Use this when the user wants notes, a summary or a skill from a PDF. The tool gives you a source
+pack; you write the notes. Do the steps in order and keep the citations all the way through.
+
+## 1. Index the PDF
+
+Run `analyze-document-axi` (no arguments) to see what is already indexed, then
+`analyze-document-axi index <pdf>` if the PDF is not there. It prints a job id. A scan (no text
+layer) and a password-protected PDF are refused: this ends the workflow, so tell the user why and
+what the error asked for. Do not guess the content of a document you could not index.
+
+## 2. Export the source pack
+
+Run `analyze-document-axi export <job> --out <dir>` into a folder used for nothing else, for example
+`notes-src`. It writes:
+
+- `index.md`: the file name, job id and counts, the citation format, the commands that check a
+  citation, a table of the parts (pages, sections, tokens) and a table of the sections (id, level,
+  title, pages, the part file where each starts).
+- `parts/001.md`, `parts/002.md`, ...: the text in document order. A section starts with a heading
+  line such as `## s3 Title`. A citation line `[p<page> <block id>]` comes before every block.
+  Code is in a fence. A table has one Markdown row per data row (`r<n>`) and one column per table
+  column (`c<n>: name`). A line `<!-- p14 = printed page xii -->` gives the printed page label. A
+  block continued in the next part says `lines a-b of n` (or `rows a-b of n`).
+- `manifest.json`: the machine-readable list of the pack.
+
+A part holds at most `--max-part-tokens` tokens (default 8000). Running the same export again says
+`already up to date` and writes nothing. A pack edited by hand is refused unless you add `--force`.
+Keep your notes outside the pack folder: they are not pack files.
+
+## 3. Write the notes
+
+- Read `index.md` first and pick the topics. Then read the parts one at a time, never all at once.
+- Write one note per topic, not one per part. Each note has a title, one paragraph on what the topic
+  is and why it matters, and the page range it covers.
+- Cite every claim with the citation copied from the pack: `[p<page> <block id>]`, and for a table
+  cell `[p<page> <block id> r<row>c<col>]`. When a cell matters, confirm it with
+  `analyze-document-axi table <job> <block id>`.
+- Quote only text that the pack or a lookup returned. Text the tool did not return is not quoted. A
+  claim without a citation is left out or marked as your inference.
+- Copy numbers and code exactly as printed. Code marked `whitespace rebuilt` has rebuilt
+  indentation: check it with `analyze-document-axi page <job> --page <page>` before you quote it.
+- Use `search`, `section` and `page` to find or confirm a place before you guess. Never state what
+  the document does not hold.
+- Figures, footnotes and equations are gaps to name in the note, not to reconstruct.
+- Leave the names and personal details of private people out of the notes.
+- End with an index note that lists every note and the parts each one covers.
+
+## 4. Review the notes with the user
+
+Show the user the notes and the index note. Fix what they correct. Do not go on to a skill, or
+call the work done, before they have looked at the notes.
+
+## 5. Distill an Agent Skill, only when asked
+
+Write a skill only when the user asks for one, and only from the reviewed notes, never directly
+from the pack or the index. The skill is a folder with a `SKILL.md` that has `name` and
+`description` in its front matter, and the detail in `references/`. Keep the citations, so a reader
+can check a claim against the PDF.
+
+## 6. Human review before install
+
+Never install a skill you wrote yourself. Write the draft into a folder outside any skills folder,
+show it to the user, and install it only after they have read it and said so.

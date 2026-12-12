@@ -16,6 +16,7 @@ nav = [
     "guide/indexing.md",
     "guide/lookups.md",
     "guide/notes.md",
+    "guide/agents.md",
     "guide/configuration.md",
   ] },
   { "Command reference" = [
@@ -28,6 +29,7 @@ nav = [
     "reference/table.md",
     "reference/search.md",
     "reference/export.md",
+    "reference/setup.md",
   ] },
 ]
 

@@ -18,7 +18,7 @@ from typing import Any, Literal, TypedDict
 
 SCHEMA = "analyze-document-axi/job/v1"
 # bumped by any change to extraction flags, block formation, block ids or the structure pass
-EXTRACT_SCHEMA = 4
+EXTRACT_SCHEMA = 5
 DEFAULT_MAX_TOKENS, MIN_MAX_TOKENS, MAX_MAX_TOKENS = 4000, 500, 20000
 
 BlockKind = Literal["text", "heading", "code", "table"]
@@ -82,7 +82,7 @@ class Table(TypedDict):
     columns: list[str]  # one name per column, "" when none
     col_x: list[list[float]]
     cells: list[TableCell]
-    source: Literal["geometry"]
+    source: Literal["geometry", "rulings"]
 
 
 class Block(TypedDict):

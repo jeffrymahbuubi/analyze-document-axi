@@ -47,7 +47,7 @@ def extract_pdf(
         lines: Sequence[RawLine] = raw.lines
         tables: dict[int, Table] = {}
         if raw.rotation == 0:
-            lines, tables = find_tables(raw.lines, raw.width, raw.height)
+            lines, tables = find_tables(raw.lines, raw.width, raw.height, raw.rules)
         page_blocks = form_blocks(raw.page, join_rows(lines, raw.width), pdf_sha256, tables)
         pages.append(
             {

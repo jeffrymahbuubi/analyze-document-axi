@@ -10,7 +10,7 @@ Plain text extraction loses the structure of a document. analyze-document-axi ke
   on that page (`xii`, `3`) and a bounding box, so a note can cite it.
 - **The shape of the document:** a section tree built from the PDF's bookmarks and its headings.
 - **Code exactly as printed:** monospaced lines keep their indentation.
-- **Tables:** found from the geometry of the text layer, with a row, a column and a box for every cell.
+- **Tables:** found from the geometry of the text layer and from drawn cell borders, with a row, a column and a box for every cell.
 - **What to leave out:** running headers and footers are marked and hidden unless you ask for them.
 
 Your own agent session (Claude Code, Codex) does the reading and writing. The tool does no
@@ -46,7 +46,9 @@ Every answer ends with `help:` lines that name the next command, and every answe
 2. [Quick start](quickstart.md): index one PDF and read it, command by command.
 3. [Guides](guide/indexing.md): what `index` extracts, how lookups work, how to turn an export into
    notes, and where things are stored.
-4. [Command reference](reference/index.md): every command with its flags and examples.
+4. [Connect your agent](guide/agents.md): install the Agent Skill that tells Claude Code or Codex how
+   to use the commands and how to cite.
+5. [Command reference](reference/index.md): every command with its flags and examples.
 
 ## Licence
 

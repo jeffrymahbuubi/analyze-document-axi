@@ -12,6 +12,7 @@
 | [`table`](table.md) | List the tables of an indexed PDF, or read one table cell by cell |
 | [`search`](search.md) | Find the blocks and table rows that hold every search term |
 | [`export`](export.md) | Write an indexed PDF as a Markdown pack with a citation per block |
+| [`setup`](setup.md) | Install the bundled Agent Skill into a skills folder |
 
 `--max-tokens` and `--help` exist on every command. Running the tool with no command is the same as `home`.
 
