@@ -83,6 +83,7 @@ def _items(
     out: list[_Item] = []
     next_section = 0
     previous_page: int | None = None
+    previous_label: str | None = None
     for index, block in enumerate(blocks):
         if block["furniture"]:
             continue
@@ -97,9 +98,15 @@ def _items(
             lead.append(f"{hashes} {section['id']} {title}\n\n")
             ids.append(section["id"])
             level_one = level_one or section["level"] == 1
-        label = labels.get(block["page"])
-        if label and block["page"] != previous_page:
-            lead.append(f"<!-- p{block['page']} = printed page {label} -->\n")
+        loc = block.get("loc")
+        if loc is not None:  # an EPUB block: the printed page changes where its label changes
+            if loc["label"] is not None and loc["label"] != previous_label:
+                lead.append(f"<!-- printed page {loc['label']} -->\n")
+            previous_label = loc["label"]
+        else:
+            label = labels.get(block["page"])
+            if label and block["page"] != previous_page:
+                lead.append(f"<!-- p{block['page']} = printed page {label} -->\n")
         previous_page = block["page"]
         out.append(
             _item(

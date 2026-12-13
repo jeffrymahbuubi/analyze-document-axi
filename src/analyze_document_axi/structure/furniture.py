@@ -42,7 +42,7 @@ def signature(text: str) -> str:
 
 def _zone(block: Block, page: PageRecord) -> Furniture | None:
     height = page["height"]
-    if height <= 0:
+    if not height or height <= 0:
         return None
     centre = (block["bbox"][1] + block["bbox"][3]) / 2 / height
     if centre <= ZONE_FRACTION:

@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from analyze_document_axi.contracts import Block, CliError
 
 SNIPPET_MAX = 160
-SEARCH_KINDS: tuple[str, ...] = ("text", "heading", "code", "table")
+SEARCH_KINDS: tuple[str, ...] = ("text", "heading", "code", "table", "caption")
 _LEAD = 40  # characters of context a snippet window keeps before the first occurrence
 _HYPHEN_BREAK = re.compile(r"(?<=[^\W\d_])-\n(?=[^\W\d_])")
 
@@ -91,7 +91,7 @@ def _block_hay(block: Block) -> _Hay:
     text = block["text"]
     flat = _flat(text)
     joined = None
-    if block["kind"] in ("text", "heading") and "-\n" in text:
+    if block["kind"] in ("text", "heading", "caption") and "-\n" in text:
         candidate = _flat(_join_hyphens(text))
         joined = candidate if candidate != flat else None
     return _Hay(flat, fold(flat), joined, fold(joined) if joined is not None else None)
@@ -223,7 +223,7 @@ def search_blocks(
     hidden = 0
     for index in range(start, end):
         block = blocks[index]
-        if block["kind"] not in kinds:
+        if block["kind"] not in kinds or block["kind"] == "figure":  # a figure holds no text
             continue
         if block["kind"] == "table":
             for row, cells in _row_groups(block):

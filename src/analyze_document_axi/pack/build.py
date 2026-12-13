@@ -10,7 +10,14 @@ from collections.abc import Sequence
 from typing import Any
 
 from analyze_document_axi._version import __version__
-from analyze_document_axi.contracts import Block, Section, est_tokens
+from analyze_document_axi.contracts import (
+    Block,
+    RedactionInfo,
+    Section,
+    doc_info,
+    est_tokens,
+    source_format,
+)
 from analyze_document_axi.output import BIN
 from analyze_document_axi.pack.parts import Part, plan_parts
 from analyze_document_axi.store import Job
@@ -39,9 +46,11 @@ def build_pack(job: Job, *, max_part_tokens: int) -> tuple[dict[str, str], dict[
     index = _index(
         job.id,
         name,
-        page_count=int(manifest["pdf"]["page_count"]),
+        page_count=int(doc_info(manifest)["page_count"]),
+        epub=source_format(manifest) == "epub",
         toc_source=str(manifest["toc_source"]),
         tables=sum(1 for b in body if b["kind"] == "table"),
+        figures=[b for b in body if b["kind"] == "figure"],
         hidden=hidden,
         blocks=blocks,
         sections=sections,
@@ -49,6 +58,7 @@ def build_pack(job: Job, *, max_part_tokens: int) -> tuple[dict[str, str], dict[
         paths=paths,
         part_tokens=part_tokens,
         max_tokens=max_part_tokens,
+        redaction=manifest.get("redaction"),
     )
     pack = {INDEX: index, **files}
     fields: dict[str, Any] = {
@@ -57,7 +67,7 @@ def build_pack(job: Job, *, max_part_tokens: int) -> tuple[dict[str, str], dict[
         "source": {
             "name": name,
             "sha256": manifest["source"]["sha256"],
-            "pages": manifest["pdf"]["page_count"],
+            "pages": doc_info(manifest)["page_count"],
         },
         "max_part_tokens": max_part_tokens,
         "counts": {
@@ -91,8 +101,10 @@ def _index(
     name: str,
     *,
     page_count: int,
+    epub: bool,
     toc_source: str,
     tables: int,
+    figures: Sequence[Block],
     hidden: int,
     blocks: Sequence[Block],
     sections: Sequence[Section],
@@ -100,26 +112,27 @@ def _index(
     paths: dict[int, str],
     part_tokens: dict[str, int],
     max_tokens: int,
+    redaction: RedactionInfo | None = None,
 ) -> str:
     """The text of `index.md`, with the section table cut to fit `max_tokens`."""
+    captioned = sum(1 for b in figures if (b.get("figure") or {}).get("caption") is not None)
     head = [
         f"# Source pack: {name}",
         "",
         f"- Job: {job_id}",
-        f"- Pages: {page_count}",
+        *(_epub_source(page_count) if epub else [f"- Pages: {page_count}"]),
         f"- Sections: {len(sections)} ({toc_source})",
         f"- Tables: {tables}",
+        f"- Figures: {len(figures)} ({captioned} with a caption)",
         f"- Parts: {len(parts)}",
         f"- Tokens: {sum(part_tokens.values())} in the parts",
         f"- Left out: {hidden} running header and footer blocks",
+        *_redacted_copy(redaction),
         "- Cite a block as `[p<page> <block id>]` and a table cell as "
         "`[p<page> <block id> r<row>c<col>]`; keep the citations in your notes.",
-        f"- Check a citation: `{BIN} page {job_id} --page <page>` shows the page, "
-        f"`{BIN} table {job_id} <block id>` shows a table with its cells.",
+        *_how_to_check(job_id, epub),
         f"- Find words: `{BIN} search {job_id} <term>`.",
-        "- The text is the PDF's text layer, one line per printed row, unchanged: words split at "
-        "a line end keep their hyphen; code marked `whitespace rebuilt` has its indentation "
-        "rebuilt from positions.",
+        *_what_the_text_is(epub),
         "- Leave the names and personal details of private people out of your notes.",
         "",
         "## Parts",
@@ -144,6 +157,58 @@ def _index(
         if depth == 1 or est_tokens(text) <= max_tokens:  # level 1 is always kept
             return text
     return _with_sections(head, rows, sections, 1, job_id)  # unreachable, for the type checker
+
+
+def _epub_source(page_count: int) -> list[str]:
+    """The `index.md` lines that say what a citation's `p<n>` is in an EPUB."""
+    return [
+        f"- Source: EPUB with {page_count} content documents; `p<n>` in a citation is the n-th "
+        "content document in reading order, not a printed page.",
+    ]
+
+
+def _how_to_check(job_id: str, epub: bool) -> list[str]:
+    last = (
+        f"`{BIN} figure {job_id} <block id> --image` copies a figure's image file."
+        if epub
+        else f"`{BIN} figure {job_id} <block id> --image` renders a figure as a PNG."
+    )
+    return [
+        f"- Check a citation: `{BIN} page {job_id} --page <page>` shows the page, "
+        f"`{BIN} table {job_id} <block id>` shows a table with its cells, " + last
+    ]
+
+
+def _what_the_text_is(epub: bool) -> list[str]:
+    if epub:
+        return [
+            "- The text is the text of the EPUB's markup, one block per heading, paragraph, list "
+            "item or code block, unchanged except that white space runs become one space; code "
+            "keeps its characters. A `<!-- printed page <label> -->` line marks where a printed "
+            "page starts, when the EPUB has page breaks.",
+            "- A `figure` line gives a figure's image file and caption only; the picture is not "
+            "described. Copy the image file with `figure --image` and look at it before you "
+            "describe it.",
+        ]
+    return [
+        "- The text is the PDF's text layer, one line per printed row, unchanged: words split at "
+        "a line end keep their hyphen; code marked `whitespace rebuilt` has its indentation "
+        "rebuilt from positions.",
+        "- A `figure` line gives a figure's place, size and caption only; the picture is not "
+        "described. Look at the rendered PNG before you describe it.",
+    ]
+
+
+def _redacted_copy(redaction: RedactionInfo | None) -> list[str]:
+    """The `Redacted copy` line of a redacted job's pack; nothing for any other job."""
+    if redaction is None:
+        return []
+    return [
+        "- Redacted copy: sensitive values are replaced by placeholders such as <PERSON_1>; "
+        "the same placeholder is the same value. "
+        f"Detectors: {'+'.join(redaction['detectors'])}. "
+        f"Not checked: {'; '.join(redaction['not_checked'])}."
+    ]
 
 
 def _with_sections(

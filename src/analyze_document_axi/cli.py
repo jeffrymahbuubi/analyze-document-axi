@@ -25,8 +25,8 @@ from analyze_document_axi.contracts import (
 from analyze_document_axi.output import BIN, render, render_data, render_error
 
 DESCRIPTION = (
-    "Index a PDF once, then look up its sections, pages and tables, search it"
-    " and export a cited Markdown pack."
+    "Index a PDF or EPUB once, then look up its sections, pages, tables and figures, search it,"
+    " export a cited Markdown pack and write a redacted copy."
 )
 _DEBUG_ENV = "ANALYZE_DOCUMENT_AXI_DEBUG"
 _HOME_HELP = f"Run `{BIN}` to see the indexed documents"

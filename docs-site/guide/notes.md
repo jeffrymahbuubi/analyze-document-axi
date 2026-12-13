@@ -21,10 +21,10 @@ notes-src/
     ...
 ```
 
-`index.md` holds the file name, the job id, the counts of pages, sections, tables and parts, the
+`index.md` holds the file name, the job id, the counts of pages, sections, tables, figures and parts, the
 citation format, the commands that check a citation (with this job's id filled in), a table of the
 parts (pages, sections, tokens) and a table of the sections (id, level, title, pages and the part
-file where it starts). This is the start of a real one:
+file where it starts). This is the start of one (the `Figures` line appears for a document with figures):
 
 ```text
 # Source pack: greenhouse.pdf
@@ -33,6 +33,7 @@ file where it starts). This is the start of a real one:
 - Pages: 3
 - Sections: 5 (bookmarks)
 - Tables: 1
+- Figures: 1 (1 with a caption)
 - Parts: 1
 - Tokens: 544 in the parts
 - Left out: 6 running header and footer blocks
@@ -85,6 +86,12 @@ kilograms; water use is in litres per plot.
   `c<n>: <column name>`. Header rows are not repeated as rows. Cell texts are the stored texts, so
   amounts stay text. A single value is cited as `[p<page> <block id> r<row>c<col>]`, for example the
   yield of "Every two days" is `[p2 b1a4cbf98302c r3c3]`.
+- **Figures:** one line, `[p<page> <block id>] figure <size> pt (<graphics>); <name>, caption [p<page>
+  <caption id>]` (or `; no caption`), for example `[p3 b3d7a9f10c52e] figure 200x160 pt (image);
+  Figure 1, caption [p3 be74cb24c5e74]`. The pack holds no picture and no description of one. The
+  caption is cited as a block of its own, and its citation line starts with a note,
+  `caption of figure [p3 b3d7a9f10c52e]` (or `caption of table [...]`, or `caption, figure not
+  located`), so that you can follow the link from the caption to the figure.
 - **No line is lost:** each line of each text, heading and code block, and each data row of each
   table, appears exactly once and unchanged.
 
@@ -132,5 +139,8 @@ A few habits make the notes trustworthy:
   `whitespace rebuilt` as indentation to verify.
 - **Leave private data out.** The pack holds the text as printed. If the PDF holds names or personal
   details of private people, keep them out of the notes.
-- **Use the lookups for gaps.** The pack is the whole text; `search`, `section` and `table` find and
-  confirm a place without reading all parts.
+- **Use the lookups for gaps.** The pack is the whole text; `search`, `section`, `table` and `figure`
+  find and confirm a place without reading all parts.
+- **Look at a figure before you describe it.** A `figure` line gives the place, size and caption of
+  a picture only. Take what a figure shows from its caption or from the PNG that
+  `figure <job> <block-id> --image` writes, never from memory.

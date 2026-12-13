@@ -34,7 +34,7 @@ creates no folder.
 ```text
 $ analyze-document-axi
 bin: <path to the program>
-description: "Index a PDF once, then look up its sections, pages and tables, search it and export a cited Markdown pack."
+description: "Index a PDF or EPUB once, then look up its sections, pages, tables and figures, search it, export a cited Markdown pack and write a redacted copy."
 store: "~/.../.analyze-document"
 count: 2 of 2 total
 jobs[2]{id,file,pages,toc,indexed}:

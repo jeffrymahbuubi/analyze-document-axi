@@ -12,12 +12,14 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from analyze_document_axi.contracts import Block, CliError, column_keys, est_tokens
+from analyze_document_axi.contracts import Block, CliError, column_keys, est_tokens, region_size
 from analyze_document_axi.output import BIN, MAX_HELP_LINES, render_data
 
 _CURSOR = re.compile(r"c(\d+)\.(\d+)")
 
 TABLE_POINTER = "table {rows}x{cols}, see tables"
+FIGURE_POINTER = "figure {size} pt ({graphics}), {name}"
+EPUB_FIGURE_POINTER = "figure {file}({graphics}), {name}"
 
 
 # --- argparse helpers ----------------------------------------------------------------------------
@@ -288,6 +290,44 @@ def bbox_text(bbox: Sequence[float]) -> str:
     return ",".join(f"{round(v, 1):g}" for v in bbox)
 
 
+def is_epub_block(block: Block) -> bool:
+    """True for a block of an EPUB job: it holds a locator and no box."""
+    return "loc" in block
+
+
+def locator_fields(block: Block, bbox: Sequence[float] | None = None) -> dict[str, str]:
+    """`{"cfi": loc.cfi}` for an EPUB block, else `{"bbox": bbox_text(bbox or block["bbox"])}`.
+
+    `bbox` is a box that stands for the block, such as the box of a table cell that a hit names.
+    """
+    loc = block.get("loc")
+    if loc is not None:
+        return {"cfi": loc["cfi"]}
+    return {"bbox": bbox_text(bbox or block["bbox"])}
+
+
+def cell_box_fields(block: Block, bbox: Sequence[float]) -> dict[str, str]:
+    """`{"bbox": ...}` of a table cell on a PDF job; nothing on an EPUB job (a cell has no box)."""
+    return {} if is_epub_block(block) else {"bbox": bbox_text(bbox)}
+
+
+def block_label(block: Block, page_labels: Mapping[int, str | None]) -> str | None:
+    """The printed page label of a block: its own on an EPUB job, else the one of its page."""
+    loc = block.get("loc")
+    if loc is not None:
+        return loc["label"]
+    return page_labels.get(block["page"])
+
+
+def figure_place_fields(block: Block, entry_key: str = "file") -> dict[str, str]:
+    """Where a figure is: `size` in points on a PDF job, the image entry as `entry_key` on an EPUB
+    job (empty for an inline drawing, which has no image entry)."""
+    loc = block.get("loc")
+    if loc is not None:
+        return {entry_key: loc.get("src", "")}
+    return {"size": region_size(block["bbox"])}
+
+
 def row_kind(block: Block) -> str:
     """The block's kind; a furniture block shows its mark (`header` or `footer`) instead."""
     return block["furniture"] or block["kind"]
@@ -296,10 +336,36 @@ def row_kind(block: Block) -> str:
 # --- tables --------------------------------------------------------------------------------------
 
 
+def figure_pointer(block: Block) -> str:
+    """The `text` of a figure block row: its size, what it is made of and its caption name.
+
+    A figure block has no text; the figure is read with `figure <job> <block id>`.
+    """
+    figure = block.get("figure")
+    if figure is None:
+        return block["text"]
+    loc = block.get("loc")
+    if loc is not None:
+        src = loc.get("src")
+        return EPUB_FIGURE_POINTER.format(
+            file=f"{src} " if src else "",
+            graphics=figure["graphics"],
+            name=figure["name"] or "no caption",
+        )
+    return FIGURE_POINTER.format(
+        size=region_size(block["bbox"]),
+        graphics=figure["graphics"],
+        name=figure["name"] or "no caption",
+    )
+
+
 def block_text(shown: Shown) -> str:
     """The `text` of a block row: the shown lines, or the pointer for a table (its cells are in
-    `tables`). The table is read with `get`, so a block of an older job reads as text."""
-    table = shown.entry.block.get("table")
+    `tables`) or a figure. Both are read with `get`, so a block of an older job reads as text."""
+    block = shown.entry.block
+    if block.get("figure") is not None:
+        return figure_pointer(block)
+    table = block.get("table")
     if table is None:
         return shown.text
     return TABLE_POINTER.format(rows=table["rows"], cols=table["cols"])
@@ -335,8 +401,29 @@ def table_entries(fit: Fit) -> list[dict[str, Any]]:
 
 
 def table_help(job_id: str, fit: Fit) -> list[str]:
-    """The help line that leads to the cell boxes of the first shown table, if one is shown."""
+    """The help lines that lead to the first shown table (a box per cell) and to the first shown
+    figure (its picture), when such blocks are shown. The table line comes first. On an EPUB job
+    a table has no boxes and a figure is a copied image file."""
+    lines: list[str] = []
     for shown in fit.shown:
-        if shown.entry.block.get("table") is not None:
-            return [f"Run `{BIN} table {job_id} {shown.entry.block['id']}` for a box per cell"]
-    return []
+        block = shown.entry.block
+        if block.get("table") is not None:
+            what = "its cells" if is_epub_block(block) else "a box per cell"
+            lines.append(f"Run `{BIN} table {job_id} {block['id']}` for {what}")
+            break
+    for shown in fit.shown:
+        block = shown.entry.block
+        if block.get("figure") is not None:
+            loc = block.get("loc")
+            if loc is None:
+                lines.append(
+                    f"Run `{BIN} figure {job_id} {block['id']} --image` to render that figure"
+                )
+            elif "src" in loc:
+                lines.append(
+                    f"Run `{BIN} figure {job_id} {block['id']} --image` to copy its image file"
+                )
+            else:
+                lines.append(f"Run `{BIN} figure {job_id} {block['id']}` to read that figure")
+            break
+    return lines

@@ -14,7 +14,7 @@ from analyze_document_axi import cli
 from analyze_document_axi.contracts import EXTRACT_SCHEMA, Manifest, PageRecord, write_json
 from analyze_document_axi.pipeline import index_pdf
 from analyze_document_axi.store import Job, open_job
-from helpers import Text, make_job, make_pdf, make_table_block, run_cli
+from helpers import Picture, Text, make_job, make_pdf, make_table_block, run_cli
 
 PAGE_COUNT = 12
 ARTIFACTS = ("manifest.json", "pages.json", "blocks.json", "sections.json")
@@ -53,6 +53,8 @@ def test_summary_has_every_field(
         "blocks",
         "code_blocks",
         "table_blocks",
+        "figure_blocks",
+        "caption_blocks",
         "furniture_blocks",
         "sections",
         "toc_source",
@@ -71,6 +73,8 @@ def test_summary_has_every_field(
     assert doc["blocks"] == counts["blocks"] == len(job.blocks())
     assert doc["code_blocks"] == 0
     assert doc["table_blocks"] == counts["table_blocks"] == 0  # a text-only PDF
+    assert doc["figure_blocks"] == counts["figure_blocks"] == 0
+    assert doc["caption_blocks"] == counts["caption_blocks"] == 0
     assert doc["furniture_blocks"] == 22  # header and page number on 11 pages
     assert doc["sections"] == 2
     assert doc["toc_source"] == "bookmarks"
@@ -81,6 +85,7 @@ def test_summary_has_every_field(
     assert f"toc {doc['job']}" in helps
     assert f"page {doc['job']} --page 1" in helps
     assert f"table {doc['job']}" not in helps  # no table blocks, no table help line
+    assert f"figure {doc['job']}" not in helps  # no figure blocks, no figure help line
 
 
 def test_job_folder_holds_four_files_and_no_pdf(home: Path, tmp_path: Path) -> None:
@@ -380,3 +385,50 @@ def test_table_blocks_are_counted_and_listed_in_help(
     assert doc["table_blocks"] == 1
     assert len(doc["help"]) <= 4
     assert any(f"table {job.id}" in line for line in doc["help"])
+
+
+SENTENCE = "The method reads a page once and keeps every block with its box."
+
+
+def _figure_pdf(path: Path) -> Path:
+    """Page 1: text, a picture, its bold caption, text. Page 2: only a picture."""
+    runs = [
+        Text(72, 80, SENTENCE),
+        Text(72, 280, "Figure 1: Overview", font="hebo"),
+        Text(72, 400, SENTENCE),
+    ]
+    pictures = [[Picture(100, 120, 300, 260)], [Picture(100, 120, 300, 260, 200)]]
+    return make_pdf(path, [runs, []], images=pictures)
+
+
+def test_figures_and_captions_are_counted_and_listed_in_help(
+    home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code, doc = run_cli(["index", str(_figure_pdf(tmp_path / "paper.pdf"))], capsys)
+    assert code == 0
+    assert (doc["figure_blocks"], doc["caption_blocks"]) == (2, 1)
+    assert doc["pages_without_text"] == 1  # a page with only a picture has no text
+    assert any(f"figure {doc['job']}" in line for line in doc["help"])
+
+
+def test_a_caption_never_starts_a_section(home: Path, tmp_path: Path) -> None:
+    job, _, _ = index_pdf(_figure_pdf(tmp_path / "paper.pdf"))
+    assert [b["kind"] for b in job.blocks() if b["page"] == 1] == [
+        "text",
+        "figure",
+        "caption",
+        "text",
+    ]
+    assert all("Overview" not in s["title"] for s in job.sections())
+
+
+def test_force_removes_the_crops_and_a_reuse_keeps_them(home: Path, tmp_path: Path) -> None:
+    pdf = _figure_pdf(tmp_path / "paper.pdf")
+    job, _, _ = index_pdf(pdf)
+    crop = job.dir / "figures" / "b0.png"
+    crop.parent.mkdir()
+    crop.write_bytes(b"png")
+    index_pdf(pdf)
+    assert crop.is_file()
+    index_pdf(pdf, force=True)
+    assert not crop.parent.exists()

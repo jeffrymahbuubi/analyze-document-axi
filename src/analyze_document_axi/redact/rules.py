@@ -1,0 +1,71 @@
+"""The rule detector: every recognizer on every unit, one list of spans per unit.
+
+Imports the standard library and `redact` modules only (no `pymupdf`, no `torch`).
+"""
+
+from collections.abc import Sequence
+
+from analyze_document_axi.redact.labels import MONEY_HEADER, cell_span, column_kind, find_labelled
+from analyze_document_axi.redact.layout import label_kind
+from analyze_document_axi.redact.patterns import find_patterns
+from analyze_document_axi.redact.types import ENTITY_TYPES, Span, Unit
+
+
+class RulesDetector:
+    """Rule recognizers behind the `Detector` protocol (design D1): no model, no network."""
+
+    name = "rules"
+    pin: dict[str, str] | None = None
+
+    def detect(self, units: Sequence[Unit]) -> list[list[Span]]:
+        return [detect_unit(unit) for unit in units]
+
+
+def detect_unit(unit: Unit) -> list[Span]:
+    """The spans of one unit: a money column gives none; a named column marks its cells, and a
+    label beside or above a line of a block marks that line the same way."""
+    if unit.kind == "cell" and MONEY_HEADER.search(unit.context):
+        return []
+    spans = [*find_labelled(unit.text), *find_patterns(unit.text)]
+    if unit.kind == "cell":
+        kind = column_kind(unit.context)
+        span = None if kind is None else cell_span(unit.text, kind)
+        if span is not None:
+            spans.append(span)
+    spans.extend(_beside_spans(unit))
+    return _merge(spans)
+
+
+def _beside_spans(unit: Unit) -> list[Span]:
+    """The value of each line of a block that has a label beside or above it (rule R1)."""
+    spans: list[Span] = []
+    offset = 0
+    for number, line in enumerate(unit.text.split("\n")):
+        label = unit.beside[number] if number < len(unit.beside) else ""
+        kind = label_kind(label) if label else None
+        span = None if kind is None else cell_span(line, kind)
+        if span is not None:
+            spans.append(
+                Span(span.start + offset, span.end + offset, span.type, span.score, "rules")
+            )
+        offset += len(line) + 1
+    return spans
+
+
+def _merge(spans: list[Span]) -> list[Span]:
+    """One span per place: overlapping spans of one type join; of two types the better one stays."""
+    order = {kind: number for number, kind in enumerate(ENTITY_TYPES)}
+    kept: list[Span] = []
+    for span in sorted(spans, key=lambda s: (-s.score, order[s.type], s.start)):
+        hits = [
+            i for i, other in enumerate(kept) if span.start < other.end and other.start < span.end
+        ]
+        if not hits:
+            kept.append(span)
+        elif all(kept[i].type == span.type for i in hits):
+            first = kept[hits[0]]
+            start = min([span.start, *(kept[i].start for i in hits)])
+            end = max([span.end, *(kept[i].end for i in hits)])
+            kept = [k for i, k in enumerate(kept) if i not in hits]
+            kept.append(Span(start, end, first.type, first.score, first.detector))
+    return sorted(kept, key=lambda s: (s.start, s.end))

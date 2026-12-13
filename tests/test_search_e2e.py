@@ -140,7 +140,7 @@ def test_hyphenated_word_is_found_and_the_text_stays_as_stored(
         assert (hit["kind"], hit["page"], hit["cell"]) == ("text", 3, "")
         stored = _block_of(job, hit["id"])
         assert "tokeni-\nzation" in stored["text"]  # stored text unchanged: hyphen and line break
-    assert doc["matches"] == {"text": 1, "heading": 0, "code": 0, "table": 0}
+    assert doc["matches"] == {"text": 1, "heading": 0, "code": 0, "table": 0, "caption": 0}
     assert doc["terms"] == ["tokeni-"]
     assert str(doc["file"]) == "book.pdf"
 
@@ -153,7 +153,7 @@ def test_identifiers_match_literally(
     assert code == 0
     (hit,) = hits_of(doc)  # the paragraph holding `max seq length` is not a hit
     assert hit["kind"] == "code" and hit["page"] == 4
-    assert doc["matches"] == {"text": 0, "heading": 0, "code": 1, "table": 0}
+    assert doc["matches"] == {"text": 0, "heading": 0, "code": 1, "table": 0, "caption": 0}
 
     code, _, doc = call(["search", job, "torch.nn.Linear"], capsys)
     assert code == 0
@@ -179,7 +179,7 @@ def test_running_head_is_counted_not_listed(
     assert code == 0
     assert not hits_of(doc)
     assert doc["hidden_furniture"] == len(heads)
-    assert doc["matches"] == {"text": 0, "heading": 0, "code": 0, "table": 0}
+    assert doc["matches"] == {"text": 0, "heading": 0, "code": 0, "table": 0, "caption": 0}
 
     code, _, doc = call(["search", job, "Handbook", "Title"], capsys)  # the one printed heading
     assert code == 0
@@ -337,7 +337,7 @@ def test_statement_row_is_a_hit_with_its_cell_and_box(
     assert code == 0
     (hit,) = hits_of(doc)
     assert (hit["kind"], hit["page"], hit["cell"]) == ("table", 2, "r4c2")
-    assert doc["matches"] == {"text": 0, "heading": 0, "code": 0, "table": 1}
+    assert doc["matches"] == {"text": 0, "heading": 0, "code": 0, "table": 1, "caption": 0}
     assert "Bunga deposito" in str(hit["snippet"]) and "104.166,67" in str(hit["snippet"])
 
     code, _, table = call(["table", job, str(hit["id"])], capsys)

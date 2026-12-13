@@ -1,7 +1,7 @@
 # What indexing extracts
 
-`index` reads the text layer of a PDF and the straight lines drawn on its pages once, and stores what
-it finds in a job folder. It uses no model, no OCR, no GPU and no network. This page lists what ends up in the job, so you know what a lookup can
+`index` reads the text layer of a PDF, the straight lines and shapes drawn on its pages and the
+places of its embedded images once, and stores what it finds in a job folder. It uses no model, no OCR, no GPU and no network. This page lists what ends up in the job, so you know what a lookup can
 and cannot return.
 
 ## Blocks
@@ -9,7 +9,7 @@ and cannot return.
 The text of each page is stored as **blocks**, in the order the PDF's text layer gives them. A block
 has:
 
-- a **kind**: `text`, `heading`, `code` or `table`;
+- a **kind**: `text`, `heading`, `code`, `table`, `caption` or `figure`;
 - an **id**, such as `bd24c3aca7477`, that stays the same when you index the same file again (even
   with `--force`, even in another store);
 - a **physical page** (1 for the first page of the file) and a **bounding box** `x0,y0,x1,y1` in PDF
@@ -96,10 +96,36 @@ right side, rows that no line separates, tables without lines and without a colu
 with aligned comments, lists, contents pages with dot leaders and two-column running text. Lines on a
 rotated page are not read.
 
+## Figures and captions
+
+A **caption** is a text block whose first line starts with `Figure`, `Fig.`, `Table` and a number
+(`Figure 3`, `Table A.1`, `Fig. 2.4`) followed by a colon, a full stop, a bar or a dash, or set in a
+bold or different font. It is stored as a block of kind `caption` with the text unchanged. A line
+such as `Figure 3 shows the results`, set like the body text, is ordinary text.
+
+A **figure** is a `figure` block: the place of a picture or drawing. A figure is found from its
+caption: the tool takes the drawn shapes, embedded images and small label text next to the caption,
+up to the nearest paragraph of body text, and stores their common box. Pictures without a caption
+(a cover, a formula set as an image) also become figure blocks when they are large enough and do
+not repeat on every page, as a logo does.
+
+- A figure block holds no text. Its record gives the `graphics` it is made of (`image`, `drawing` or
+  `mixed`), its name (`Figure 3`) and the caption block that names it.
+- A caption block records the figure or table it names, so you can go from the caption to the
+  figure (`figure <job> <block-id>`) and back, and from a table to its caption (`table`).
+- All the figures of a document are expected on one side of their captions (all below, or all
+  above); a figure on the other side is not linked. A figure that was pushed to the page after its
+  caption is found when the caption ends its page.
+- Text drawn inside a figure (axis labels, sub-captions) stays as blocks of its own.
+
+The tool does **not** read what a figure shows. To see it, render the figure with
+`figure <job> <block-id> --image` and open the PNG. Figures on rotated pages are not located, and
+a figure that ends on the page before its caption is not linked.
+
 ## What is left out
 
-Scanned PDFs, EPUB, the content of figures, and the recognition of footnotes and equations are not
-supported. See [what it does not do yet](../index.md#what-it-does-not-do-yet).
+Scanned PDFs, DRM-protected EPUBs, the content of figures (figures are located with their captions, their content
+is not read or described), and the recognition of footnotes and equations are not supported. See [what it does not do yet](../index.md#what-it-does-not-do-yet).
 
 ## Re-indexing
 

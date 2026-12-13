@@ -16,7 +16,7 @@ import pytest
 import toon_format
 
 from analyze_document_axi import cli
-from analyze_document_axi.contracts import Block, Table, est_tokens
+from analyze_document_axi.contracts import EXTRACT_SCHEMA, Block, Table, est_tokens
 from analyze_document_axi.pack.render import CITATION
 from analyze_document_axi.pdf.blocks import form_blocks
 from analyze_document_axi.pdf.reader import RawPage, read_pdf
@@ -115,7 +115,7 @@ def test_index_stores_the_ruled_words_table(
 ) -> None:
     job, block = indexed_words(tmp_path, capsys)
     manifest = open_job(job).manifest()
-    assert manifest["extract_schema"] == 5
+    assert manifest["extract_schema"] == EXTRACT_SCHEMA
     assert manifest["counts"]["table_blocks"] == 1
     table = table_of(block)
     assert table["source"] == "rulings"

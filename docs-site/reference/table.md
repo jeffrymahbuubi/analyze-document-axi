@@ -1,6 +1,6 @@
 # table
 
-List the tables of an indexed PDF, or read one table cell by cell
+List the tables of an indexed document, or read one table cell by cell
 
 ## Usage
 
@@ -34,7 +34,8 @@ analyze-document-axi table 3f2a9c01 b4e1c0a97d21 --cursor c212.15
 joined by ` | `. A job without tables says that 0 tables were found and exits 0.
 
 `table <job> <block-id>` returns one table: its `page`, `label`, `bbox`, `size`, `header_rows`, the
-`columns`, and `cells`, one entry per non-empty cell in row and column order with its 1-based `row`,
+`columns`, its `name` (`Table 1`) and `caption` (the block id of the caption block) when a caption
+names the table, and `cells`, one entry per non-empty cell in row and column order with its 1-based `row`,
 1-based first `col`, `span`, `bbox` and `text`. Header rows are included as rows. An empty cell has
 no entry. Cell texts are strings exactly as stored (`12.500.000,00` is text, not a number).
 

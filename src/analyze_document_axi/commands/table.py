@@ -13,18 +13,21 @@ from analyze_document_axi.contracts import (
     TableCell,
     column_keys,
     est_tokens,
+    source_format,
 )
 from analyze_document_axi.output import BIN, command_line
 from analyze_document_axi.store import Job, open_job
 from analyze_document_axi.view import (
-    bbox_text,
+    block_label,
+    cell_box_fields,
     document,
     format_cursor,
     int_at_least,
+    locator_fields,
     parse_cursor,
 )
 
-SUMMARY = "List the tables of an indexed PDF, or read one table cell by cell"
+SUMMARY = "List the tables of an indexed document, or read one table cell by cell"
 DEFAULT_LIMIT = 200
 COLUMNS_WIDTH = 60  # characters of the `columns` field in the list
 
@@ -112,7 +115,7 @@ def _list(args: argparse.Namespace) -> Payload:
     if not found:
         data["message"] = "0 tables found (no block of this document is a table)"
         help_lines = [f"Run `{BIN} page {job.id} --page 1` to read the first page"]
-        if manifest["extract_schema"] < EXTRACT_SCHEMA:
+        if source_format(manifest) == "pdf" and manifest["extract_schema"] < EXTRACT_SCHEMA:
             help_lines.append(
                 f"Run `{BIN} index <pdf> --force` to extract it again with table detection"
             )
@@ -165,6 +168,15 @@ def _find(job: Job, block_id: str) -> tuple[int, Block, Table]:
     )
 
 
+def _caption_of(job: Job, block: Block) -> tuple[str, str] | None:
+    """(name, block id) of the caption that names this table, if one does."""
+    for other in job.blocks():
+        info = other.get("caption")
+        if other["kind"] == "caption" and info is not None and info["target"] == block["id"]:
+            return info["name"], other["id"]
+    return None
+
+
 def _rows_of(table: Table) -> list[list[TableCell]]:
     """The cells of each row, in column order; a row without cells is an empty list."""
     rows: list[list[TableCell]] = [[] for _ in range(table["rows"])]
@@ -203,13 +215,16 @@ def _one(args: argparse.Namespace, block_id: str, cursor: tuple[int, int] | None
         "file": manifest["source"]["name"],
         "table": block["id"],
         "page": block["page"],
-        "label": record["label"],
-        "bbox": bbox_text(block["bbox"]),
+        "label": block_label(block, {record["page"]: record["label"]}),
+        **locator_fields(block),
         "size": f"{total}x{table['cols']}",
         "header_rows": table["header_rows"],
         "columns": column_keys(table),
-        "source": str(job.path("blocks").absolute()),
     }
+    caption = _caption_of(job, block)
+    if caption is not None:
+        head["name"], head["caption"] = caption
+    head["source"] = str(job.path("blocks").absolute())
 
     def build(shown: int) -> tuple[dict[str, Any], list[str]]:
         end = start + shown
@@ -222,7 +237,7 @@ def _one(args: argparse.Namespace, block_id: str, cursor: tuple[int, int] | None
                 "row": c["row"] + 1,
                 "col": c["col"] + 1,
                 "span": c["span"],
-                "bbox": bbox_text(c["bbox"]),
+                **cell_box_fields(block, c["bbox"]),
                 "text": c["text"],
             }
             for r in range(start, end)

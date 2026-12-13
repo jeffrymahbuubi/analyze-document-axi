@@ -8,7 +8,7 @@ from analyze_document_axi.output import BIN
 from analyze_document_axi.store import open_job
 from analyze_document_axi.view import int_at_least
 
-SUMMARY = "List the sections of an indexed PDF with their pages and labels"
+SUMMARY = "List the sections of an indexed document with their pages and labels"
 DEFAULT_LIMIT = 200
 OPTIONAL_FIELDS = ("parent", "anchor", "blocks")
 

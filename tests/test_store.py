@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from analyze_document_axi.contracts import CliError, PageRecord, write_json
+from analyze_document_axi.contracts import CliError, PageRecord, doc_info, write_json
 from analyze_document_axi.store import (
     file_sha256,
     home_dir,
@@ -174,8 +174,8 @@ def test_make_job_output_opens_with_open_job(home: Path) -> None:
     manifest = job.manifest()
     assert manifest["source"]["name"] == "x.pdf"
     assert manifest["status"] == "done"
-    assert manifest["pdf"]["page_count"] == 2
-    assert manifest["pdf"]["has_page_labels"] is True
+    assert doc_info(manifest)["page_count"] == 2
+    assert doc_info(manifest)["has_page_labels"] is True
     assert manifest["counts"]["blocks"] == 1
     assert manifest["counts"]["code_blocks"] == 1
     assert manifest["counts"]["pages_without_text"] == 1

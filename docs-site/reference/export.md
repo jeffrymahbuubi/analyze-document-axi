@@ -1,6 +1,6 @@
 # export
 
-Write an indexed PDF as a Markdown pack with a citation per block
+Write an indexed document as a Markdown pack with a citation per block
 
 ## Usage
 
@@ -31,12 +31,14 @@ analyze-document-axi export 3f2a9c01 --out notes-src --force
 
 `export` writes `index.md`, `parts/001.md`, `parts/002.md`, ... and `manifest.json` into the `--out`
 folder, creating it when needed. The parts hold the whole text of the document, in order, with a
-citation `[p<page> <block id>]` before every block and a citation per table cell. Running headers and
-footers are left out. How an agent uses the pack: [notes from an export](../guide/notes.md).
+citation `[p<page> <block id>]` before every block and a citation per table cell. A figure is one line
+with its place, size and caption, and a caption line says which figure or table it names. Running
+headers and footers are left out. How an agent uses the pack: [notes from an export](../guide/notes.md).
 
 The output holds the job, the file name, the absolute `out` folder, `status` (`written` or
 `already up to date`), `parts`, `written`, `removed`, the estimated `tokens` of the pack and of its
-`largest_part`, and the numbers of `blocks`, `tables`, `citations` and `hidden_furniture`.
+`largest_part`, and the numbers of `blocks`, `tables`, `citations` and `hidden_furniture`. A figure counts as a block and a citation; no
+picture is written to the pack.
 
 ```text
 $ analyze-document-axi export fc7b --out notes-src
@@ -63,3 +65,18 @@ Exporting the same job with the same options gives byte-identical files; a secon
 changed) a non-empty folder without a pack manifest, the pack of another job, and a pack with a file
 edited by hand; the error names the cause and holds the command with `--force`. Even with `--force`,
 files that are not part of a pack are never changed or deleted.
+
+### On an EPUB job
+
+The pack has the same layout and the same citation, `[p<page> <block id>]`, where `<page>` is the
+content document of the book (see [EPUB files](../guide/epub.md)). `index.md` says that the source is
+an EPUB and that `p<n>` is its n-th content document, not a printed page. When the book marks page
+breaks, a part holds the line `<!-- printed page <label> -->` before the first block of each printed
+page. A figure line names the image entry of the book in place of a size in points, and a
+`figure --image` call copies that file:
+
+```text
+[p4 b0f3a2c4d5e6c] figure images/a.png (image); Figure 4-1, caption [p4 b4e1c0a97d21e]
+```
+
+Exporting the same job twice rewrites no file.

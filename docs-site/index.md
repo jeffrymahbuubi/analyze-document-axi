@@ -1,7 +1,7 @@
 # analyze-document-axi
 
-Index a PDF once, on your own machine, then let an AI agent look up its sections, pages and tables,
-search it and export a cited Markdown pack. Output is [TOON](https://github.com/toon-format/toon) (a
+Index a PDF or EPUB once, on your own machine, then let an AI agent look up its sections, pages, tables and
+figures, search it, export a cited Markdown pack and write a redacted copy. Output is [TOON](https://github.com/toon-format/toon) (a
 compact table format) with a token budget, following the AXI principles.
 
 Plain text extraction loses the structure of a document. analyze-document-axi keeps:
@@ -11,6 +11,8 @@ Plain text extraction loses the structure of a document. analyze-document-axi ke
 - **The shape of the document:** a section tree built from the PDF's bookmarks and its headings.
 - **Code exactly as printed:** monospaced lines keep their indentation.
 - **Tables:** found from the geometry of the text layer and from drawn cell borders, with a row, a column and a box for every cell.
+- **Figures and their captions:** where each figure sits on its page and which caption names it, so a
+  note can cite the figure and an agent can render it as a PNG on request.
 - **What to leave out:** running headers and footers are marked and hidden unless you ask for them.
 
 Your own agent session (Claude Code, Codex) does the reading and writing. The tool does no
@@ -23,7 +25,7 @@ stores the blocks, pages and sections as JSON and prints a job id. The same file
 twice, because a job is identified by the content of the file.
 
 After that, every lookup reads the job folder alone. The PDF is not opened again, so you can move or
-delete it. An agent reads top down: the table of contents, then one section or page, then one table.
+delete it; only `figure --image`, which renders a figure as a PNG, needs the indexed file. An agent reads top down: the table of contents, then one section or page, then one table or figure.
 `search` finds a word, identifier or number when the agent does not know where to look, and `export`
 writes the whole document as a Markdown pack that the agent turns into notes.
 
@@ -33,8 +35,9 @@ Every answer ends with `help:` lines that name the next command, and every answe
 ## What it does not do yet
 
 - **Scanned PDFs.** A PDF without a text layer is refused with an explanation. There is no OCR.
-- **EPUB and other formats.** Only PDF files are read.
-- **Figures.** Images and charts are not read or described.
+- **DRM-protected EPUBs and other formats.** PDF and EPUB files are read; DRM is not removed.
+- **The content of figures.** Figures are located with their captions, but their content is not read
+  or described. An agent can render a figure as a PNG and look at it.
 - **Footnotes and equations.** They are stored as the text the PDF holds, like any other text, and
   are not recognised as footnotes or equations.
 - **Redaction.** The tool stores and exports the text as printed. It does not remove names or

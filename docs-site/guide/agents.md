@@ -51,8 +51,8 @@ The skill tells the agent to work in this order:
 2. **Index once.** `index <pdf>` reads the PDF a single time and prints a job id; the same file is
    never indexed twice. A scan or a password-protected PDF is refused: the agent tells you and does
    not guess what the document says.
-3. **Read top down.** `toc`, then `section` or `page`, then `table`; `search` when it does not know
-   where to look. Every command shows the next step in its `help:` lines. See
+3. **Read top down.** `toc`, then `section` or `page`, then `table` or `figure`; `search` when it does
+   not know where to look. Every command shows the next step in its `help:` lines. See
    [lookups](lookups.md).
 4. **Stop early.** As soon as the question can be answered, the agent stops reading.
 5. **Cite.** Every claim carries `[p<page> <block id>]` and a table cell
@@ -61,9 +61,13 @@ The skill tells the agent to work in this order:
    memory. Numbers and code are copied exactly as printed, and code marked `whitespace rebuilt` is
    checked with `page` first. A claim without a citation is left out or marked as the agent's own
    inference.
-7. **Name the gaps.** Scans, EPUB and other formats, figures, footnotes, equations and redaction are
-   [not handled yet](../index.md#what-it-does-not-do-yet). The agent tells you about such a gap and
-   does not fill it in.
+7. **Look at a figure before describing it.** `figure <job> <block-id> --image` writes a PNG of the
+   figure; an agent that can read images opens it. What a figure shows comes from its caption or
+   from the PNG, never from memory.
+8. **Name the gaps.** Scans, DRM-protected EPUBs, other formats, the content of figures (figures are located
+   with their captions, their content is not read or described), footnotes, equations and redaction
+   are [not handled yet](../index.md#what-it-does-not-do-yet). The agent tells you about such a gap
+   and does not fill it in.
 
 ## Notes and skills from a document
 

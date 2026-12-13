@@ -6,14 +6,14 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from analyze_document_axi.contracts import Payload
+from analyze_document_axi.contracts import Payload, doc_info
 from analyze_document_axi.output import BIN
 from analyze_document_axi.store import home_dir, list_jobs
 
 SUMMARY = "Show the home view: store location and the newest indexed documents"
 DESCRIPTION = (
-    "Index a PDF once, then look up its sections, pages and tables, search it"
-    " and export a cited Markdown pack."
+    "Index a PDF or EPUB once, then look up its sections, pages, tables and figures, search it,"
+    " export a cited Markdown pack and write a redacted copy."
 )
 HOME_LIMIT = 20
 
@@ -79,7 +79,7 @@ def run(args: argparse.Namespace) -> Payload:
         {
             "id": job["job"],
             "file": job["source"]["name"],
-            "pages": job["pdf"]["page_count"],
+            "pages": doc_info(job)["page_count"],
             "toc": job["toc_source"],
             "indexed": job["created_at"][:10],
         }

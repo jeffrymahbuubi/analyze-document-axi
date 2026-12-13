@@ -35,6 +35,9 @@ the blocks it covers, subsections included, in document order. Each block row ho
 `label`, `kind`, `bbox` and `text`. Get the section ids from [`toc`](toc.md); an unknown id is an
 error with a `help` line holding the `toc` command.
 
+Figure and caption blocks show as in [`page`](page.md): a figure block holds a pointer, its caption
+is a block of kind `caption` with its text.
+
 Tables, hidden headers and footers (`hidden_furniture`, `--furniture`), `truncated` and the `next`
 cursor work as in [`page`](page.md).
 

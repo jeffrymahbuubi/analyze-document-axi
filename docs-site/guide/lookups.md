@@ -10,10 +10,11 @@ have been moved or deleted.
 | [`section`](../reference/section.md) | read one section, subsections included |
 | [`page`](../reference/page.md) | read one page, by physical number or printed label |
 | [`table`](../reference/table.md) | list the tables, or read one table cell by cell |
+| [`figure`](../reference/figure.md) | list the figures, or read one with its caption and render it as a PNG |
 | [`search`](../reference/search.md) | find the blocks and table rows that hold every term |
 
 A good order is top down: `toc`, then `section` or `page`, then `table` for a number you need to
-cite. Use `search` when you know a word, an identifier or a value but not where it is.
+cite, or `figure` for a figure and its caption. Use `search` when you know a word, an identifier or a value but not where it is.
 
 ## TOON output
 
@@ -65,6 +66,11 @@ tables[1]:
 The fields of `rows` are the column names; a column without a name is `c1`, `c2`, and so on. For a
 box per cell, run `table <job> <block-id>`.
 
+A figure block shows as a pointer, `figure 200x160 pt (image), Figure 1` (size in points, what it is
+drawn with and the name its caption gives, or `no caption`), and its caption follows as a block of
+kind `caption` with the caption text. `figure <job> <block-id> --image` writes a PNG of the figure
+for an agent that can read images; it is the only lookup that opens the PDF.
+
 ## Token budget
 
 Every output stays within `--max-tokens N`, estimated as characters divided by 4. The default is 4000;
@@ -74,7 +80,7 @@ itself.
 
 ## Lists and paging
 
-`toc`, `table <job>` and `search` print `count: N of M total`, and drop trailing rows that do not fit
+`toc`, `table <job>`, `figure <job>` and `search` print `count: N of M total`, and drop trailing rows that do not fit
 the budget. `--limit` and `--offset` page through a list. A shortened list ends with a `help` line
 that holds the same command with the `--offset` that continues it.
 
@@ -150,7 +156,7 @@ Filters and order:
 
 | Flag | Effect |
 |---|---|
-| `--kind text,heading,code,table` | keep only hits of these kinds |
+| `--kind text,heading,code,table,caption` | keep only hits of these kinds |
 | `--section s4` | keep only hits in that section, subsections included |
 | `--exact` | keep hits where every term occurs as a whole token in the typed case (`user` is not found inside `get_user_id`) |
 | `--sort rank` (default) | best first: more whole-token terms, then headings, then more occurrences, then document order |

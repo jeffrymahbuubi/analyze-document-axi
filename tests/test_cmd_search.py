@@ -186,7 +186,7 @@ def test_several_rows_of_one_table_are_several_hits(
 def test_matches_counts_every_searched_kind(home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     _fixture(home)
     _, doc = run_cli(["search", JOB, "gradient"], capsys)
-    assert doc["matches"] == {"text": 3, "heading": 0, "code": 0, "table": 0}
+    assert doc["matches"] == {"text": 3, "heading": 0, "code": 0, "table": 0, "caption": 0}
     _, doc = run_cli(["search", JOB, "attention", "--kind", "code,heading"], capsys)
     assert doc["matches"] == {"heading": 1, "code": 0}
 
@@ -324,7 +324,7 @@ def test_nothing_found(home: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert code == 0
     assert list(doc) == ["job", "file", "terms", "matches", "source", "message", "help"]
     assert doc["message"] == "0 matches for zzzqqx"
-    assert doc["matches"] == {"text": 0, "heading": 0, "code": 0, "table": 0}
+    assert doc["matches"] == {"text": 0, "heading": 0, "code": 0, "table": 0, "caption": 0}
     assert doc["help"] == [f"Run `{BIN} toc {JOB}` for the table of contents"]
 
 

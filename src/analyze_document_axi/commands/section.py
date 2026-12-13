@@ -8,12 +8,13 @@ from analyze_document_axi.output import BIN, command_line
 from analyze_document_axi.store import Job, open_job
 from analyze_document_axi.view import (
     Fit,
-    bbox_text,
+    block_label,
     block_text,
     empty_view_fields,
     filter_furniture,
     fit_view,
     locate,
+    locator_fields,
     make_entry,
     parse_cursor,
     row_kind,
@@ -140,9 +141,9 @@ def run(args: argparse.Namespace) -> Payload:
             {
                 "id": s.entry.block["id"],
                 "page": s.entry.block["page"],
-                "label": labels.get(s.entry.block["page"]),
+                "label": block_label(s.entry.block, labels),
                 "kind": row_kind(s.entry.block),
-                "bbox": bbox_text(s.entry.block["bbox"]),
+                **locator_fields(s.entry.block),
                 "text": block_text(s),
             }
             for s in fit.shown

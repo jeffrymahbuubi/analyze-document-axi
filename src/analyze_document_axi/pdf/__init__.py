@@ -7,6 +7,7 @@ from typing import Any
 
 from analyze_document_axi.contracts import Block, OutlineEntry, PageRecord, Table
 from analyze_document_axi.pdf.blocks import form_blocks
+from analyze_document_axi.pdf.figures import add_figures
 from analyze_document_axi.pdf.reader import RawLine, read_pdf
 from analyze_document_axi.pdf.rows import join_rows
 from analyze_document_axi.pdf.tables import find_tables
@@ -60,6 +61,7 @@ def extract_pdf(
             }
         )
         blocks.extend(page_blocks)
+    blocks = add_figures(pages, blocks, content.pages, pdf_sha256)
     return Extraction(
         pages=pages,
         blocks=blocks,

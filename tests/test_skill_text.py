@@ -64,8 +64,8 @@ def test_front_matter_has_name_and_description(skill: str) -> None:
 
 
 def test_every_command_is_named(skill: str) -> None:
-    # `setup` is added by another change; the skill already names it.
-    names = (set(COMMANDS) - {"home"}) | {"setup"}
+    # `setup` and `redact` are registered by the lead; the skill already names them.
+    names = (set(COMMANDS) - {"home"}) | {"setup", "redact"}
     for name in names:
         assert re.search(rf"`(analyze-document-axi )?{name}\b", skill), name
 
@@ -95,7 +95,73 @@ def test_skill_lists_the_limits(skill: str) -> None:
     limits = _section(skill, "What the tool does not handle yet").lower()
     for word in ("scan", "epub", "figure", "footnote", "equation", "redact"):
         assert word in limits, word
+    assert "figures are located with their captions" in " ".join(limits.split())
+    assert "their content is not read or described" in " ".join(limits.split())
     assert "do not fill it in" in limits
+
+
+def test_commands_are_named_in_the_order_of_use(skill: str) -> None:
+    order = [
+        "index",
+        "toc",
+        "section",
+        "page",
+        "table",
+        "figure",
+        "search",
+        "export",
+        "redact",
+        "setup",
+    ]
+    first = [re.search(rf"`(analyze-document-axi )?{name}\b", skill) for name in order]
+    positions = [m.start() for m in first if m]
+    assert len(positions) == len(order)
+    assert positions == sorted(positions)
+
+
+def test_skill_limits_name_the_gaps_of_redaction(skill: str) -> None:
+    limits = " ".join(_section(skill, "What the tool does not handle yet").split())
+    assert "Redaction is not complete" in limits
+    assert "text inside images is not redacted" in limits
+    assert "names and addresses without a label are found only with the optional model" in limits
+
+
+def test_skill_explains_the_redaction_workflow(skill: str) -> None:
+    flat = " ".join(_section(skill, "Documents with personal data").split())
+    for text in ("`redact <job>`", "`redact <job> --pdf-out <file>.pdf`", "`<PERSON_1>`"):
+        assert text in flat, text
+    assert "read only the redacted job" in flat
+    assert "Never open the map file (`redaction.json`) or any file of the source job" in flat
+    assert "Keep placeholders as they are in your notes" in flat
+    assert "writes a redacted PDF" in flat
+
+
+def test_skill_tells_the_agent_to_report_what_was_not_checked(skill: str) -> None:
+    flat = " ".join(_section(skill, "Documents with personal data").split())
+    assert "Pass the `not_checked` lines of the output on to the user" in flat
+    assert "No detector finds everything" in flat
+
+
+def test_redaction_part_comes_after_the_notes_and_before_the_install(skill: str) -> None:
+    headings = re.findall(r"^## (.+)$", skill, re.MULTILINE)
+    assert (
+        headings.index("Documents with personal data")
+        == headings.index("Notes or a skill from a document") + 1
+    )
+    assert (
+        headings.index("Installing this skill")
+        == headings.index("Documents with personal data") + 1
+    )
+
+
+def test_skill_tells_the_agent_to_look_at_a_figure(skill: str, workflow: str) -> None:
+    flat = " ".join(skill.split())
+    assert "`figure <job> <block-id> --image`" in flat
+    assert "open that file" in flat and "before you say what the figure shows" in flat
+    for text in (flat, " ".join(workflow.split())):
+        assert "never from memory" in text
+        assert "caption" in text and "PNG" in text
+    assert "figure <job> <block id> --image" in " ".join(workflow.split())
 
 
 def test_skill_reading_rules(skill: str) -> None:
@@ -145,3 +211,11 @@ def test_no_live_data_or_local_paths(skill_files: dict[str, str]) -> None:
         assert not re.search(r"\b[0-9a-f]{16}\b", text), rel
         assert not re.search(r"\b[A-Za-z]:[\\/]", text), rel
         assert "/Users/" not in text and "/home/" not in text, rel
+
+
+def test_skill_explains_epub_jobs(skill: str) -> None:
+    epub = _section(skill, "EPUB")
+    assert "same commands" in epub
+    assert "content document" in epub and "not a printed page" in epub
+    assert "[p<page> <block id>]" in epub and "`label`" in epub
+    assert "--image" in epub and "copies the image file" in epub

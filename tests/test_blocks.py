@@ -282,7 +282,7 @@ def test_order_follows_the_lines_and_ids_use_the_rounded_box() -> None:
 
 def test_blocks_have_every_field_of_the_contract() -> None:
     (block,) = form_blocks(1, [raw("text", 72, 100)], SHA)
-    expected = set(Block.__annotations__)
+    expected = set(Block.__required_keys__)
     assert set(block) == expected
 
 
@@ -363,7 +363,7 @@ def test_a_table_block_holds_the_marker_text_rows_box_and_table() -> None:
     assert block["whitespace"] is None
     assert block["font"] == {"name": "Helvetica", "size": 8, "bold": False, "mono": False}
     assert (block["furniture"], block["level"], block["section"]) == (None, None, None)
-    assert set(block) == set(Block.__annotations__)
+    assert set(block) == set(Block.__required_keys__)
     assert all(row.count("\t") == table["cols"] - 1 for row in block["text"].split("\n"))
 
 

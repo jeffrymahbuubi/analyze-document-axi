@@ -3,18 +3,25 @@
 import argparse
 from typing import Any
 
-from analyze_document_axi.contracts import DEFAULT_MAX_TOKENS, CliError, PageRecord, Payload
+from analyze_document_axi.contracts import (
+    DEFAULT_MAX_TOKENS,
+    Block,
+    CliError,
+    PageRecord,
+    Payload,
+    source_format,
+)
 from analyze_document_axi.output import BIN, command_line
 from analyze_document_axi.store import Job, open_job
 from analyze_document_axi.view import (
     Fit,
     any_int,
-    bbox_text,
     block_text,
     empty_view_fields,
     filter_furniture,
     fit_view,
     locate,
+    locator_fields,
     make_entry,
     parse_cursor,
     row_kind,
@@ -92,6 +99,30 @@ def _resolve(job: Job, pages: list[PageRecord], args: argparse.Namespace) -> Pag
     return matches[0]
 
 
+def _printed(job: Job, pages: list[PageRecord], blocks: list[Block], label: str) -> list[int]:
+    """Global indices of the blocks of an EPUB job whose printed page label is `label`; an EPUB
+    without page labels, or without that label, is an error (1)."""
+    labels = [(i, b["loc"]["label"]) for i, b in enumerate(blocks) if "loc" in b]
+    if all(found is None for _, found in labels):
+        raise CliError(
+            f"this EPUB has no printed page labels, so --label {label} cannot match",
+            help=[
+                f"Run `{BIN} page {job.id} --page <n>` with a content document from 1 to "
+                f"{len(pages)}"
+            ],
+        )
+    indices = [i for i, found in labels if found == label]
+    if not indices:
+        raise CliError(
+            f"no printed page has the label {label}",
+            help=[
+                f"Run `{BIN} toc {job.id}` to see page labels next to the sections",
+                f"Run `{BIN} page {job.id} --page <n>` to address a content document instead",
+            ],
+        )
+    return indices
+
+
 def _command(job: Job, args: argparse.Namespace, page: int, cursor: str | None = None) -> str:
     """The `page` command line that repeats this request, optionally continuing at `cursor`."""
     argv = (
@@ -127,10 +158,16 @@ def run(args: argparse.Namespace) -> Payload:
     job = open_job(args.job)
     manifest = job.manifest()
     pages = job.pages()
-    record = _resolve(job, pages, args)
+    blocks = job.blocks()
+    epub = source_format(manifest) == "epub"
+    by_label = epub and args.label is not None  # a printed page of an EPUB spans documents
+    if by_label:
+        view = [make_entry(i, blocks[i]) for i in _printed(job, pages, blocks, str(args.label))]
+        record = next(p for p in pages if p["page"] == view[0].block["page"])
+    else:
+        record = _resolve(job, pages, args)
+        view = [make_entry(i, b) for i, b in enumerate(blocks) if b["page"] == record["page"]]
     number = record["page"]
-
-    view = [make_entry(i, b) for i, b in enumerate(job.blocks()) if b["page"] == number]
     entries, hidden = filter_furniture(view, args.furniture)
 
     head: dict[str, Any] = {
@@ -138,16 +175,20 @@ def run(args: argparse.Namespace) -> Payload:
         "file": manifest["source"]["name"],
         "page": number,
         "pages": len(pages),
-        "label": record["label"],
-        "size": f"{round(record['width'], 1):g}x{round(record['height'], 1):g}",
+        "label": str(args.label) if by_label else record["label"],
     }
+    if epub:
+        head["href"] = record.get("href", "")
+    else:
+        head["size"] = f"{round(record['width'] or 0.0, 1):g}x{round(record['height'] or 0.0, 1):g}"
     if record["rotation"]:
         head["rotation"] = record["rotation"]
     head["source"] = str(job.path("blocks").absolute())
 
+    last = view[-1].block["page"] if view else number
     following = (
-        [f"Run `{command_line(['page', job.id, '--page', str(number + 1)])}` for the next page"]
-        if number < len(pages)
+        [f"Run `{command_line(['page', job.id, '--page', str(last + 1)])}` for the next page"]
+        if last < len(pages)
         else []
     )
 
@@ -166,8 +207,9 @@ def run(args: argparse.Namespace) -> Payload:
         rows = [
             {
                 "id": s.entry.block["id"],
+                **({"page": s.entry.block["page"]} if by_label else {}),
                 "kind": row_kind(s.entry.block),
-                "bbox": bbox_text(s.entry.block["bbox"]),
+                **locator_fields(s.entry.block),
                 "text": block_text(s),
             }
             for s in fit.shown

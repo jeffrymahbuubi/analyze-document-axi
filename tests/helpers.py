@@ -5,7 +5,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import pymupdf
 import pytest
@@ -18,8 +18,11 @@ from analyze_document_axi.contracts import (
     SCHEMA,
     Block,
     BlockKind,
+    CaptionInfo,
+    FigureInfo,
     FontInfo,
     Furniture,
+    Graphics,
     Manifest,
     PageRecord,
     Section,
@@ -54,6 +57,20 @@ def grid_strokes(xs: Sequence[float], ys: Sequence[float]) -> list[Stroke]:
     return across + down
 
 
+@dataclass(frozen=True)
+class Picture:
+    """An embedded image; two shades are two image contents."""
+
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    shade: int = 128
+
+
+Shape = tuple[float, float, float, float]  # x0, y0, x1, y1 of a stroked, filled rectangle
+
+
 def make_pdf(
     path: Path,
     pages: Sequence[Sequence[Text]],
@@ -63,12 +80,15 @@ def make_pdf(
     width: float = 432,
     height: float = 648,
     strokes: Sequence[Sequence[Stroke]] = (),
+    images: Sequence[Sequence[Picture]] = (),
+    rects: Sequence[Sequence[Shape]] = (),
 ) -> Path:
     """Write a born-digital PDF (same bytes for the same input) and return `path`.
 
     `toc` rows are (level, title, 1-based page); `labels` are PyMuPDF page-label rules such as
     `{"startpage": 0, "prefix": "", "style": "r", "firstpagenum": 1}`. Test text holds no tabs.
     `strokes` holds one list of drawn lines per page (0.5 pt wide); pages past its end get none.
+    `images` and `rects` hold one list per page in the same way.
     """
     doc = pymupdf.open()
     for number, runs in enumerate(pages):
@@ -77,6 +97,16 @@ def make_pdf(
             page.insert_text((run.x, run.y), run.text, fontname=run.font, fontsize=run.size)
         for x0, y0, x1, y1 in strokes[number] if number < len(strokes) else ():
             page.draw_line((x0, y0), (x1, y1), width=0.5)
+        for pic in images[number] if number < len(images) else ():
+            pix = pymupdf.Pixmap(pymupdf.csGRAY, pymupdf.IRect(0, 0, 8, 8))
+            pix.clear_with(pic.shade)
+            page.insert_image(
+                pymupdf.Rect(pic.x0, pic.y0, pic.x1, pic.y1), pixmap=pix, keep_proportion=False
+            )
+        for x0, y0, x1, y1 in rects[number] if number < len(rects) else ():
+            page.draw_rect(
+                pymupdf.Rect(x0, y0, x1, y1), color=(0, 0, 0), fill=(0.9, 0.9, 0.9), width=0.5
+            )
     if toc:
         doc.set_toc([list(row) for row in toc])
     if labels:
@@ -124,6 +154,53 @@ def make_block(
     }
 
 
+def make_figure_block(
+    page: int,
+    order: int,
+    *,
+    bbox: Sequence[float],
+    graphics: Graphics = "image",
+    name: str | None = None,
+    caption: str | None = None,
+    caption_page: int | None = None,
+) -> Block:
+    """A stored figure block (no text); `caption` is the caption's block id."""
+    info: FigureInfo = {
+        "graphics": graphics,
+        "name": name,
+        "caption": caption,
+        "caption_page": caption_page,
+    }
+    block = make_block(page, order, "", kind="figure", bbox=bbox)
+    block["figure"] = info
+    return block
+
+
+def make_caption_block(
+    page: int,
+    order: int,
+    text: str,
+    *,
+    type: Literal["figure", "table"] = "figure",
+    name: str,
+    number: str,
+    target: str | None = None,
+    target_page: int | None = None,
+    bbox: Sequence[float] = (72, 100, 360, 112),
+) -> Block:
+    """A stored caption block; `target` is the id of the figure or table block it names."""
+    info: CaptionInfo = {
+        "type": type,
+        "name": name,
+        "number": number,
+        "target": target,
+        "target_page": target_page,
+    }
+    block = make_block(page, order, text, kind="caption", bbox=bbox)
+    block["caption"] = info
+    return block
+
+
 def make_job(
     home: Path,
     *,
@@ -165,6 +242,8 @@ def make_job(
             "blocks": len(blocks),
             "code_blocks": sum(1 for b in blocks if b["kind"] == "code"),
             "table_blocks": sum(1 for b in blocks if b["kind"] == "table"),
+            "figure_blocks": sum(1 for b in blocks if b["kind"] == "figure"),
+            "caption_blocks": sum(1 for b in blocks if b["kind"] == "caption"),
             "furniture_blocks": sum(1 for b in blocks if b["furniture"]),
             "sections": len(sections),
             "dropped_bookmarks": 0,

@@ -1,6 +1,6 @@
 # toc
 
-List the sections of an indexed PDF with their pages and labels
+List the sections of an indexed document with their pages and labels
 
 ## Usage
 

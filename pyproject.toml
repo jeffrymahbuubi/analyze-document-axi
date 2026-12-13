@@ -1,6 +1,6 @@
 [project]
 name = "analyze-document-axi"
-version = "0.2.0"
+version = "0.3.0"
 description = "AXI-style CLI that lets AI agents understand documents beyond their plain text"
 readme = "README.md"
 license = "AGPL-3.0-only"
@@ -10,6 +10,13 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = ["pymupdf>=2.2,<3", "toon-format>=1.2,<2"]
+
+[project.optional-dependencies]
+# Opt-in `redact --model` (names and addresses in free text). Install: uv sync --extra redact
+redact = [
+    "torch>=2.14.1",
+    "transformers>=5.27,<6",
+]
 
 [project.scripts]
 analyze-document-axi = "analyze_document_axi:main"
@@ -26,6 +33,14 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu130", marker = "sys_platform == 'linux' or sys_platform == 'win32'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu130"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
 
 [tool.ruff]
 line-length = 100

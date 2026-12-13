@@ -1,17 +1,19 @@
 # Command reference
 
-`analyze-document-axi`: Index a PDF once, then look up its sections, pages and tables, search it and export a cited Markdown pack. The usage, flags and examples on each page are the command's `--help`.
+`analyze-document-axi`: Index a PDF or EPUB once, then look up its sections, pages, tables and figures, search it, export a cited Markdown pack and write a redacted copy. The usage, flags and examples on each page are the command's `--help`.
 
 | Command | Summary |
 |---|---|
 | [`home`](home.md) | Show the home view: store location and the newest indexed documents |
 | [`index`](index-command.md) | Index a born-digital PDF into the store (once per file content) |
-| [`toc`](toc.md) | List the sections of an indexed PDF with their pages and labels |
+| [`toc`](toc.md) | List the sections of an indexed document with their pages and labels |
 | [`page`](page.md) | Read the blocks of one page, by physical index or printed label |
 | [`section`](section.md) | Read the blocks of one section, subsections included |
-| [`table`](table.md) | List the tables of an indexed PDF, or read one table cell by cell |
+| [`table`](table.md) | List the tables of an indexed document, or read one table cell by cell |
+| [`figure`](figure.md) | List the figures of an indexed document, or read one figure and get its image |
 | [`search`](search.md) | Find the blocks and table rows that hold every search term |
-| [`export`](export.md) | Write an indexed PDF as a Markdown pack with a citation per block |
+| [`export`](export.md) | Write an indexed document as a Markdown pack with a citation per block |
+| [`redact`](redact.md) | Write a redacted copy of an indexed document: sensitive values become placeholders |
 | [`setup`](setup.md) | Install the bundled Agent Skill into a skills folder |
 
 `--max-tokens` and `--help` exist on every command. Running the tool with no command is the same as `home`.

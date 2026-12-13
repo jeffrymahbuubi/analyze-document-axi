@@ -4,7 +4,7 @@ import argparse
 from collections.abc import Sequence
 from typing import Any
 
-from analyze_document_axi.contracts import DEFAULT_MAX_TOKENS, CliError, Payload
+from analyze_document_axi.contracts import DEFAULT_MAX_TOKENS, Block, CliError, Payload
 from analyze_document_axi.output import BIN, command_line
 from analyze_document_axi.search import (
     SEARCH_KINDS,
@@ -16,7 +16,7 @@ from analyze_document_axi.search import (
     search_blocks,
 )
 from analyze_document_axi.store import Job, open_job
-from analyze_document_axi.view import bbox_text, int_at_least
+from analyze_document_axi.view import block_label, int_at_least, is_epub_block, locator_fields
 
 SUMMARY = "Find the blocks and table rows that hold every search term"
 DEFAULT_LIMIT = 20
@@ -77,17 +77,25 @@ def configure(parser: argparse.ArgumentParser) -> None:
     )
 
 
-def _kinds(text: str | None) -> tuple[str, ...]:
-    """The searched kinds in canonical order; an unknown or empty list is a usage error."""
+def _kinds(text: str | None, job: str) -> tuple[str, ...]:
+    """The searched kinds in canonical order; an unknown or empty list is a usage error.
+
+    `job` is the job argument as typed; it fills the `figure` help line of `--kind figure`.
+    """
     if text is None:
         return SEARCH_KINDS
     names = [name.strip().lower() for name in text.split(",") if name.strip()]
     valid = ", ".join(SEARCH_KINDS)
     for name in names:
         if name not in SEARCH_KINDS:
+            help_lines = [f"Run `{BIN} search --help` for usage and examples"]
+            if name == "figure":
+                help_lines.append(
+                    f"Run `{BIN} figure {job}` to list the figures (a figure holds no text)"
+                )
             raise CliError(
                 f"unknown kind {name!r} for --kind; valid kinds: {valid}",
-                help=[f"Run `{BIN} search --help` for usage and examples"],
+                help=help_lines,
                 code=2,
             )
     if not names:
@@ -124,9 +132,9 @@ def _row(hit: Hit, labels: dict[int, str | None]) -> dict[str, Any]:
         "id": block["id"],
         "kind": block["kind"],
         "page": block["page"],
-        "label": labels.get(block["page"]),
+        "label": block_label(block, labels),
         "section": block["section"] or "",
-        "bbox": bbox_text(hit.bbox),
+        **locator_fields(block, hit.bbox),
         "cell": cell,
         "snippet": hit.snippet,
     }
@@ -148,7 +156,7 @@ def _as_words(terms: Sequence[Term]) -> list[Term] | None:
 
 def run(args: argparse.Namespace) -> Payload:
     terms = parse_terms(args.terms)
-    kinds = _kinds(args.kind)
+    kinds = _kinds(args.kind, str(args.job))
     job = open_job(args.job)
     manifest = job.manifest()
     blocks = job.blocks()
@@ -208,7 +216,8 @@ def run(args: argparse.Namespace) -> Payload:
 
 
 def _help(job: Job, shown: Sequence[Hit]) -> list[str]:
-    """Lookups for the first hit: its section and page, then the first table among the hits."""
+    """Lookups for the first hit: its section and page, then the first table and the first
+    figure caption among the hits."""
     first = shown[0].block
     lines: list[str] = []
     if first["section"] is not None:
@@ -216,5 +225,17 @@ def _help(job: Job, shown: Sequence[Hit]) -> list[str]:
     lines.append(f"Run `{BIN} page {job.id} --page {first['page']}` to read its page")
     table = next((hit.block for hit in shown if hit.row is not None), None)
     if table is not None:
-        lines.append(f"Run `{BIN} table {job.id} {table['id']}` for a box per cell")
+        what = "its cells" if is_epub_block(table) else "a box per cell"
+        lines.append(f"Run `{BIN} table {job.id} {table['id']}` for {what}")
+    figure = next((_figure_target(hit.block) for hit in shown if _figure_target(hit.block)), None)
+    if figure is not None:
+        lines.append(f"Run `{BIN} figure {job.id} {figure}` for the figure of that caption")
     return lines
+
+
+def _figure_target(block: Block) -> str | None:
+    """The id of the figure block that a caption block names, or None."""
+    info = block.get("caption")
+    if block["kind"] != "caption" or info is None or info["type"] != "figure":
+        return None
+    return info["target"]

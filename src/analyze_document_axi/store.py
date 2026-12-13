@@ -38,6 +38,14 @@ def jobs_root() -> Path:
     return home_dir() / "jobs"
 
 
+def models_root() -> Path:
+    """`ANALYZE_DOCUMENT_AXI_MODELS` when set, else `~/.analyze-document-axi/models`."""
+    env = os.environ.get("ANALYZE_DOCUMENT_AXI_MODELS")
+    if env:
+        return Path(env).expanduser().absolute()
+    return Path.home() / ".analyze-document-axi" / "models"
+
+
 def file_sha256(path: Path) -> str:
     """Full hex sha256 of the file's bytes, streamed; `CliError` when it cannot be read."""
     digest = hashlib.sha256()
@@ -134,7 +142,7 @@ def _listable(manifest: object) -> bool:
         return False
     fields = cast(dict[str, object], manifest)
     source = fields.get("source")
-    pdf = fields.get("pdf")
+    info = fields.get("epub" if fields.get("format") == "epub" else "pdf")
     return (
         fields.get("status") == "done"
         and isinstance(fields.get("job"), str)
@@ -142,8 +150,8 @@ def _listable(manifest: object) -> bool:
         and isinstance(fields.get("toc_source"), str)
         and isinstance(source, dict)
         and "name" in cast(dict[str, object], source)
-        and isinstance(pdf, dict)
-        and "page_count" in cast(dict[str, object], pdf)
+        and isinstance(info, dict)
+        and "page_count" in cast(dict[str, object], info)
     )
 
 

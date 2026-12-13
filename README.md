@@ -2,14 +2,14 @@
 
 An AXI-style CLI that lets AI agents understand documents beyond their plain text. Work in progress.
 
-It indexes a born-digital PDF once, locally (no cloud APIs, no model), then answers small, token-capped lookups in [TOON](https://github.com/toon-format/toon). Every block carries a citation: physical page, printed page label and bounding box.
+It indexes a born-digital PDF or an EPUB once, locally (no cloud APIs, no model unless you ask for one), then answers small, token-capped lookups in [TOON](https://github.com/toon-format/toon). Every block carries a citation: physical page, printed page label and bounding box.
 
 User guide: https://jeffrymahbuubi.github.io/analyze-document-axi/
 
 ## Install
 
 ```bash
-uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.2.0"
+uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.3.0"
 ```
 
 Python 3.12; no GPU, model or network needed.
@@ -17,24 +17,32 @@ Python 3.12; no GPU, model or network needed.
 ## Usage
 
 ```bash
-analyze-document-axi index book.pdf            # process once; prints the job id
+analyze-document-axi index book.pdf            # process once (PDF or EPUB); prints the job id
 analyze-document-axi toc <job>                 # section tree (bookmarks plus numbered headings below them, else headings)
 analyze-document-axi page <job> --page 12      # one page by physical number
 analyze-document-axi page <job> --label xii    # one page by its printed label
 analyze-document-axi section <job> s3          # one section, with a cursor to continue
 analyze-document-axi table <job>               # tables of the document
 analyze-document-axi table <job> <block-id>    # one table: every cell with row, column and box
+analyze-document-axi figure <job>              # figures with their captions
+analyze-document-axi figure <job> <block-id> --image   # render one figure as a PNG
 analyze-document-axi search <job> learning_rate "weight decay"   # blocks and table rows that hold every term
 analyze-document-axi export <job> --out notes-src           # cited Markdown pack: index.md, parts/, manifest.json
+analyze-document-axi redact <job>              # a redacted copy: names, accounts, IDs, phones become placeholders
+analyze-document-axi redact <job> --pdf-out redacted.pdf   # also a PDF with the values removed under black boxes
 analyze-document-axi setup --skill              # install the bundled Agent Skill into .claude/skills/
 analyze-document-axi                           # indexed documents
 ```
 
-The job store is `./.analyze-document/` in the current directory (set `ANALYZE_DOCUMENT_AXI_HOME` to move it). Output is capped with `--max-tokens` (default 4000); a cut output prints the command that continues it. Running headers and footers are hidden unless `--furniture` is given. Each line of a block is one printed row; a tab inside a line marks a column gap (table cell or tab stop). Tables are stored as table blocks (rows, columns, header rows, a box per cell), found without a model in two ways: from the text layer's geometry when a column holds numbers, and from drawn cell borders when the table is a ruled grid; other tables stay text. `search` compares terms literally (identifiers and numbers are never split; one argument is one term, an argument with spaces a phrase). `export` writes the whole text in parts of at most 8000 tokens with a citation `[p<page> <block id>]` before each block.
+The job store is `./.analyze-document/` in the current directory (set `ANALYZE_DOCUMENT_AXI_HOME` to move it). Output is capped with `--max-tokens` (default 4000); a cut output prints the command that continues it. Running headers and footers are hidden unless `--furniture` is given. Each line of a block is one printed row; a tab inside a line marks a column gap (table cell or tab stop). Tables are stored as table blocks (rows, columns, header rows, a box per cell), found without a model in two ways: from the text layer's geometry when a column holds numbers, and from drawn cell borders when the table is a ruled grid; other tables stay text. Figures are located with their captions (page, box, number); their content is not read or described, but `figure --image` renders one as a PNG for an agent that can see. `search` compares terms literally (identifiers and numbers are never split; one argument is one term, an argument with spaces a phrase). `export` writes the whole text in parts of at most 8000 tokens with a citation `[p<page> <block id>]` before each block.
+
+`redact` writes a redacted job whose text holds placeholders such as `<PERSON_1>` (same value, same placeholder), so `page`, `search` and `export` on it never show the original. Rules find values with a label, a checksum or a fixed shape (NIK, NPWP, account and card numbers, phones, e-mail, names and addresses after a label); `--model` adds a local model for names and addresses in free text (extra `redact`). No detector finds everything: the output says what was not checked.
 
 `setup --skill` copies an Agent Skill into `.claude/skills/` (`--scope user` for all projects, `--skill-dir` for another agent's folder): it tells your agent how to use the commands, how to cite, and how to turn an export pack into notes.
 
-Scanned PDFs (no text layer) and EPUB are not supported yet.
+EPUB 2 and 3 files are indexed with the same commands: a page is one content document of the book, a block shows a `cfi` in place of a box, the printed page is the `label` when the EPUB marks page breaks, and `figure --image` copies the image file.
+
+Scanned PDFs (no text layer) and DRM-protected EPUBs are not supported.
 
 ## Licence
 

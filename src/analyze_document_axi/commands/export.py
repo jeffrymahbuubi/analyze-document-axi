@@ -16,7 +16,7 @@ from analyze_document_axi.pack.build import (
 from analyze_document_axi.pack.files import write_pack
 from analyze_document_axi.store import open_job
 
-SUMMARY = "Write an indexed PDF as a Markdown pack with a citation per block"
+SUMMARY = "Write an indexed document as a Markdown pack with a citation per block"
 
 _EXAMPLES = f"""\
 examples:

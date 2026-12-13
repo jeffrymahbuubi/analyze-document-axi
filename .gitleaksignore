@@ -1,0 +1,4 @@
+# Verified false positives: public sha256 checksums of the pinned model's tokenizer files
+# (nusaterra/redakta-pdp-278m at 80aa5feb...), not credentials.
+src/analyze_document_axi/redact/model_files.py:generic-api-key:20
+src/analyze_document_axi/redact/model_files.py:generic-api-key:21

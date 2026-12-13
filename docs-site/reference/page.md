@@ -36,7 +36,10 @@ page label printed on the page). The output states the physical `page`, the page
 define, and a label that matches several pages are errors (exit code 1) that say what is wrong.
 
 `page` returns the blocks of the page, each with `id`, `kind`, `bbox` and `text`. A table block shows
-`table <rows>x<columns>, see tables` and its data rows follow in a `tables` list. Running headers and
+`table <rows>x<columns>, see tables` and its data rows follow in a `tables` list. A figure block shows
+`figure 200x160 pt (image), Figure 1` (its size in points, `image`, `drawing` or `mixed`, and the
+name its caption gives, or `no caption`); its caption is the next block, of kind `caption`, with its
+text. The `help` lines then name `figure <job> <block-id> --image` to render the first figure shown. Running headers and
 footers are hidden and counted as `hidden_furniture`; `--furniture` includes them with the kind
 `header` or `footer`.
 
@@ -59,3 +62,33 @@ blocks[7]{id,kind,bbox,text}:
 ```
 
 (The output is trimmed.) More on cursors and the token budget: [lookups](../guide/lookups.md).
+
+### On an EPUB job
+
+A page of an EPUB job is one content document of the book, in reading order (see
+[EPUB files](../guide/epub.md)). The head holds `href`, the path of that document in the book, in
+place of `size`, and each block row holds `cfi` (a path to its element, such as `/6/4!/4/6`) in place
+of `bbox`; a block has no box and the tool never invents one. `label` in the head is `null`: the
+printed page is a property of a block, not of a page.
+
+`--label L` returns the blocks whose printed page label is `L`, in document order, with `page` set to
+the content document of the first one. Such a view can run on into the next document, so its rows
+also hold `page`. Cursors and `--max-tokens` work as for `--page`. The command fails with exit code 1
+when the book has no printed page labels (`this EPUB has no printed page labels, so --label 5 cannot
+match`) or none equals `L`; the `help` line gives `page <job> --page <n>`.
+
+```text
+$ analyze-document-axi page 7c1e --page 2
+job: 7c1e0b94a2f35d68
+file: book.epub
+page: 2
+pages: 12
+label: null
+href: OEBPS/ch02.xhtml
+count: 3 of 3 total
+truncated: false
+blocks[3]{id,kind,cfi,text}:
+  b1d2c9f40a7e3,heading,/6/4!/4/2,Setup
+  b8e07a5c3d916,text,/6/4!/4/4,Run it twice.
+  b4a9d7e21c0f5,code,/6/4!/4/6,"def f():\n    return 1"
+```

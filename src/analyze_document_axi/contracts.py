@@ -14,16 +14,22 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict
 
 SCHEMA = "analyze-document-axi/job/v1"
 # bumped by any change to extraction flags, block formation, block ids or the structure pass
-EXTRACT_SCHEMA = 5
+EXTRACT_SCHEMA = 6
+# the same for EPUB jobs: bumped by any change to EPUB block formation, ids or sections
+EPUB_EXTRACT_SCHEMA = 1
 DEFAULT_MAX_TOKENS, MIN_MAX_TOKENS, MAX_MAX_TOKENS = 4000, 500, 20000
 
-BlockKind = Literal["text", "heading", "code", "table"]
+BlockKind = Literal["text", "heading", "code", "table", "caption", "figure"]
+Graphics = Literal["image", "drawing", "mixed"]
 Furniture = Literal["header", "footer"]
-TocSource = Literal["bookmarks", "bookmarks+headings", "heuristic", "none"]
+SourceFormat = Literal["pdf", "epub"]
+TocSource = Literal[
+    "bookmarks", "bookmarks+headings", "heuristic", "none", "nav", "ncx", "headings"
+]
 
 
 class CliError(Exception):
@@ -58,13 +64,18 @@ class FontInfo(TypedDict):
     mono: bool
 
 
+# the font of a block that has none: a figure block, every block of an EPUB job
+NO_FONT: FontInfo = {"name": "", "size": 0.0, "bold": False, "mono": False}
+
+
 class PageRecord(TypedDict):
     page: int  # 1-based physical index
     label: str | None  # printed label from the PDF's page-label table
-    width: float
-    height: float
+    width: float | None  # None on an EPUB page (no size)
+    height: float | None
     rotation: int
     blocks: int
+    href: NotRequired[str]  # EPUB: container path of the content document
 
 
 class TableCell(TypedDict):
@@ -82,7 +93,31 @@ class Table(TypedDict):
     columns: list[str]  # one name per column, "" when none
     col_x: list[list[float]]
     cells: list[TableCell]
-    source: Literal["geometry", "rulings"]
+    source: Literal["geometry", "rulings", "markup"]
+
+
+class FigureInfo(TypedDict):
+    graphics: Graphics
+    name: str | None  # "Figure 3"; None without a caption
+    caption: str | None  # block id of the caption
+    caption_page: int | None
+
+
+class CaptionInfo(TypedDict):
+    type: Literal["figure", "table"]
+    name: str  # "Figure 3"
+    number: str  # "3", "2.1", "B.1"
+    target: str | None  # block id of the figure or table it names
+    target_page: int | None
+
+
+class Locator(TypedDict):
+    """Where a block of an EPUB job stands; a PDF block has its `bbox` instead."""
+
+    href: str  # container path of the content document, "EPUB/ch02.xhtml"
+    cfi: str  # "/6/8!/4/2/10"
+    label: str | None  # printed page label in force at the start of the block
+    src: NotRequired[str]  # figure block: container path of the image entry
 
 
 class Block(TypedDict):
@@ -90,15 +125,18 @@ class Block(TypedDict):
     page: int
     order: int  # index on its page
     kind: BlockKind
-    bbox: list[float]
+    bbox: list[float]  # [] on an EPUB block
     text: str
     lines: int
     font: FontInfo
     furniture: Furniture | None
     level: int | None
     section: str | None
-    whitespace: Literal["text-layer", "geometry"] | None
+    whitespace: Literal["text-layer", "geometry", "markup"] | None
     table: Table | None  # None unless kind == "table"
+    figure: NotRequired[FigureInfo]  # only on a figure block
+    caption: NotRequired[CaptionInfo]  # only on a caption block
+    loc: NotRequired[Locator]  # only on a block of an EPUB job
 
 
 class OutlineEntry(TypedDict):
@@ -114,10 +152,20 @@ class Section(TypedDict):
     parent: str | None
     page: int
     label: str | None
-    source: Literal["bookmark", "heuristic"]
+    source: Literal["bookmark", "heuristic", "nav", "heading"]
     anchor: Literal["matched", "page", "heading"]
     start: int  # global block indices, subtree span [start, end)
     end: int
+
+
+class RedactionInfo(TypedDict):
+    schema: str  # redact.types.REDACTION_SCHEMA
+    source_job: str
+    detectors: list[str]  # ["rules"] or ["rules", "model"]
+    model: dict[str, str] | None  # {"repo": ..., "sha": ...}
+    entities: dict[str, int]  # distinct values per entity type
+    occurrences: int
+    not_checked: list[str]
 
 
 class Manifest(TypedDict):
@@ -129,11 +177,15 @@ class Manifest(TypedDict):
     created_at: str  # UTC ISO 8601
     seconds: float
     source: dict[str, Any]  # path, name, size_bytes, sha256
-    pdf: dict[str, Any]  # page_count, title, author, has_outline, has_page_labels
+    format: NotRequired[SourceFormat]  # absent means "pdf"
+    pdf: NotRequired[dict[str, Any]]  # page_count, title, author, has_outline, has_page_labels
+    # version, page_count, title, author, language, has_nav, has_ncx, has_page_labels
+    epub: NotRequired[dict[str, Any]]
     extractor: dict[str, Any]  # name "pymupdf", version, mupdf, text_flags
     toc_source: TocSource
     # pages_without_text, blocks, code_blocks, furniture_blocks, sections, dropped_bookmarks
     counts: dict[str, int]
+    redaction: NotRequired[RedactionInfo]  # only on a redacted job
 
 
 # --- helpers -------------------------------------------------------------------------------------
@@ -144,6 +196,23 @@ def block_id(pdf_sha256: str, page: int, order: int, bbox: Sequence[float]) -> s
     x0, y0, x1, y1 = bbox
     key = f"{pdf_sha256}|{EXTRACT_SCHEMA}|{page}|{order}|{x0:.1f},{y0:.1f},{x1:.1f},{y1:.1f}"
     return "b" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+
+
+def epub_block_id(sha256: str, page: int, order: int, cfi: str) -> str:
+    """Stable block id of an EPUB job: depends on file, EPUB schema, page, order and CFI."""
+    key = f"{sha256}|epub{EPUB_EXTRACT_SCHEMA}|{page}|{order}|{cfi}"
+    return "b" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
+
+
+def source_format(manifest: Manifest) -> SourceFormat:
+    """`pdf` or `epub`; a manifest without the key was written for a PDF."""
+    return manifest.get("format", "pdf")
+
+
+def doc_info(manifest: Manifest) -> dict[str, Any]:
+    """The record about the source document: the `epub` or the `pdf` record."""
+    info = manifest.get("epub") if source_format(manifest) == "epub" else manifest.get("pdf")
+    return info if info is not None else {}
 
 
 def column_keys(table: Table) -> list[str]:
@@ -194,3 +263,8 @@ def _replace(src: Path, dst: Path) -> None:
             time.sleep(0.05 * (attempt + 1))
         else:
             return
+
+
+def region_size(bbox: Sequence[float]) -> str:
+    """Width x height of a box in whole points, such as `468x576`."""
+    return f"{round(bbox[2] - bbox[0]):g}x{round(bbox[3] - bbox[1]):g}"

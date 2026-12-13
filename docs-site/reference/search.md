@@ -14,7 +14,7 @@ analyze-document-axi search [--kind KINDS] [--section ID] [--exact] [--sort {ran
 |---|---|---|
 | `job` |  | job id or a unique prefix of at least 4 characters |
 | `terms` |  | a word or a quoted phrase |
-| `--kind KINDS` |  | comma-separated block kinds to search (default all: text,heading,code,table) |
+| `--kind KINDS` |  | comma-separated block kinds to search (default all: text,heading,code,table,caption) |
 | `--section ID` |  | search only this section, subsections included (id from `toc`) |
 | `--exact` |  | keep only hits with every term as a whole token in the typed case |
 | `--sort SORT` | `rank` | rank (best first, default) or page (document order) |
@@ -43,8 +43,11 @@ The output holds the `terms`, `matches` (the number of hits per kind), `hidden_f
 headers and footers hold every term, the `source` path, `count` and `hits` with `id`, `kind`, `page`,
 `label`, `section`, `bbox`, `cell` and `snippet`. Hits are ranked unless you give `--sort page`.
 Without hits the output says `0 matches for <terms>` and the exit code is 0. `--kind` takes a
-comma-separated list of `text`, `heading`, `code` and `table`; an unknown kind is a usage error and an
-unknown section is an error with a `help` line holding `toc`.
+comma-separated list of `text`, `heading`, `code`, `table` and `caption`; an unknown kind is a usage
+error and an unknown section is an error with a `help` line holding `toc`. A caption is searched like
+text (`--kind caption` finds only captions) and its first hit with a figure gets a `help` line with
+`figure <job> <block-id>`. `figure` is not a search kind: a figure block holds no text, so search it
+through its caption.
 
 ```text
 $ analyze-document-axi search fc7b interval --kind table
