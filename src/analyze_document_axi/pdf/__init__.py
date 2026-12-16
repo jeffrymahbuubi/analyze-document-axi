@@ -10,7 +10,7 @@ from analyze_document_axi.pdf.blocks import form_blocks
 from analyze_document_axi.pdf.figures import add_figures
 from analyze_document_axi.pdf.reader import RawLine, RawMark, read_pdf
 from analyze_document_axi.pdf.rows import join_rows
-from analyze_document_axi.pdf.tables import find_tables
+from analyze_document_axi.pdf.tables import PageTables, detect_tables, place_tables, settle
 
 PROGRESS_EVERY = 50  # pages between progress calls
 
@@ -45,11 +45,16 @@ def extract_pdf(
     content = read_pdf(path, on_page)
     pages: list[PageRecord] = []
     blocks: list[Block] = []
-    for raw in content.pages:
+    detected: list[PageTables | None] = [
+        detect_tables(raw.lines, raw.width, raw.height, raw.rules) if raw.rotation == 0 else None
+        for raw in content.pages
+    ]
+    settle(detected)  # a remainder at a page break needs the table on the facing page
+    for raw, found in zip(content.pages, detected, strict=True):
         lines: Sequence[RawLine] = raw.lines
         tables: dict[int, Table] = {}
-        if raw.rotation == 0:
-            lines, tables = find_tables(raw.lines, raw.width, raw.height, raw.rules)
+        if found is not None:
+            lines, tables = place_tables(found)
         page_blocks = form_blocks(raw.page, join_rows(lines, raw.width), pdf_sha256, tables)
         pages.append(
             {

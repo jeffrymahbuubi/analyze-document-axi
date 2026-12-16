@@ -9,6 +9,7 @@ as a formula gets an apostrophe before it. Imports `contracts` and the standard 
 import csv
 import io
 import re
+from collections.abc import Sequence
 
 from analyze_document_axi.contracts import Table
 
@@ -41,12 +42,12 @@ def is_formula_like(text: str) -> bool:
     return _PLAIN_SIGNED.fullmatch(text) is None
 
 
-def csv_bytes(table: Table, *, guard: bool = True) -> tuple[bytes, int]:
-    """The CSV file of `table` and the number of cells given an apostrophe (0 without `guard`)."""
+def grid_csv(grid: Sequence[Sequence[str]], *, guard: bool = True) -> tuple[bytes, int]:
+    """The CSV file of `grid` and the number of cells given an apostrophe (0 without `guard`)."""
     buffer = io.StringIO(newline="")
     writer = csv.writer(buffer)
     guarded = 0
-    for row in table_grid(table):
+    for row in grid:
         fields: list[str] = []
         for text in row:
             if guard and is_formula_like(text):
@@ -55,3 +56,8 @@ def csv_bytes(table: Table, *, guard: bool = True) -> tuple[bytes, int]:
             fields.append(text)
         writer.writerow(fields)
     return buffer.getvalue().encode("utf-8"), guarded
+
+
+def csv_bytes(table: Table, *, guard: bool = True) -> tuple[bytes, int]:
+    """The CSV file of `table` and the number of cells given an apostrophe (0 without `guard`)."""
+    return grid_csv(table_grid(table), guard=guard)

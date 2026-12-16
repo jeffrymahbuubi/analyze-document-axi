@@ -11,9 +11,16 @@ from analyze_document_axi.contracts import Block, CaptionInfo
 from analyze_document_axi.pdf.figure_regions import MAX_GAP, rs, x_overlap
 
 # C1: the label at the start of the first line; the number is `3`, `2.1`, `B.1`, `A1`, `S3`.
-LABEL = re.compile(r"^(Figure|Fig\.|FIGURE|Table|TABLE)\s+((?:[A-Z]\.?)?\d+(?:\.\d+)*)")
+# A table label may stand in Indonesian, and after a word that says the table goes on.
+LABEL = re.compile(
+    r"^(?:(?i:continued|lanjutan)\s+(?=(?i:tab)))?"
+    r"(Figure|Fig\.|FIGURE|Table|TABLE|Tabel|TABEL)\s+((?:[A-Z]\.?)?\d+(?:\.\d+)*)"
+)
 # C2: what may follow the number in a strong caption.
 _STRONG_TAIL = re.compile(r"\s*[:.|\u2013\u2014](?:\s|$)")
+# C2: `(continued)` after the number, or the bare word up to the end of the line.
+_GOES_ON = r"(?:continued|cont\.|cont['\u2019]d|lanjutan)"
+_CONTINUED_TAIL = re.compile(rf"(?i)\s*(?:[(\[]\s*{_GOES_ON}\s*[)\]]|{_GOES_ON}\s*$)")
 # C3: white space and more text after the number.
 _WEAK_TAIL = re.compile(r"\s+\S")
 # C4: text set smaller than this share of the body size is no caption (it is inside a picture).
@@ -33,7 +40,11 @@ def caption_info(block: Block, body: float | None) -> CaptionInfo | None:
     if body is not None and block["font"]["size"] < MIN_CAPTION_SIZE * body:
         return None
     rest = first[match.end() :]
-    strong = rest == "" or _STRONG_TAIL.match(rest) is not None
+    strong = (
+        rest == ""
+        or _STRONG_TAIL.match(rest) is not None
+        or _CONTINUED_TAIL.match(rest) is not None
+    )
     if not strong:
         if _WEAK_TAIL.match(rest) is None:
             return None

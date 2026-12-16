@@ -34,7 +34,7 @@ PLACEHOLDER = re.compile(r"[-\u2013\u2014\u2212/.*]+|n/?a|N/?A")
 # ---- T6 columns, T7 cells --------------------------------------------------------------------
 
 
-def _columns(rows: Sequence[Row]) -> list[list[float]]:
+def columns(rows: Sequence[Row]) -> list[list[float]]:
     """Column x-ranges from the fullest candidate rows; a column needs two fragments."""
     cols: list[list[float]] = []  # [x0, x1, fragments seen]
     for row in sorted((r for r in rows if r.candidate), key=lambda r: -len(r.pieces)):
@@ -52,7 +52,7 @@ def _columns(rows: Sequence[Row]) -> list[list[float]]:
     return [c for c in cols if c[2] >= MIN_COLUMN_FRAGMENTS]
 
 
-def _assign_cells(rows: Sequence[Row], cols: Sequence[Sequence[float]]) -> int | None:
+def assign_cells(rows: Sequence[Row], cols: Sequence[Sequence[float]]) -> int | None:
     """Fill `row.cells`; return the index of the first row with a fragment outside the columns."""
     lo, hi = cols[0][0] - EDGE_TOLERANCE, cols[-1][1] + EDGE_TOLERANCE
     for number, row in enumerate(rows):
@@ -67,11 +67,11 @@ def _assign_cells(rows: Sequence[Row], cols: Sequence[Sequence[float]]) -> int |
             else:
                 cell.pieces.append(p)
                 cell.last = max(cell.last, hits[-1])
-        _cap_spans(row)
+        cap_spans(row)
     return None
 
 
-def _cap_spans(row: Row) -> None:
+def cap_spans(row: Row) -> None:
     """A cell never reaches into the first column of the next cell of its row."""
     firsts = sorted(row.cells)
     for here, after in pairwise(firsts):
@@ -81,7 +81,7 @@ def _cap_spans(row: Row) -> None:
 # ---- T8 absorb, T9 trim ----------------------------------------------------------------------
 
 
-def _absorb(rows: Sequence[Row]) -> list[Row]:
+def absorb(rows: Sequence[Row]) -> list[Row]:
     """Merge a label row printed between two lines of a candidate row into that row (T8)."""
     boxes = [(r.top, r.bottom, r.min_height) for r in rows]
     free = [r.covered() for r in rows]
@@ -99,13 +99,13 @@ def _absorb(rows: Sequence[Row]) -> list[Row]:
                 continue
             if row.covered() & free[j]:
                 continue
-            _merge(rows[j], row)
+            merge_rows(rows[j], row)
             gone.add(i)
             break
     return [r for i, r in enumerate(rows) if i not in gone]
 
 
-def _merge(target: Row, other: Row) -> None:
+def merge_rows(target: Row, other: Row) -> None:
     target.pieces = sorted(target.pieces + other.pieces, key=lambda p: (p.x0, p.index))
     for first, cell in other.cells.items():
         mine = target.cells.get(first)
@@ -196,14 +196,14 @@ def grid_tables(run: Sequence[Row], page_height: float) -> list[Found]:
             rows.pop(0)
         if sum(1 for r in rows if r.candidate) < MIN_FULL_ROWS:
             continue
-        cols = _columns(rows)
+        cols = columns(rows)
         if len(cols) < 2:
             continue
-        cut = _assign_cells(rows, cols)
+        cut = assign_cells(rows, cols)
         if cut is not None:
             stack.extend([rows[cut + 1 :], rows[:cut]])
             continue
-        kept = _trim(_absorb(rows), page_height)
+        kept = _trim(absorb(rows), page_height)
         header = _header_rows(kept)
         if kept and _accepted(kept, len(cols), header):
             found.append(emit(kept, cols, header))

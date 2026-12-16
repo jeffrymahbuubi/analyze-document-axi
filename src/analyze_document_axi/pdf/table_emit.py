@@ -18,6 +18,8 @@ class Found:
     pieces: list[Piece]
     table: Table
     text: str
+    rows_with_text: int = 0  # ruled grid: rows that hold text
+    differing: bool = False  # ruled grid: some row whose cells hold different numbers of lines
 
 
 def emit(rows: Sequence[Row], cols: Sequence[Sequence[float]], header: int) -> Found:

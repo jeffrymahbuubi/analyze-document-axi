@@ -17,8 +17,11 @@ from pathlib import Path
 from typing import Any, Literal, NotRequired, TypedDict
 
 SCHEMA = "analyze-document-axi/job/v1"
-# bumped by any change to extraction flags, block formation, block ids or the structure pass
-EXTRACT_SCHEMA = 7
+# bumped by any change to extraction flags, block formation or the structure pass
+EXTRACT_SCHEMA = 9
+# version of the id rule of `block_id`, hashed into every PDF block id; bumped only when that rule
+# changes, so that a block that stays in place keeps its id when its job is rebuilt
+ID_SCHEMA = 7
 # the same for EPUB jobs: bumped by any change to EPUB block formation, ids or sections
 EPUB_EXTRACT_SCHEMA = 1
 DEFAULT_MAX_TOKENS, MIN_MAX_TOKENS, MAX_MAX_TOKENS = 4000, 500, 20000
@@ -80,6 +83,21 @@ class PageRecord(TypedDict):
     href: NotRequired[str]  # EPUB: container path of the content document
 
 
+Edge = Literal["top", "bottom"]
+
+
+class TableChain(TypedDict):
+    """Where a table block stands in a table that continues over page breaks."""
+
+    head: str  # block id of the first part
+    part: int  # 1-based
+    parts: int
+    before: str | None  # block id of the part before
+    after: str | None
+    split_row: bool  # the first row continues the last row of the part before
+    repeated_header: int  # leading rows that repeat the head's header rows; 0 on the head
+
+
 class TableCell(TypedDict):
     row: int  # 0-based
     col: int  # 0-based
@@ -95,7 +113,9 @@ class Table(TypedDict):
     columns: list[str]  # one name per column, "" when none
     col_x: list[list[float]]
     cells: list[TableCell]
-    source: Literal["geometry", "rulings", "markup"]
+    source: Literal["geometry", "rulings", "hrules", "markup"]
+    open: NotRequired[list[Edge]]  # ruled table: edges without a closing line; absent when none
+    chain: NotRequired[TableChain]  # absent when the table does not continue
 
 
 class FigureInfo(TypedDict):
@@ -218,9 +238,9 @@ class Manifest(TypedDict):
 
 
 def block_id(pdf_sha256: str, page: int, order: int, bbox: Sequence[float]) -> str:
-    """Stable block id (D5): depends on the file hash, extraction schema, page, order and box."""
+    """Stable block id (D5): depends on the file hash, the id version, page, order and box."""
     x0, y0, x1, y1 = bbox
-    key = f"{pdf_sha256}|{EXTRACT_SCHEMA}|{page}|{order}|{x0:.1f},{y0:.1f},{x1:.1f},{y1:.1f}"
+    key = f"{pdf_sha256}|{ID_SCHEMA}|{page}|{order}|{x0:.1f},{y0:.1f},{x1:.1f},{y1:.1f}"
     return "b" + hashlib.sha256(key.encode("utf-8")).hexdigest()[:12]
 
 

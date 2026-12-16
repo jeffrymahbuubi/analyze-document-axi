@@ -378,7 +378,8 @@ def table_entries(fit: Fit) -> list[dict[str, Any]]:
     """One `tables` item per shown table block: its data rows among the lines shown.
 
     Header rows are the field names, so they are not repeated as rows. The fields come from
-    `column_keys` and repeat in every output that continues a cut table.
+    `column_keys` and repeat in every output that continues a cut table. A part of a table chain
+    adds `part` and `head` after `rows_shown`.
     """
     entries: list[dict[str, Any]] = []
     for shown in fit.shown:
@@ -391,15 +392,18 @@ def table_entries(fit: Fit) -> list[dict[str, Any]]:
             cells = shown.entry.lines[line].split("\t")
             cells += [""] * (len(keys) - len(cells))
             rows.append(dict(zip(keys, cells, strict=False)))
-        entries.append(
-            {
-                "id": shown.entry.block["id"],
-                "size": f"{table['rows']}x{table['cols']}",
-                "header_rows": table["header_rows"],
-                "rows_shown": f"{shown.first + 1}-{shown.last} of {table['rows']}",
-                "rows": rows,
-            }
-        )
+        entry: dict[str, Any] = {
+            "id": shown.entry.block["id"],
+            "size": f"{table['rows']}x{table['cols']}",
+            "header_rows": table["header_rows"],
+            "rows_shown": f"{shown.first + 1}-{shown.last} of {table['rows']}",
+        }
+        chain = table.get("chain")
+        if chain is not None:
+            entry["part"] = f"{chain['part']} of {chain['parts']}"
+            entry["head"] = chain["head"]
+        entry["rows"] = rows
+        entries.append(entry)
     return entries
 
 

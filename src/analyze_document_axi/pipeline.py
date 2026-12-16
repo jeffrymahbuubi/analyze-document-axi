@@ -97,6 +97,7 @@ def _extract_pdf(
     from analyze_document_axi.pdf import extract_pdf
     from analyze_document_axi.pdf.footnotes import add_footnotes
     from analyze_document_axi.pdf.references import add_references
+    from analyze_document_axi.pdf.table_chains import link_chains
     from analyze_document_axi.structure import build_structure
 
     extraction = extract_pdf(source, sha, progress)  # refusals raise here, before any write
@@ -105,6 +106,7 @@ def _extract_pdf(
     )
     add_footnotes(extraction.blocks, extraction.marks)
     add_references(extraction.pages, extraction.blocks)  # needs the heading kinds
+    link_chains(extraction.blocks)  # needs furniture marks, footnotes and caption targets
     blocks = extraction.blocks
     with_text = {b["page"] for b in blocks if b["kind"] != "figure"}
     manifest: Manifest = {

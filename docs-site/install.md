@@ -10,7 +10,7 @@
 ## Install the tool
 
 ```text
-uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.4.0"
+uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.5.0"
 ```
 
 This puts `analyze-document-axi` on your `PATH`. Check it:
@@ -19,25 +19,31 @@ This puts `analyze-document-axi` on your `PATH`. Check it:
 analyze-document-axi --version
 ```
 
-It prints the bare version (`0.4.0`). Running the command with no arguments shows the
+It prints the bare version (`0.5.0`). Running the command with no arguments shows the
 [home view](reference/home.md): where the store is and which documents are indexed.
 
 ## Upgrade
 
 ```text
-uv tool install --force "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.4.0"
+uv tool install --force "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.5.0"
 ```
 
+- New in 0.5: [a table over several pages read as one](reference/table.md#tables-over-page-breaks)
+  with `table --chain`, also as one CSV file, and [tables framed by horizontal
+  lines](guide/indexing.md#tables), which include tables of words.
 - New in 0.4: footnotes linked to their marks and [reference lists](reference/reference.md) in PDFs,
   [the pack of one section](reference/export.md#one-section), [a table as a CSV
   file](reference/table.md#as-a-csv-file), [a SessionStart hook for your
   agent](reference/setup.md#the-session-hook), and redaction rules that know more label wordings.
 - Jobs made with an older version stay readable. Run `index` on the PDF again to rebuild its job with
-  footnotes and reference lists (0.4), figures and captions (0.3) and the tables found from drawn
-  cell borders (0.2). EPUB jobs made with 0.3 need no rebuild.
-- **Rebuilding a PDF job changes its block ids.** Citations such as `[p12 <block id>]` in notes you
-  wrote from the older job then no longer resolve; the page numbers stay right. Finish or export
-  those notes first, or keep a copy of the job folder.
+  links between the parts of a table over several pages and tables framed by horizontal lines
+  (0.5), footnotes and reference lists (0.4), figures and captions (0.3) and the tables found from
+  drawn cell borders (0.2). EPUB jobs made with 0.3 need no rebuild.
+- **Rebuilding a PDF job keeps most block ids.** From 0.5 on, a block that stays at the same place
+  keeps its id when the job is rebuilt. Ids change only on pages where the newer version finds
+  a table it did not find before; citations to those blocks no longer resolve, the page numbers stay
+  right. This holds for jobs made with 0.4: a job made with 0.3 or older gets new ids for all its
+  blocks. To keep a job as it is, copy its job folder before you run `index` again.
 - A redacted copy made with an older version keeps what that version left in. Run `redact` on the
   source job again to apply the new rules, and check the result as before.
 - If you installed the [Agent Skill](guide/agents.md), run `analyze-document-axi setup --skill` again
@@ -68,7 +74,7 @@ disk before the run, because the tool never downloads anything:
    a GPU the model runs on the CPU, more slowly). For a tool install, install the extra with the tool:
 
    ```text
-   uv tool install --force "analyze-document-axi[redact] @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.4.0"
+   uv tool install --force "analyze-document-axi[redact] @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.5.0"
    ```
 
 2. **The model files**, about 570 MB, in the folder `redakta-pdp-278m` under the models folder

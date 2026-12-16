@@ -6,7 +6,7 @@ except `|` inside a table cell. Every rendered block ends with one blank line.
 
 import re
 
-from analyze_document_axi.contracts import Block, region_size
+from analyze_document_axi.contracts import Block, Table, region_size
 
 # A citation line: `[p14 b4e1c0a97d21]`, or for a table cell `[p2 b4e1c0a97d21 r4c5]`.
 CITATION = re.compile(r"\[p(\d+) (b[0-9a-f]{12})(?: r(\d+)c(\d+))?\]")
@@ -49,6 +49,7 @@ def render_block(block: Block, first: int = 0, last: int | None = None) -> str:
         header = table["header_rows"]
         noun = "header row" if header == 1 else "header rows"
         notes.append(f"table {table['rows']}x{table['cols']}, {header} {noun}")
+        notes.extend(_chain_notes(table))
     if (start, stop) != (0, count):
         unit = "rows" if is_table else "lines"
         notes.append(f"{unit} {start + 1}-{stop} of {count}")
@@ -63,6 +64,20 @@ def render_block(block: Block, first: int = 0, last: int | None = None) -> str:
     else:
         body = lines[start:stop]
     return "\n".join([citation, *body]) + "\n\n"
+
+
+def _chain_notes(table: Table) -> list[str]:
+    """The notes of a part of a table chain: its place, and a first row that is cut."""
+    chain = table.get("chain")
+    if chain is None:
+        return []
+    place = f"part {chain['part']} of {chain['parts']}"
+    if chain["part"] > 1:
+        place += f" of table {chain['head']}"
+    notes = [place]
+    if chain["split_row"]:
+        notes.append("r1 continues the last row of the part before")
+    return notes
 
 
 def _fenced(lines: list[str]) -> list[str]:

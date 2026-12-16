@@ -35,10 +35,16 @@ def test_block_id_changes_with_each_input(
     assert block_id(sha, page, order, bbox) != block_id(SHA, 3, 2, BBOX)
 
 
-def test_block_id_changes_with_extract_schema(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_block_id_changes_with_the_id_version(monkeypatch: pytest.MonkeyPatch) -> None:
+    before = block_id(SHA, 1, 0, BBOX)
+    monkeypatch.setattr(contracts, "ID_SCHEMA", contracts.ID_SCHEMA + 1)
+    assert block_id(SHA, 1, 0, BBOX) != before
+
+
+def test_block_id_does_not_change_with_extract_schema(monkeypatch: pytest.MonkeyPatch) -> None:
     before = block_id(SHA, 1, 0, BBOX)
     monkeypatch.setattr(contracts, "EXTRACT_SCHEMA", contracts.EXTRACT_SCHEMA + 1)
-    assert block_id(SHA, 1, 0, BBOX) != before
+    assert block_id(SHA, 1, 0, BBOX) == before
 
 
 def test_block_id_rounds_to_one_decimal() -> None:

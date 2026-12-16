@@ -208,7 +208,11 @@ def test_rows_without_lines_between_them(tmp_path: Path) -> None:
         runs += _column(x + 6, 140, words)
     page = _page(tmp_path, runs, grid_strokes(THREE, ys))
     assert len(page.lines) == 3 + 12 and len(page.rules) == 3 + 4
-    assert _ruled(page) == []
+    table = only(_ruled(page))  # rule R8: the four lines of each cell are rows
+    assert (table["rows"], table["cols"]) == (5, 3)
+    texts = texts_of(table)
+    assert [texts[r, 0] for r in range(5)] == ["Tool", "Alpha", "Beta", "Gamma", "Delta"]
+    assert [texts[r, 2] for r in range(5)] == ["Weakness", "Alpha", "Beta", "Gamma", "Delta"]
 
 
 def test_two_rows_with_a_wrapped_cell(tmp_path: Path) -> None:

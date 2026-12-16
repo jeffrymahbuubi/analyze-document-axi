@@ -20,7 +20,15 @@ from analyze_document_axi.contracts import (
 from analyze_document_axi.output import BIN, command_line
 from analyze_document_axi.safe_files import write_if_changed
 from analyze_document_axi.store import Job, open_job
-from analyze_document_axi.table_csv import csv_bytes
+from analyze_document_axi.table_chain import (
+    Part,
+    chain_fields,
+    chain_parts,
+    logical_rows,
+    pages_text,
+    part_short,
+)
+from analyze_document_axi.table_csv import csv_bytes, grid_csv
 from analyze_document_axi.view import (
     block_label,
     cell_box_fields,
@@ -38,7 +46,7 @@ COLUMNS_WIDTH = 60  # characters of the `columns` field in the list
 _EXAMPLES = f"""\
 examples:
   {BIN} table 3f2a9c01
-  {BIN} table 3f2a9c01 b4e1c0a97d21
+  {BIN} table 3f2a9c01 b4e1c0a97d21 --chain
   {BIN} table 3f2a9c01 b4e1c0a97d21 --csv results.csv
 """
 
@@ -48,7 +56,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.description = (
         "Without a block id: list the tables in document order. With the full block id of a "
         "table: its cells, one row per header or data row, each with row, column, box and text. "
-        "With --csv FILE: that table written as a CSV file instead."
+        "With --csv FILE: that table written as a CSV file instead. A table that continues over "
+        "page breaks is stored as one table per page: its output names the part, and --chain "
+        "reads all parts as one table (with --csv: as one file)."
     )
     parser.add_argument("job", help="job id or a unique prefix of at least 4 characters")
     parser.add_argument(
@@ -67,6 +77,14 @@ def configure(parser: argparse.ArgumentParser) -> None:
         help=(
             "write the table as a CSV file, one record per stored row, "
             "instead of printing its cells"
+        ),
+    )
+    parser.add_argument(
+        "--chain",
+        action="store_true",
+        help=(
+            "read all parts of a table that continues over pages as one table, "
+            "whichever part the id names; with --csv: write them as one file"
         ),
     )
     parser.add_argument(
@@ -125,6 +143,12 @@ def run(args: argparse.Namespace) -> Payload:
     _check_csv_usage(args)
     block_id: str | None = args.block_id
     if block_id is None:
+        if args.chain:
+            raise CliError(
+                "--chain needs a table block id",
+                help=[f"Run `{BIN} table {args.job}` to list the tables and their ids"],
+                code=2,
+            )
         if args.cursor is not None:
             raise CliError(
                 "--cursor needs a table block id",
@@ -141,7 +165,7 @@ def run(args: argparse.Namespace) -> Payload:
     if args.csv is not None:
         return _csv(args, block_id)
     cursor = parse_cursor(args.cursor, "table") if args.cursor is not None else None
-    return _one(args, block_id, cursor)
+    return _read(args, block_id, cursor, args.chain)
 
 
 # --- list form -----------------------------------------------------------------------------------
@@ -179,12 +203,14 @@ def _list(args: argparse.Namespace) -> Payload:
         return Payload(
             data=data, help=[f"Run `{BIN} table {job.id}` to start from the first table"]
         )
+    with_parts = any("chain" in t for _, t in found)
     data["tables"] = [
         {
             "id": b["id"],
             "page": b["page"],
             "rows": t["rows"],
             "cols": t["cols"],
+            **({"part": part_short(t)} if with_parts else {}),
             "columns": _columns_text(t),
         }
         for b, t in chosen
@@ -260,56 +286,84 @@ def _head(job: Job, manifest: Manifest, block: Block, table: Table) -> dict[str,
     return head
 
 
-def _one(args: argparse.Namespace, block_id: str, cursor: tuple[int, int] | None) -> Payload:
+def _read(
+    args: argparse.Namespace, block_id: str, cursor: tuple[int, int] | None, chain: bool
+) -> Payload:
+    """The cells of one table, or with `chain` of all parts of its chain, as whole rows."""
     job = open_job(args.job)
     manifest = job.manifest()
     index, block, table = _find(job, block_id)
-    total = table["rows"]
-    start = 0
+    parts = chain_parts(job.blocks(), block) if chain else [Part(index, block, table)]
+    first = parts[0]
+    flat = [(n, r) for n, p in enumerate(parts) for r in range(p.table["rows"])]  # (part, row)
+    total, start = len(flat), 0
     if cursor is not None:
-        at, start = cursor
-        if at != index:
+        at, row = cursor
+        n = next((n for n, p in enumerate(parts) if p.index == at), len(parts))
+        if n == len(parts) or row >= parts[n].table["rows"]:
             raise CliError(
-                f"cursor {format_cursor(at, start)} points into another block, not into "
-                f"table {block_id}",
+                f"cursor {format_cursor(at, row)} does not point at a row of "
+                f"{'the chain of ' if chain else ''}table {first.block['id']}",
                 help=[f"Use the value of `next` from the previous `{BIN} table` output"],
                 code=2,
             )
-        if start >= total:
-            raise CliError(
-                f"cursor {format_cursor(at, start)} points past the {total} rows of its table",
-                help=[f"Use the value of `next` from the previous `{BIN} table` output"],
-                code=2,
-            )
-    rows = _rows_of(table)
-    head = _head(job, manifest, block, table)
+        start = flat.index((n, row))
+    rows = [_rows_of(p.table) for p in parts]
+    head = _head(job, manifest, first.block, first.table)
+    chain_n = 0
+    if chain:
+        labels = {p["page"]: p["label"] for p in job.pages()}
+        for key in ("page", "label", "bbox", "cfi", "size"):
+            head.pop(key, None)
+        head = {
+            **{k: v for k, v in head.items() if k in ("job", "file", "table")},
+            "pages": pages_text(parts),
+            "parts": [
+                {
+                    "part": n + 1,
+                    "id": p.block["id"],
+                    "page": p.block["page"],
+                    "label": block_label(p.block, labels),
+                    "rows": p.table["rows"],
+                    "header_rows": p.table["header_rows"],
+                    "split_row": p.table.get("chain", {}).get("split_row", False),
+                }
+                for n, p in enumerate(parts)
+            ],
+            "size": f"{total}x{first.table['cols']}",
+            **{k: v for k, v in head.items() if k not in ("job", "file", "table")},
+        }
+    elif "chain" in table:
+        head.update(chain_fields(table))
+        chain_n = len(chain_parts(job.blocks(), block))
     head["source"] = str(job.path("blocks").absolute())
 
     def build(shown: int) -> tuple[dict[str, Any], list[str]]:
         end = start + shown
-        following = format_cursor(index, end) if end < total else None
+        following = format_cursor(parts[flat[end][0]].index, flat[end][1]) if end < total else None
         data = {**head, "count": f"{shown} of {total} total", "truncated": following is not None}
         if following is not None:
             data["next"] = following
         data["cells"] = [
             {
+                **({"part": n + 1} if chain else {}),
                 "row": c["row"] + 1,
                 "col": c["col"] + 1,
                 "span": c["span"],
-                **cell_box_fields(block, c["bbox"]),
+                **cell_box_fields(parts[n].block, c["bbox"]),
                 "text": c["text"],
             }
-            for r in range(start, end)
-            for c in rows[r]
+            for n, r in flat[start:end]
+            for c in rows[n][r]
         ]
-        return data, _help(job, args, block, following)
+        return data, _help(job, args, first.block, following, chain_n, chain)
 
     def fits(shown: int) -> bool:
         data, help_lines = build(shown)
         return est_tokens(document(data, help_lines) + "\n") <= args.max_tokens
 
     shown = total - start
-    if not fits(shown):
+    if shown > 1 and not fits(shown):
         low, high = 1, shown - 1  # leading whole rows that fit; at least one is shown
         while low < high:
             mid = (low + high + 1) // 2
@@ -329,7 +383,21 @@ def _csv(args: argparse.Namespace, block_id: str) -> Payload:
     job = open_job(args.job)
     manifest = job.manifest()
     _, block, table = _find(job, block_id)
-    content, guarded = csv_bytes(table, guard=not args.raw)
+    guard = not args.raw
+    parts = chain_parts(job.blocks(), block)
+    data: dict[str, Any]
+    joined = dropped = 0
+    if args.chain:
+        block, table = parts[0].block, parts[0].table  # the first part names the file
+        grid, joined, dropped = logical_rows([p.table for p in parts])
+        content, guarded = grid_csv(grid, guard=guard)
+        data = _head(job, manifest, block, table)
+        data["size"] = f"{len(grid)}x{table['cols']}"
+        records, fields = len(grid), len(grid) * table["cols"]
+    else:
+        content, guarded = csv_bytes(table, guard=guard)
+        data = _head(job, manifest, block, table)
+        records, fields = table["rows"], table["rows"] * table["cols"]
     target = Path(args.csv).expanduser().absolute()
     if target.is_dir():
         raise CliError(
@@ -343,32 +411,64 @@ def _csv(args: argparse.Namespace, block_id: str) -> Payload:
             f"cannot write {target}: {error.strerror or error}",
             help=[f"Run `{BIN} table {job.id} {block['id']} --csv <file>` with a writable folder"],
         ) from error
-    data = _head(job, manifest, block, table)
     data["csv"] = str(target)
     data["status"] = "written" if changed else "already up to date"
-    data["records"] = table["rows"]
-    data["fields"] = table["rows"] * table["cols"]
+    data["records"], data["fields"] = records, fields
+    if args.chain:
+        data["parts"], data["joined_rows"], data["dropped_header_rows"] = (
+            len(parts),
+            joined,
+            dropped,
+        )
     data["guarded"] = guarded
     data["source"] = str(job.path("blocks").absolute())
+    flag = ["--chain"] if args.chain else []
     help_lines: list[str] = []
     if guarded > 0:
-        again = command_line(["table", job.id, block["id"], "--csv", args.csv, "--raw"])
+        again = command_line(["table", job.id, block["id"], "--csv", args.csv, "--raw", *flag])
         help_lines.append(f"Run `{again}` to write the {guarded} guarded cells as stored")
+    on_chain = "chain" in table and not args.chain
+    if on_chain:
+        help_lines.append(_chain_line(job, block, len(parts)))
+    cells_line = command_line(["table", job.id, block["id"], *flag])
     help_lines += [
-        f"Run `{BIN} table {job.id} {block['id']}` to read the cells with their boxes",
+        f"Run `{cells_line}` to read the cells with their boxes",
         f"Run `{BIN} page {job.id} --page {block['page']}` to read its page",
-        f"Run `{BIN} table {job.id}` to list the tables",
     ]
+    if not on_chain:  # the chain line takes the place of the list line
+        help_lines.append(f"Run `{BIN} table {job.id}` to list the tables")
     return Payload(data=data, help=help_lines)
 
 
-def _help(job: Job, args: argparse.Namespace, block: Block, following: str | None) -> list[str]:
+def _chain_line(job: Job, block: Block, parts: int) -> str:
+    return (
+        f"Run `{BIN} table {job.id} {block['id']} --chain` to read all {parts} parts as one table"
+    )
+
+
+def _help(
+    job: Job,
+    args: argparse.Namespace,
+    block: Block,
+    following: str | None,
+    parts: int = 0,
+    chain: bool = False,
+) -> list[str]:
     lines: list[str] = []
     if following is not None:
-        argv = ["table", job.id, block["id"], "--cursor", following]
+        argv = [
+            "table",
+            job.id,
+            block["id"],
+            *(["--chain"] if chain else []),
+            "--cursor",
+            following,
+        ]
         if args.max_tokens != DEFAULT_MAX_TOKENS:
             argv += ["--max-tokens", str(args.max_tokens)]
         lines.append(f"Run `{command_line(argv)}` to continue this table")
+    if parts > 0:
+        lines.append(_chain_line(job, block, parts))
     lines.append(f"Run `{BIN} page {job.id} --page {block['page']}` to read its page")
     lines.append(f"Run `{BIN} table {job.id}` to list the tables")
     return lines
