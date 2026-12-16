@@ -3,6 +3,7 @@ from pathlib import Path
 
 import pytest
 
+from analyze_document_axi import cli
 from analyze_document_axi.contracts import PageRecord, write_json
 from helpers import make_block, make_job, run_cli
 
@@ -185,3 +186,80 @@ def test_home_bin_outside_the_user_home_is_absolute(
     assert code == 0
     assert Path(doc["bin"]) == tmp_path / "analyze-document-axi"
     assert Path(doc["bin"]).is_absolute()
+
+
+# --- --quiet-empty (the session hook) ------------------------------------------------------------
+
+
+def test_quiet_empty_prints_nothing_for_an_empty_store(
+    home: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    (home / "jobs").mkdir()
+    code = cli.run(["home", "--quiet-empty"])
+    captured = capsys.readouterr()
+    assert code == 0
+    assert captured.out == ""
+    assert captured.err == ""
+
+
+def test_quiet_empty_prints_nothing_and_creates_nothing_for_a_missing_store(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    missing = tmp_path / "never-made"
+    monkeypatch.setenv("ANALYZE_DOCUMENT_AXI_HOME", str(missing))
+    code = cli.run(["home", "--quiet-empty", "--max-tokens", "2000"])
+    assert code == 0
+    assert capsys.readouterr().out == ""
+    assert not missing.exists()
+
+
+def test_quiet_empty_in_a_folder_without_a_store_creates_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.delenv("ANALYZE_DOCUMENT_AXI_HOME", raising=False)
+    monkeypatch.chdir(tmp_path)
+    code = cli.run(["home", "--quiet-empty"])
+    assert code == 0
+    assert capsys.readouterr().out == ""
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_quiet_empty_with_jobs_prints_what_home_prints(
+    home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.argv", ["analyze-document-axi"])
+    for i in range(3):
+        _job(home, f"{i:016x}", f"2026-01-{i + 1:02d}T00:00:00+00:00", f"doc{i}.pdf")
+    assert cli.run(["home"]) == 0
+    plain = capsys.readouterr().out
+    assert cli.run(["home", "--quiet-empty"]) == 0
+    quiet = capsys.readouterr().out
+    assert quiet == plain
+    assert "count: 3 of 3 total" in quiet
+
+
+def test_the_session_hook_output_stays_within_its_budget(
+    home: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr("sys.argv", ["analyze-document-axi"])
+    for i in range(60):
+        name = f"an-invented-report-with-a-long-file-name-{i}.pdf"
+        _job(home, f"{i:016x}", f"2026-02-{i % 28 + 1:02d}T00:00:00+00:00", name)
+    assert cli.run(["home", "--quiet-empty", "--max-tokens", "2000"]) == 0
+    out = capsys.readouterr().out
+    assert out
+    assert len(out) / 4 <= 2000
+    assert "count: " in out
+    assert "of 60 total" in out
+
+
+def test_home_help_lists_the_flag_and_three_examples(capsys: pytest.CaptureFixture[str]) -> None:
+    code, doc = run_cli(["home", "--help"], capsys)
+    assert code == 0
+    row = next(row for row in doc["flags"] if row["flag"] == "--quiet-empty")
+    assert row["help"] == "print nothing when no document is indexed (for the session hook)"
+    assert doc["examples"] == [
+        "analyze-document-axi",
+        "analyze-document-axi home --offset 20",
+        "analyze-document-axi home --quiet-empty",
+    ]

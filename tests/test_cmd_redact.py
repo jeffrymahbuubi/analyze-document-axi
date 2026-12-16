@@ -146,10 +146,11 @@ def test_the_output_has_the_frozen_keys_in_order(
     assert data["self_check"] == "0 of 2 values found in the redacted job"
     assert data["note"] == "no detector finds everything: review the result before you share it"
     helps = " ".join(data["help"])
-    assert f"page {REDACTED} --page 1" in helps
     assert f"export {REDACTED} --out <dir>" in helps
     assert f'search {REDACTED} "<PERSON_1>"' in helps
     assert f"redact {JOB} --pdf-out <file>.pdf" in helps
+    assert f"redact {JOB} --model" in helps
+    assert len(data["help"]) == 4  # the cap: the page line makes room for the model line
 
 
 def test_nothing_to_redact(home: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -321,10 +322,31 @@ def test_rules_only_says_what_was_not_checked(
     _, _, data = _run(["redact", JOB], capsys)
     lines = data["not_checked"]
     assert lines[0].startswith("names and addresses without a label")
-    assert "--model" in lines[0] and '"redact"' in lines[0]
+    assert "running text" in lines[0] and "--model" in lines[0] and '"redact"' in lines[0]
     assert lines[1] == "text inside images and figures"
     assert lines[2].startswith("amounts, dates, organisation names")
     assert len(lines) == 3
+
+
+def test_rules_only_ends_with_the_help_line_for_the_model(
+    home: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _statement(home)
+    _, _, data = _run(["redact", JOB], capsys)
+    last = data["help"][-1]
+    assert f"redact {JOB} --model" in last
+    assert "running text" in last and '"redact"' in last
+    assert sum("--model" in line for line in data["help"]) == 1
+
+
+def test_rules_only_help_line_comes_after_the_pdf_line(
+    home: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _statement(home)
+    _, _, data = _run(["redact", JOB], capsys)
+    helps = data["help"]
+    pdf_at = next(i for i, line in enumerate(helps) if "--pdf-out" in line)
+    assert pdf_at < len(helps) - 1 and "--model" in helps[-1]
 
 
 def test_with_the_model_the_first_line_says_it_may_miss_some(
@@ -335,6 +357,7 @@ def test_with_the_model_the_first_line_says_it_may_miss_some(
     _, _, data = _run(["redact", JOB, "--model"], capsys)
     assert data["not_checked"][0] == "names and addresses are found by a model, which may miss some"
     assert len(data["not_checked"]) == 3
+    assert not any("--model" in line for line in data["help"])
 
 
 # --- errors ------------------------------------------------------------------------------------

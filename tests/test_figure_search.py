@@ -39,8 +39,8 @@ def _document() -> list[Block]:
     ]
 
 
-def test_caption_is_a_search_kind_and_comes_last() -> None:
-    assert SEARCH_KINDS[-1] == "caption"
+def test_caption_is_a_search_kind_and_figure_is_not() -> None:
+    assert "caption" in SEARCH_KINDS
     assert "figure" not in SEARCH_KINDS
 
 
@@ -97,7 +97,15 @@ def test_caption_hit_row_counts_and_figure_help_line(
     blocks = _job(home)
     code, doc = run_cli(["search", JOB, "validation", "loss"], capsys)
     assert code == 0
-    assert doc["matches"] == {"text": 1, "heading": 0, "code": 0, "table": 0, "caption": 1}
+    assert doc["matches"] == {
+        "text": 1,
+        "heading": 0,
+        "code": 0,
+        "table": 0,
+        "caption": 1,
+        "footnote": 0,
+        "reference": 0,
+    }
     kinds = {h["id"]: h["kind"] for h in doc["hits"]}
     assert kinds[blocks[3]["id"]] == "caption"
     assert blocks[2]["id"] not in kinds

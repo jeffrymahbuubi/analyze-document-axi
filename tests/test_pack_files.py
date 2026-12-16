@@ -342,6 +342,133 @@ def test_help_line_quotes_a_path_with_spaces(tmp_path: Path) -> None:
     assert f'--out "{out}" --force' in err.value.help[0]
 
 
+# --- the scope of a pack: the whole document or one section (W6) ----------------------------
+
+
+def put_scope(
+    out: Path, section_id: str | None, files: dict[str, str] | None = None, *, force: bool = False
+) -> Written:
+    fields = dict(FIELDS)
+    if section_id is not None:
+        fields["section"] = {"id": section_id, "title": "T", "level": 1, "pages": [1, 2]}
+    return write_pack(out, JOB, FILES if files is None else files, fields, force=force)
+
+
+def refused_scope(out: Path, section_id: str | None, old: str, new: str) -> CliError:
+    """The refusal of a write of another scope: its text, its two help lines and no change."""
+    before = snapshot(out)
+    with pytest.raises(CliError) as err:
+        put_scope(out, section_id)
+    assert err.value.code == 1
+    assert err.value.message == f"{out} holds the pack of {old} of job {JOB}, not of {new}"
+    assert len(err.value.help) == 2
+    assert err.value.help[1] == "Pass another folder with --out to keep both packs"
+    assert snapshot(out) == before
+    return err.value
+
+
+def test_whole_pack_is_refused_in_a_section_folder(tmp_path: Path) -> None:
+    out = tmp_path / "pack"
+    put_scope(out, "s3")
+    err = refused_scope(out, None, "section s3", "the whole document")
+    assert (
+        err.help[0]
+        == f"Run `analyze-document-axi export {JOB} --out {out} --force` to write into it anyway"
+    )
+
+
+def test_section_pack_is_refused_in_the_whole_folder(tmp_path: Path) -> None:
+    out = tmp_path / "pack"
+    put_scope(out, None)
+    err = refused_scope(out, "s4", "the whole document", "section s4")
+    assert f"--out {out} --section s4 --force`" in err.help[0]
+
+
+def test_section_pack_is_refused_in_another_sections_folder(tmp_path: Path) -> None:
+    out = tmp_path / "pack"
+    put_scope(out, "s3")
+    err = refused_scope(out, "s4", "section s3", "section s4")
+    assert err.help[0].startswith(
+        f"Run `analyze-document-axi export {JOB} --out {out} --section s4"
+    )
+    assert err.help[0].endswith("--force` to write into it anyway")
+
+
+def test_force_replaces_the_other_scope_and_removes_its_stale_parts(tmp_path: Path) -> None:
+    out = tmp_path / "pack"
+    put_scope(out, None)
+    section_only = {"index.md": "# Section pack\n", "parts/001.md": "one\n"}
+    result = put_scope(out, "s4", section_only, force=True)
+    assert result.removed == ["parts/002.md"]
+    assert sorted(snapshot(out)) == ["index.md", MANIFEST, "parts/001.md"]
+    assert manifest(out)["section"]["id"] == "s4"
+    again = put_scope(out, "s4", section_only)  # now the same scope: no force needed
+    assert again == Written([], [])
+
+
+def test_the_same_scope_is_rewritten_without_force(tmp_path: Path) -> None:
+    for section_id in (None, "s3"):
+        out = tmp_path / f"pack-{section_id}"
+        put_scope(out, section_id)
+        age(out)
+        changed = {**FILES, "parts/002.md": "changed\n"}
+        assert put_scope(out, section_id, changed).written == ["parts/002.md", MANIFEST]
+
+
+@pytest.mark.parametrize("entry", ["s4", ["s4"], {"title": "T"}, {"id": 4}, None])
+def test_a_section_entry_of_another_shape_is_a_scope_that_equals_nothing(
+    tmp_path: Path, entry: Any
+) -> None:
+    out = tmp_path / "pack"
+    write_pack(out, JOB, FILES, {**FIELDS, "section": entry}, force=False)
+    for section_id in (None, "s4"):
+        before = snapshot(out)
+        with pytest.raises(CliError) as err:
+            put_scope(out, section_id)
+        assert "an unreadable scope" in err.value.message
+        assert snapshot(out) == before
+    put_scope(out, "s4", force=True)
+    assert manifest(out)["section"]["id"] == "s4"
+
+
+def test_every_force_command_holds_the_section_before_force(tmp_path: Path) -> None:
+    foreign = tmp_path / "foreign"
+    foreign.mkdir()
+    (foreign / "notes.md").write_text("mine\n", encoding="utf-8")
+    with pytest.raises(CliError) as err:
+        put_scope(foreign, "s4")
+    assert f"--out {foreign} --section s4 --force`" in err.value.help[0]
+    edited = tmp_path / "edited"
+    put_scope(edited, "s4")
+    (edited / "parts" / "001.md").write_text("edited\n", encoding="utf-8")
+    with pytest.raises(CliError) as err2:
+        put_scope(edited, "s4")
+    assert f"--out {edited} --section s4 --force`" in err2.value.help[0]
+    other = tmp_path / "other"
+    write_pack(other, "other-job", FILES, FIELDS, force=False)
+    with pytest.raises(CliError) as err3:
+        put_scope(other, "s4")
+    assert f"--out {other} --section s4 --force`" in err3.value.help[0]
+
+
+def test_a_manifest_path_with_dots_is_still_never_touched_in_a_section_pack(
+    tmp_path: Path,
+) -> None:
+    out = tmp_path / "pack"
+    out.mkdir()
+    victim = tmp_path / "victim.md"
+    victim.write_text("keep\n", encoding="utf-8")
+    planted = {
+        "schema": MANIFEST_SCHEMA,
+        "job": JOB,
+        "section": {"id": "s3"},
+        "files": {"../victim.md": sha("keep\n")},
+    }
+    (out / MANIFEST).write_text(json.dumps(planted), encoding="utf-8")
+    put_scope(out, "s3", force=True)
+    assert victim.read_text(encoding="utf-8") == "keep\n"
+
+
 # --- a planted manifest ------------------------------------------------------------------------
 
 

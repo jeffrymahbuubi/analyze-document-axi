@@ -40,7 +40,7 @@ def render_block(block: Block, first: int = 0, last: int | None = None) -> str:
     stop = count if last is None else min(last, count)
     start = max(first, 0)
     is_table = block["kind"] == "table" and block["table"] is not None
-    notes: list[str] = []
+    notes = _note_notes(block)
     caption_note = _caption_note(block)
     if caption_note:
         notes.append(caption_note)
@@ -107,6 +107,26 @@ def _figure_line(block: Block) -> str:
     if caption is None or caption_page is None:
         return head + "no caption"
     return f"{head}{info['name'] or 'figure'}, caption [p{caption_page} {caption}]"
+
+
+def _note_notes(block: Block) -> list[str]:
+    """The notes of a footnote or reference block and of a block with note links, in this order:
+    `footnote 6, 7`, `reference 12` or `reference 9-11`, then `note 1 [p3 <footnote block id>]`
+    per link. They come first on the citation line."""
+    notes: list[str] = []
+    footnote = block.get("footnote")
+    if block["kind"] == "footnote" and footnote is not None:
+        notes.append("footnote " + ", ".join(footnote["markers"]))
+    reference = block.get("reference")
+    if block["kind"] == "reference" and reference is not None:
+        entries = [reference["entry"], *(start["entry"] for start in reference["starts"])]
+        first, last = min(entries), max(entries)
+        notes.append(f"reference {first}" if first == last else f"reference {first}-{last}")
+    notes += [
+        f"note {link['marker']} [p{link['target_page']} {link['target']}]"
+        for link in block.get("notes", [])
+    ]
+    return notes
 
 
 def _caption_note(block: Block) -> str:

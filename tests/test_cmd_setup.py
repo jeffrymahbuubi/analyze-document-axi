@@ -67,6 +67,7 @@ def test_project_scope_installs_and_prints_the_summary(
     assert "export <job> --out <dir>" in doc["help"][1]
     assert doc["help"][-1] == "Start a new agent session so it loads the skill"
     assert len(doc["help"]) == 3
+    assert "hooks" not in doc
 
 
 def test_user_scope_writes_under_the_home_and_nothing_here(
@@ -107,8 +108,9 @@ def test_without_skill_it_is_a_usage_error_and_writes_nothing(
 ) -> None:
     code, doc = run_cli(["setup"], capsys)
     assert code == 2
-    assert doc["error"] == "setup needs --skill"
+    assert doc["error"] == "setup needs --skill or --agent"
     assert any("setup --skill" in line for line in doc["help"])
+    assert any("setup --agent claude" in line for line in doc["help"])
     assert list(_project(tmp_path).iterdir()) == []
     assert list(_fake_home(tmp_path).iterdir()) == []
 
@@ -126,9 +128,9 @@ def test_scope_with_skill_dir_is_a_usage_error_and_writes_nothing(
 
 
 def test_unknown_flag_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
-    code, doc = run_cli(["setup", "--skill", "--agent", "codex"], capsys)
+    code, doc = run_cli(["setup", "--skill", "--target", "codex"], capsys)
     assert code == 2
-    assert "unknown flag --agent" in doc["error"]
+    assert "unknown flag --target" in doc["error"]
 
 
 def test_bad_scope_value_is_a_usage_error(capsys: pytest.CaptureFixture[str]) -> None:
@@ -225,13 +227,15 @@ def test_skill_folder_that_is_a_file_fails(
 # --- help ----------------------------------------------------------------------------------------
 
 
-def test_help_lists_the_four_flags_and_three_examples(capsys: pytest.CaptureFixture[str]) -> None:
+def test_help_lists_the_five_flags_and_three_examples(capsys: pytest.CaptureFixture[str]) -> None:
     code, doc = run_cli(["setup", "--help"], capsys)
     assert code == 0
     flags = [row["flag"] for row in doc["flags"]]
-    for name in ("--skill", "--scope", "--skill-dir", "--force"):
+    for name in ("--skill", "--agent", "--scope", "--skill-dir", "--force"):
         assert any(flag.startswith(name) for flag in flags)
-    assert doc["summary"] == "Install the bundled Agent Skill into a skills folder"
+    assert (
+        doc["summary"] == "Install the bundled Agent Skill and the SessionStart hook for your agent"
+    )
     assert len(doc["examples"]) == 3
     assert all(line.startswith("analyze-document-axi") for line in doc["examples"])
     assert doc["examples"][0] == "analyze-document-axi setup --skill"

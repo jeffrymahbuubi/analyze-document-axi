@@ -5,6 +5,8 @@ Imports the standard library and `redact` modules only (no `pymupdf`, no `torch`
 
 from collections.abc import Sequence
 
+from analyze_document_axi.redact.field_rules import find_fields, role_name
+from analyze_document_axi.redact.fields import phrase_kind
 from analyze_document_axi.redact.labels import MONEY_HEADER, cell_span, column_kind, find_labelled
 from analyze_document_axi.redact.layout import label_kind
 from analyze_document_axi.redact.patterns import find_patterns
@@ -26,7 +28,10 @@ def detect_unit(unit: Unit) -> list[Span]:
     label beside or above a line of a block marks that line the same way."""
     if unit.kind == "cell" and MONEY_HEADER.search(unit.context):
         return []
-    spans = [*find_labelled(unit.text), *find_patterns(unit.text)]
+    fields, protected = find_fields(unit.text)
+    labelled = [*find_labelled(unit.text), *fields]
+    spans = [s for s in labelled if not any(a <= s.start < b for a, b in protected)]
+    spans.extend(find_patterns(unit.text))
     if unit.kind == "cell":
         kind = column_kind(unit.context)
         span = None if kind is None else cell_span(unit.text, kind)
@@ -43,13 +48,35 @@ def _beside_spans(unit: Unit) -> list[Span]:
     for number, line in enumerate(unit.text.split("\n")):
         label = unit.beside[number] if number < len(unit.beside) else ""
         kind = label_kind(label) if label else None
-        span = None if kind is None else cell_span(line, kind)
+        if kind is None:
+            span = None
+        elif _is_role(label):
+            span = _role_line(line)
+        else:
+            span = cell_span(line, kind)
         if span is not None:
             spans.append(
                 Span(span.start + offset, span.end + offset, span.type, span.score, "rules")
             )
         offset += len(line) + 1
     return spans
+
+
+def _is_role(label: str) -> bool:
+    """Whether a part of a label line is a party or role phrase (`Bill to:`, `Penerima`)."""
+    parts = label.strip().removesuffix(":").split(" / ")
+    return any((kind := phrase_kind(part)) is not None and kind[1] == "role" for part in parts)
+
+
+def _role_line(line: str) -> Span | None:
+    """A line below or beside a role label is a value only when it is a name and nothing else
+    (a title before it and punctuation after it may stay)."""
+    body = line.strip()
+    if not body:
+        return None
+    lead = line.index(body)
+    span = role_name(line, lead)
+    return span if span is not None and not line[span.end :].strip(" \t.-'\u2019") else None
 
 
 def _merge(spans: list[Span]) -> list[Span]:

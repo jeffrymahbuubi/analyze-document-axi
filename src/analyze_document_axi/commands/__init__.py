@@ -10,6 +10,7 @@ COMMANDS: dict[str, str] = {
         "section",
         "table",
         "figure",
+        "reference",
         "search",
         "export",
         "redact",

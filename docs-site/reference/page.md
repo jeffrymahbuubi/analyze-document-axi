@@ -43,6 +43,14 @@ text. The `help` lines then name `figure <job> <block-id> --image` to render the
 footers are hidden and counted as `hidden_furniture`; `--furniture` includes them with the kind
 `header` or `footer`.
 
+A footnote at the foot of a page is a block of kind `footnote`, and the paragraphs of a reference
+list are blocks of kind `reference`; both show their text whole, as stored. When a block holds the
+mark of a footnote on the same page, the output has a `notes` list after `blocks` (after `tables`
+when there is one) with one row per mark: `block` (the block that holds the mark), `marker` and `note`
+(the footnote block). The mark itself stays in the text (`tokens.1`), so a quote leaves it out. A page
+without such a mark has no `notes` field. See
+[footnotes and reference lists](../guide/indexing.md#footnotes-and-reference-lists).
+
 The output always says `truncated: true` or `truncated: false`. A cut output holds a `next` cursor and
 a `help` line with the command that continues it; pass the cursor with `--cursor`. A page without a
 text layer says that it holds 0 text blocks and exits 0.
@@ -61,7 +69,23 @@ blocks[7]{id,kind,bbox,text}:
   bb64e62067094,footer,"292.5,792.3,297.5,804.7","2"
 ```
 
-(The output is trimmed.) More on cursors and the token budget: [lookups](../guide/lookups.md).
+(The output is trimmed.) A page with a footnote:
+
+```text
+$ analyze-document-axi page 49ff --page 1
+...
+blocks[5]{id,kind,bbox,text}:
+  b18e512590e47,heading,"72,45,153.7,64.3",Introduction
+  ...
+  bd8b7040e2938,text,"72,159,265.5,185","Tokens were counted twice.1 Then merged.\nCosts rose by a third2 in the second year."
+  ...
+  ba700e4521e64,footnote,"72,551.1,177.9,580.4","1The count excludes padding.\nIt was checked by hand.\n2Costs are given in euros."
+notes[2]{block,marker,note}:
+  bd8b7040e2938,"1",ba700e4521e64
+  bd8b7040e2938,"2",ba700e4521e64
+```
+
+More on cursors and the token budget: [lookups](../guide/lookups.md).
 
 ### On an EPUB job
 

@@ -25,6 +25,7 @@ from analyze_document_axi.contracts import (
     Graphics,
     Manifest,
     PageRecord,
+    ReferenceStart,
     Section,
     Table,
     TocSource,
@@ -45,6 +46,35 @@ class Text:
     text: str
     font: str = "helv"  # base-14 names: helv, hebo (bold), cour (mono)
     size: float = 10
+
+
+def raised(
+    x: float,
+    y: float,
+    text: str,
+    mark: str,
+    *,
+    after: str = "",
+    size: float = 10.0,
+    font: str = "helv",
+) -> list[Text]:
+    """`text`, a raised `mark` right after it and optional text after the mark, on one line."""
+    end = x + pymupdf.get_text_length(text, fontname=font, fontsize=size)
+    small = round(size * 0.7, 1)
+    runs = [Text(x, y, text, font, size), Text(end + 0.3, y - size * 0.35, mark, font, small)]
+    if after:
+        width = pymupdf.get_text_length(mark, fontname=font, fontsize=small)
+        runs.append(Text(end + 0.6 + width, y, after, font, size))
+    return runs
+
+
+def note_line(
+    x: float, y: float, mark: str, text: str, *, size: float = 8.0, font: str = "helv"
+) -> list[Text]:
+    """The first line of a footnote: a raised `mark`, then `text`."""
+    small = round(size * 0.75, 1)
+    width = pymupdf.get_text_length(mark, fontname=font, fontsize=small)
+    return [Text(x, y - size * 0.3, mark, font, small), Text(x + width + 0.3, y, text, font, size)]
 
 
 Stroke = tuple[float, float, float, float]  # x0, y0, x1, y1 of a drawn line
@@ -201,6 +231,45 @@ def make_caption_block(
     return block
 
 
+def make_footnote_block(
+    page: int,
+    order: int,
+    text: str,
+    *,
+    markers: Sequence[str],
+    bbox: Sequence[float] = (72, 560, 360, 580),
+    size: float = 8,
+) -> Block:
+    """A stored footnote block; `markers` are the marks of the notes it holds."""
+    block = make_block(page, order, text, kind="footnote", bbox=bbox, size=size)
+    block["footnote"] = {"markers": list(markers)}
+    return block
+
+
+def make_reference_block(
+    page: int,
+    order: int,
+    text: str,
+    *,
+    entry: int,
+    starts: Sequence[ReferenceStart] = (),
+    bbox: Sequence[float] = (72, 100, 290, 112),
+) -> Block:
+    """A stored reference block; `entry` owns its first line, `starts` are the entries in it."""
+    block = make_block(page, order, text, kind="reference", bbox=bbox)
+    block["reference"] = {"entry": entry, "starts": list(starts)}
+    return block
+
+
+def with_notes(block: Block, *links: tuple[str, Block]) -> Block:
+    """`block` with one note link per (marker, footnote block)."""
+    block["notes"] = [
+        {"marker": marker, "target": note["id"], "target_page": note["page"]}
+        for marker, note in links
+    ]
+    return block
+
+
 def make_job(
     home: Path,
     *,
@@ -244,6 +313,10 @@ def make_job(
             "table_blocks": sum(1 for b in blocks if b["kind"] == "table"),
             "figure_blocks": sum(1 for b in blocks if b["kind"] == "figure"),
             "caption_blocks": sum(1 for b in blocks if b["kind"] == "caption"),
+            "footnote_blocks": sum(1 for b in blocks if b["kind"] == "footnote"),
+            "reference_entries": sum(
+                len(b["reference"]["starts"]) for b in blocks if "reference" in b
+            ),
             "furniture_blocks": sum(1 for b in blocks if b["furniture"]),
             "sections": len(sections),
             "dropped_bookmarks": 0,

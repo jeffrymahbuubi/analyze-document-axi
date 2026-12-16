@@ -21,6 +21,7 @@ _EXAMPLES = f"""\
 examples:
   {BIN}
   {BIN} home --offset 20
+  {BIN} home --quiet-empty
 """
 
 
@@ -40,6 +41,11 @@ def configure(parser: argparse.ArgumentParser) -> None:
         default=0,
         metavar="N",
         help="documents to skip",
+    )
+    parser.add_argument(
+        "--quiet-empty",
+        action="store_true",
+        help="print nothing when no document is indexed (for the session hook)",
     )
 
 
@@ -71,6 +77,8 @@ def run(args: argparse.Namespace) -> Payload:
         "description": DESCRIPTION,
         "store": _collapse_home(str(home_dir())),
     }
+    if not jobs and args.quiet_empty:
+        return Payload(data={})
     if not jobs:
         data["message"] = "0 documents indexed"
         return Payload(data=data, help=[f"Run `{BIN} index <pdf>` to index a PDF"])

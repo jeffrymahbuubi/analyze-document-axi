@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from analyze_document_axi.redact.checks import digits_only, luhn_ok, nik_ok, npwp_ok
+from analyze_document_axi.redact.fields import phrase_kind
 from analyze_document_axi.redact.patterns import EMAIL_RE, after_currency, is_amount_or_date
 from analyze_document_axi.redact.types import EntityType, Span
 
@@ -21,7 +22,7 @@ _MAX_TITLED = 4
 _MAX_CONTINUATION = 3
 _MAX_LINE = 80
 
-_LOOSE = r"[ \t]*:?[ \t]*"  # a value may follow a label with or without a colon
+LOOSE = r"[ \t]*:?[ \t]*"  # a value may follow a label with or without a colon
 _STRICT = r"(?:[ \t]*:[ \t]*|\t[ \t]*|[ ]{2,})"  # ... or only after a colon, a tab, two spaces
 
 
@@ -66,11 +67,40 @@ BIRTH_STRONG = (
     "Date of Birth",
 )
 BIRTH_WEAK = ("TTL", "DOB")
+ID_NOUN = (
+    r"(?:nasabah|pelanggan|karyawan|pegawai|pekerja|anggota|peserta|pasien|mahasiswa|siswa|pelajar"
+    r"|pemohon|polis|rekam[ \t]+medis|bpjs|sim|keanggotaan|kepegawaian|customer|client|employee"
+    r"|staff|member(?:ship)?|participant|patient|student|applicant|policy|medical[ \t]+record"
+    r"|driver(?:'s|s)?[ \t]+licen[sc]e|licen[sc]e|social[ \t]+security|national[ \t]+insurance"
+    r"|insurance|subscriber|payroll|personnel|tenant|guest|passenger|loyalty|booking)"
+)
 LABELS: dict[EntityType, tuple[str, ...]] = {
-    "NIK": ("NIK", "No. KTP", "Nomor KTP", "National ID"),
+    "NIK": (
+        "NIK",
+        "No. KTP",
+        "Nomor KTP",
+        "National ID",
+        "KTP",
+        "e-KTP",
+        "Nomor Induk Kependudukan",
+        "No. Identitas",
+        "Nomor Identitas",
+        "Identity No",
+        "Identity Number",
+        "ID Card No",
+        "ID Card Number",
+    ),
     "KK": ("No. KK", "Nomor KK"),
-    "NIP": ("NIP",),
-    "NPWP": ("NPWP", "Tax ID"),
+    "NIP": ("NIP", "Nomor Induk Pegawai"),
+    "NPWP": (
+        "NPWP",
+        "Tax ID",
+        "TIN",
+        "Taxpayer ID",
+        "Tax No",
+        "Tax Number",
+        "Nomor Pokok Wajib Pajak",
+    ),
     "PASSPORT": ("Paspor", "Passport", "No. Paspor", "Nomor Paspor", "Passport No"),
     "ACCOUNT": (
         "No. Rekening",
@@ -81,8 +111,25 @@ LABELS: dict[EntityType, tuple[str, ...]] = {
         "Account Number",
         "A/C",
         "Virtual Account",
+        "No. VA",
+        "Nomor VA",
+        "No. Akun",
+        "Nomor Akun",
+        "Acct No",
+        "Acct Number",
+        "Acc No",
+        "Bank Account",
     ),
-    "CARD": ("No. Kartu", "Nomor Kartu", "Card No", "Card Number"),
+    "CARD": (
+        "No. Kartu",
+        "Nomor Kartu",
+        "Card No",
+        "Card Number",
+        "Kartu Kredit",
+        "Kartu Debit",
+        "Credit Card",
+        "Debit Card",
+    ),
     "ID": (
         "CIF",
         "No. Nasabah",
@@ -96,8 +143,29 @@ LABELS: dict[EntityType, tuple[str, ...]] = {
         "Member ID",
         "No. Polis",
         "Nomor Polis",
+        rf"=(?:no\.?|nomor|number|id)[ \t]*(?:induk[ \t]+)?{ID_NOUN}",
+        rf"={ID_NOUN}[ \t]+(?:id|no\.?|number|nomor|code|kode|#)",
+        r"=(?:NIM|NIS|NISN|NRP|NIDN|NUPTK|MRN|SSN)",
     ),
-    "PHONE": ("Telp", "Telepon", "Tel", "Phone", "HP", "WA", "WhatsApp", "Mobile", "Fax"),
+    "PHONE": (
+        "Telp",
+        "Telepon",
+        "Tel",
+        "Phone",
+        "HP",
+        "WA",
+        "WhatsApp",
+        "Mobile",
+        "Fax",
+        "Handphone",
+        "Ponsel",
+        "Telephone",
+        "Cell",
+        "Cellphone",
+        "Contact No",
+        "Contact Number",
+        "No. Kontak",
+    ),
     "EMAIL": ("Email", "E-mail", "Surel"),
 }
 MONEY_HEADER = re.compile(
@@ -122,21 +190,22 @@ _ALL_LABELS = _labels(
 )
 
 _POS = r"[\d*xX]"  # a digit or a mask character
-_NUMBER = rf"{_POS}+(?:[ .\-]{_POS}+)*(?!\w|[.,]\d)"
+NUM_WORD = r"(?:(?:no\.?|nomor|number|num\.?|#)[ \t]*:?[ \t]*)?"  # between a label and its number
+NUMBER = rf"{_POS}+(?:[ .\-]{_POS}+)*(?!\w|[.,]\d)"
 _IDENT = r"[A-Za-z0-9*]+(?:[\-/][A-Za-z0-9*]+)*(?!\w)"
 _PHONE = r"\+?(?:\(\d{1,5}\)[ .\-]?)?\d+(?:[ .\-]\d+)*(?!\w|[.,]\d)"
-_PASSPORT = r"[A-Za-z]{1,2}\d{6,7}(?!\w)"
+_PASSPORT = r"(?:[A-Za-z]{1,2}\d{6,8}|\d{8,9})(?!\w)"
 _LETTER = r"[^\W\d_]"
 _WORD = rf"{_LETTER}(?:{_LETTER}|['\u2019.\-])*"
-_NAME = rf"{_WORD}(?: {_WORD}){{0,5}}(?!\w)"
-_CAP_WORD = rf"[A-Z\u00c0-\u00de](?:{_LETTER}|['\u2019.\-])*"
-_CAP_NAME = rf"{_CAP_WORD}(?: {_CAP_WORD}){{0,3}}(?!\w)"
+NAME = rf"{_WORD}(?: {_WORD}){{0,5}}(?!\w)"
+CAP_WORD = rf"[A-Z\u00c0-\u00de](?:{_LETTER}|['\u2019.\-])*"
+_CAP_NAME = rf"{CAP_WORD}(?: {CAP_WORD}){{0,3}}(?!\w)"
 _FILLER_WORDS = r"(?:[^\W\d_]+[ \t]+){0,2}"  # a bank name between an account label and its number
 _TITLE = re.compile(
     r"(?<![^\W_])(?:Bapak|BAPAK|Ibu|IBU|Bpk|BPK|Sdr|SDR|Mr|MR|Mrs|MRS|Ms|MS)\.?[ \t]+"
     rf"(?P<v>{_CAP_NAME})"
 )
-_TITLE_WORD = re.compile(r"(?:bapak|ibu|bpk|sdr|mr|mrs|ms)\.?", re.IGNORECASE)
+TITLE_WORD = re.compile(r"(?:bapak|ibu|bpk|sdr|mr|mrs|ms)\.?", re.IGNORECASE)
 _STREET = re.compile(
     r"(?m)^[ \t]*(?P<v>(?:Jl|JL|Jalan|JALAN|Gg|GG|Gang|GANG)\.?[ \t]*[A-Z0-9][^\n]*)"
 )
@@ -145,7 +214,7 @@ _ORG_HEADER = re.compile(
     r"|barang|item)(?![^\W_])",
     re.IGNORECASE,
 )
-_NOT_NAMES = frozenset({"yth", "sir", "sirs", "madam", "customer", "client", "all", "team", "anda"})
+NOT_NAMES = frozenset({"yth", "sir", "sirs", "madam", "customer", "client", "all", "team", "anda"})
 
 # type -> (shortest and longest count of digits and mask characters, fewest digits)
 _SIZES: dict[EntityType, tuple[int, int, int]] = {
@@ -159,7 +228,7 @@ _SIZES: dict[EntityType, tuple[int, int, int]] = {
 
 
 @dataclass(frozen=True)
-class _Value:
+class LineValue:
     start: int
     end: int
     text: str
@@ -191,13 +260,20 @@ def column_kind(header: str) -> EntityType | None:
             key = (found.end() - found.start(), -found.start())
             if best is None or key > (best[0], best[1]):
                 best = (key[0], key[1], kind)
-    return None if best is None else best[2]
+    if best is not None:
+        return best[2]
+    phrase = phrase_kind(header)
+    return phrase[0] if phrase is not None and phrase[1] in ("sure", "role") else None
 
 
 def label_only(text: str) -> bool:
     """Whether a line holds nothing but labels, with separators (`Nama / Name`, `No. Rekening:`)."""
     rest = _ALL_LABELS.sub(" ", text)
-    return _ALL_LABELS.search(text) is not None and not any(c.isalnum() for c in rest)
+    if _ALL_LABELS.search(text) is not None and not any(c.isalnum() for c in rest):
+        return True
+    parts = text.strip().removesuffix(":").split(" / ")
+    kinds = [phrase_kind(part) for part in parts]
+    return all(kind is not None and kind[1] in ("sure", "role") for kind in kinds)
 
 
 def cell_span(text: str, kind: EntityType) -> Span | None:
@@ -221,7 +297,7 @@ def _cell_fits(kind: EntityType, body: str) -> bool:
         return any(c.isalnum() for c in body)
     if kind == "EMAIL":
         return EMAIL_RE.fullmatch(body) is not None
-    shape = {"ID": _IDENT, "PHONE": _PHONE, "PASSPORT": _PASSPORT}.get(kind, _NUMBER)
+    shape = {"ID": _IDENT, "PHONE": _PHONE, "PASSPORT": _PASSPORT}.get(kind, NUMBER)
     return re.fullmatch(shape, body) is not None and _value_fits(kind, body)
 
 
@@ -244,19 +320,19 @@ def _numbers_after_labels(text: str) -> list[Span]:
         if kind == "EMAIL":
             continue
         filler = _FILLER_WORDS if kind == "ACCOUNT" else ""
-        shape = {"ID": _IDENT, "PHONE": _PHONE, "PASSPORT": _PASSPORT}.get(kind, _NUMBER)
-        after = re.compile(_LOOSE + filler + f"(?P<v>{shape})")
+        shape = {"ID": _IDENT, "PHONE": _PHONE, "PASSPORT": _PASSPORT}.get(kind, NUMBER)
+        after = re.compile(LOOSE + NUM_WORD + filler + f"(?P<v>{shape})", re.IGNORECASE)
         for found in label.finditer(text):
             value = after.match(text, found.end())
             if value is None:
                 continue
-            span = _number_span(text, kind, value.start("v"), value.group("v"))
+            span = number_span(text, kind, value.start("v"), value.group("v"))
             if span is not None:
                 spans.append(span)
     return spans
 
 
-def _number_span(text: str, kind: EntityType, start: int, value: str) -> Span | None:
+def number_span(text: str, kind: EntityType, start: int, value: str) -> Span | None:
     digits = digits_only(value)
     if not _value_fits(kind, value):
         return None
@@ -276,8 +352,8 @@ def _number_span(text: str, kind: EntityType, start: int, value: str) -> Span | 
 
 def _names(text: str) -> list[Span]:
     spans: list[Span] = []
-    for regex, sep, strict in ((_NAME_STRONG_RE, _LOOSE, False), (_NAME_WEAK_RE, _STRICT, True)):
-        after = re.compile(sep + f"(?P<v>{_NAME})")
+    for regex, sep, strict in ((_NAME_STRONG_RE, LOOSE, False), (_NAME_WEAK_RE, _STRICT, True)):
+        after = re.compile(sep + f"(?P<v>{NAME})")
         for found in regex.finditer(text):
             if _NUMBER_NAME_BEFORE.search(text[: found.start()]):
                 continue  # `No. Nasabah` names an identifier, not a person
@@ -285,22 +361,22 @@ def _names(text: str) -> list[Span]:
             if value is None:
                 continue
             marked = strict or ":" in text[found.end() : value.start("v")]
-            span = _name_span(value.start("v"), value.group("v"), marked)
+            span = name_span(value.start("v"), value.group("v"), marked)
             if span is not None:
                 spans.append(span)
     for found in _TITLE.finditer(text):
-        span = _name_span(found.start("v"), found.group("v"), False, SCORE_WEAK, titled=True)
+        span = name_span(found.start("v"), found.group("v"), False, SCORE_WEAK, titled=True)
         if span is not None:
             spans.append(span)
     return spans
 
 
-def _name_span(
+def name_span(
     start: int, value: str, marked: bool, score: float = SCORE_LABEL, *, titled: bool = False
 ) -> Span | None:
     """A name span from the words after a label or a title, without a leading title."""
     words = value[:_MAX_NAME].rstrip().split(" ")
-    while words and _TITLE_WORD.fullmatch(words[0]):
+    while words and TITLE_WORD.fullmatch(words[0]):
         start += len(words[0]) + 1
         words = words[1:]
     if titled or not marked:  # no colon to trust: only the leading capitalised words are a name
@@ -310,17 +386,17 @@ def _name_span(
         words = words[: min(run, _MAX_TITLED if titled else run)]
     value = " ".join(words)
     value = value.rstrip(".-'\u2019") if len(value) > 2 else value
-    if not any(c.isalpha() for c in value) or words[0].rstrip(".,").casefold() in _NOT_NAMES:
+    if not any(c.isalpha() for c in value) or words[0].rstrip(".,").casefold() in NOT_NAMES:
         return None
     return Span(start, start + len(value), "PERSON", score, "rules")
 
 
-def _line_value(text: str, start: int) -> _Value | None:
+def line_value(text: str, start: int) -> LineValue | None:
     """The rest of the line from `start`, up to a tab or two spaces, without trailing blanks."""
     end = text.find("\n", start)
     line = text[start : len(text) if end < 0 else end]
     line = re.split(r"\t|[ ]{2,}", line, maxsplit=1)[0].rstrip()
-    return _Value(start, start + len(line), line) if line else None
+    return LineValue(start, start + len(line), line) if line else None
 
 
 def _addresses(text: str) -> list[Span]:
@@ -330,25 +406,33 @@ def _addresses(text: str) -> list[Span]:
         sep = _STRICT_AFTER.match(text, found.end())
         if sep is None:
             continue
-        parts: list[tuple[int, int]] = []
-        position = sep.end()
-        for number, line in enumerate(text[position:].split("\n")):
-            if number and (
-                number > _MAX_CONTINUATION
-                or not line.strip()
-                or len(line) > _MAX_LINE
-                or _LABEL_LINE.match(line)
-                or _starts_with_label(line)
-            ):
-                break
-            body = line.strip()
-            if body:
-                lead = len(line) - len(line.lstrip())
-                parts.append((position + lead, position + lead + len(body)))
-            position += len(line) + 1
-        if parts:
-            spans.append(Span(parts[0][0], parts[-1][1], "ADDRESS", SCORE_LABEL, "rules"))
+        span = address_at(text, sep.end())
+        if span is not None:
+            spans.append(span)
     return spans
+
+
+def address_at(text: str, position: int) -> Span | None:
+    """The address that starts at `position`: the rest of its line, then up to 3 lines of the
+    block until another label."""
+    parts: list[tuple[int, int]] = []
+    for number, line in enumerate(text[position:].split("\n")):
+        if number and (
+            number > _MAX_CONTINUATION
+            or not line.strip()
+            or len(line) > _MAX_LINE
+            or _LABEL_LINE.match(line)
+            or _starts_with_label(line)
+        ):
+            break
+        body = line.strip()
+        if body:
+            lead = len(line) - len(line.lstrip())
+            parts.append((position + lead, position + lead + len(body)))
+        position += len(line) + 1
+    if not parts:
+        return None
+    return Span(parts[0][0], parts[-1][1], "ADDRESS", SCORE_LABEL, "rules")
 
 
 def _starts_with_label(line: str) -> bool:
@@ -358,11 +442,11 @@ def _starts_with_label(line: str) -> bool:
 
 def _births(text: str) -> list[Span]:
     spans: list[Span] = []
-    for regex, sep in ((_BIRTH_STRONG_RE, _LOOSE), (_BIRTH_WEAK_RE, _STRICT)):
+    for regex, sep in ((_BIRTH_STRONG_RE, LOOSE), (_BIRTH_WEAK_RE, _STRICT)):
         after = re.compile(sep)
         for found in regex.finditer(text):
             gap = after.match(text, found.end())
-            value = _line_value(text, found.end() if gap is None else gap.end())
+            value = line_value(text, found.end() if gap is None else gap.end())
             if value is not None and len(value.text) >= 3:
                 spans.append(Span(value.start, value.end, "BIRTH", SCORE_LABEL, "rules"))
     return spans

@@ -9,7 +9,7 @@ and cannot return.
 The text of each page is stored as **blocks**, in the order the PDF's text layer gives them. A block
 has:
 
-- a **kind**: `text`, `heading`, `code`, `table`, `caption` or `figure`;
+- a **kind**: `text`, `heading`, `code`, `table`, `caption`, `figure`, `footnote` or `reference`;
 - an **id**, such as `bd24c3aca7477`, that stays the same when you index the same file again (even
   with `--force`, even in another store);
 - a **physical page** (1 for the first page of the file) and a **bounding box** `x0,y0,x1,y1` in PDF
@@ -122,10 +122,46 @@ The tool does **not** read what a figure shows. To see it, render the figure wit
 `figure <job> <block-id> --image` and open the PNG. Figures on rotated pages are not located, and
 a figure that ends on the page before its caption is not linked.
 
+## Footnotes and reference lists
+
+A **footnote mark** is a small piece of text, at most four characters, set in a smaller size than
+the rest of its line and raised above the line: the `1` of `tokens.1`. The tool reads these marks
+from the text layer. A mark stays in the text exactly where the PDF has it, as a bare number or sign
+(`tokens.1`): the stored text is never rewritten. A quote from it leaves the mark out (`tokens.`).
+
+- A **footnote** is a paragraph set below the body size whose first line starts with a raised
+  number (up to three digits) or one of the signs `*`, `†`, `‡`, `§`, `¶`, `‖`. It is stored as a
+  block of kind `footnote`; a block that holds several notes (one after the other at the foot of the
+  page) is one block, and its `markers` name them.
+- A **note link** joins a mark in a body paragraph, heading or caption to the footnote block with
+  that marker on the **same page**. `page` and `section` show the links in a `notes` list (`block`,
+  `marker`, `note`), and an export names them on the citation line. A raised number with no
+  footnote of that number on its page (an exponent, an ordinal such as `2nd`, a mark in a table cell)
+  gets no link and no record.
+- A **reference list** is the run of paragraphs under a heading (or a one-line paragraph) that reads
+  `References`, `Bibliography`, `Works cited` or `Literature cited`, up to the next heading. Its
+  paragraphs are stored as blocks of kind `reference`. The tool records where each **entry** starts
+  in them: at each line that starts with a label (`[12]`, `[Knu84]` or `12.`; numbers must count up
+  by one), or, in a list without labels, at each paragraph on the left edge of its column. No block
+  is merged or split, so one entry can span several blocks and one block can hold several entries.
+  [`reference`](../reference/reference.md) lists the entries and finds the one a citation names.
+
+The summary of `index` counts `footnote_blocks` and `reference_entries`. Limits:
+
+- Only PDF files. Footnote and bibliography markup of an [EPUB](epub.md) is not read, and an EPUB job
+  has no footnote or reference block.
+- A footnote is recognised on the page of its mark only. A note that continues on the next page, a
+  mark on another page than its note and a mark inside a table get no link.
+- A list needs a `References` or `Bibliography` type of heading. The notes at the end of a chapter,
+  and a list under another heading (`Further reading`, `Notes`), stay plain text.
+- A citation in the text is not linked to its entry; look it up with `reference`.
+- Entries are stored text. The tool does not split an entry into author, title and year.
+
 ## What is left out
 
 Scanned PDFs, DRM-protected EPUBs, the content of figures (figures are located with their captions, their content
-is not read or described), and the recognition of footnotes and equations are not supported. See [what it does not do yet](../index.md#what-it-does-not-do-yet).
+is not read or described), and the recognition of equations are not supported; footnotes and reference
+lists are recognised in PDF files only, within the limits above. See [what it does not do yet](../index.md#what-it-does-not-do-yet).
 
 ## Re-indexing
 

@@ -1,7 +1,7 @@
 # analyze-document-axi
 
-Index a PDF or EPUB once, on your own machine, then let an AI agent look up its sections, pages, tables and
-figures, search it, export a cited Markdown pack and write a redacted copy. Output is [TOON](https://github.com/toon-format/toon) (a
+Index a PDF or EPUB once, on your own machine, then let an AI agent look up its sections, pages, tables,
+figures and reference entries, search it, export a cited Markdown pack and write a redacted copy. Output is [TOON](https://github.com/toon-format/toon) (a
 compact table format) with a token budget, following the AXI principles.
 
 Plain text extraction loses the structure of a document. analyze-document-axi keeps:
@@ -13,10 +13,14 @@ Plain text extraction loses the structure of a document. analyze-document-axi ke
 - **Tables:** found from the geometry of the text layer and from drawn cell borders, with a row, a column and a box for every cell.
 - **Figures and their captions:** where each figure sits on its page and which caption names it, so a
   note can cite the figure and an agent can render it as a PNG on request.
+- **Footnotes and reference lists (PDF):** a footnote is a block of its own, linked to the paragraph
+  that holds its mark on the same page, and the entries of a reference list can be looked up by
+  label or by author and year.
 - **What to leave out:** running headers and footers are marked and hidden unless you ask for them.
 
 Your own agent session (Claude Code, Codex) does the reading and writing. The tool does no
-synthesis: it uses no cloud API and no machine-learning model, and it needs no GPU.
+synthesis: it uses no cloud API, and it needs no model and no GPU (only the optional `redact --model`
+runs a small local model).
 
 ## How it works
 
@@ -38,10 +42,15 @@ Every answer ends with `help:` lines that name the next command, and every answe
 - **DRM-protected EPUBs and other formats.** PDF and EPUB files are read; DRM is not removed.
 - **The content of figures.** Figures are located with their captions, but their content is not read
   or described. An agent can render a figure as a PNG and look at it.
-- **Footnotes and equations.** They are stored as the text the PDF holds, like any other text, and
-  are not recognised as footnotes or equations.
-- **Redaction.** The tool stores and exports the text as printed. It does not remove names or
-  personal data; keep that in mind when you share a job folder or an exported pack.
+- **Equations.** They are stored as the text the PDF holds, like any other text, and are not
+  recognised as equations.
+- **Some footnotes and reference lists.** They are recognised in PDF files only. A footnote is linked
+  to its mark only on the same page, so a note that continues on the next page, and a mark in a table,
+  are not linked. A reference list needs a `References` or `Bibliography` type of heading; the notes at
+  the end of a chapter stay text, and so do the footnotes and bibliographies of an EPUB.
+- **Redaction that finds everything.** A job and its exports hold the text as printed until you run
+  [`redact`](guide/redaction.md), which writes a separate copy with placeholders. No detector finds
+  every name or number: check the copy before you share it, and never share the source job folder.
 
 ## Start here
 

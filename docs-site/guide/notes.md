@@ -21,10 +21,10 @@ notes-src/
     ...
 ```
 
-`index.md` holds the file name, the job id, the counts of pages, sections, tables, figures and parts, the
-citation format, the commands that check a citation (with this job's id filled in), a table of the
+`index.md` holds the file name, the job id, the counts of pages, sections, tables, figures, footnotes and
+reference entries (PDF) and parts, the citation format, the commands that check a citation (with this job's id filled in), a table of the
 parts (pages, sections, tokens) and a table of the sections (id, level, title, pages and the part
-file where it starts). This is the start of one (the `Figures` line appears for a document with figures):
+file where it starts). This is the start of one (a PDF pack also has the `Footnotes` line):
 
 ```text
 # Source pack: greenhouse.pdf
@@ -34,6 +34,7 @@ file where it starts). This is the start of one (the `Figures` line appears for 
 - Sections: 5 (bookmarks)
 - Tables: 1
 - Figures: 1 (1 with a caption)
+- Footnotes: 2, reference entries: 31
 - Parts: 1
 - Tokens: 544 in the parts
 - Left out: 6 running header and footer blocks
@@ -92,6 +93,16 @@ kilograms; water use is in litres per plot.
   caption is cited as a block of its own, and its citation line starts with a note,
   `caption of figure [p3 b3d7a9f10c52e]` (or `caption of table [...]`, or `caption, figure not
   located`), so that you can follow the link from the caption to the figure.
+- **Footnotes and notes:** a footnote is a block of its own at the place where the PDF has it (the
+  foot of its page), and the citation line holds `footnote` and its markers (`footnote 1, 2` for a
+  block with two notes). A block that holds a footnote mark, with its text unchanged (`tokens.1`),
+  carries `note <marker> [p<page> <footnote block id>]` on its citation line, once per mark. A
+  footnote mark is not part of the quoted words: `tokens.1` is quoted as `tokens.`, and the footnote
+  is cited by its own block.
+- **Reference entries:** a block of a reference list carries `reference <n>` (`reference 9-11` when
+  it holds parts of several entries). Blocks are not merged, so an entry can span several blocks;
+  `reference <job> <citation>` returns the whole entry, and an entry is cited by the block in which
+  it starts.
 - **No line is lost:** each line of each text, heading and code block, and each data row of each
   table, appears exactly once and unchanged.
 
@@ -106,6 +117,22 @@ repeats its header.
 
 If the section list is so long that `index.md` would exceed the part size, the deepest levels are left
 out of it, with their number and the `toc` command. Top-level sections are always listed.
+
+## One section
+
+To write the pack of one chapter and not the whole document, add `--section <id>` with an id from
+`toc`:
+
+```text
+analyze-document-axi export <job> --out notes-s3 --section s3
+```
+
+The pack holds that section and its subsections in the same part format, with the same citations and
+the heading levels of the document; a block that is not cut into pieces reads exactly as in the whole
+pack. `index.md` names the section and counts the citations that name a block outside it (a note, a
+figure or a caption link): such a block is read with `page`. A folder holds the pack of one scope, so
+give a section pack a folder of its own; writing another scope into it is refused unless you add
+`--force`. See [one section](../reference/export.md#one-section).
 
 ## Repeatable and safe
 
@@ -139,8 +166,14 @@ A few habits make the notes trustworthy:
   `whitespace rebuilt` as indentation to verify.
 - **Leave private data out.** The pack holds the text as printed. If the PDF holds names or personal
   details of private people, keep them out of the notes.
-- **Use the lookups for gaps.** The pack is the whole text; `search`, `section`, `table` and `figure`
-  find and confirm a place without reading all parts.
+- **Use the lookups for gaps.** The pack is the whole text; `search`, `section`, `table`, `figure` and
+  `reference` find and confirm a place without reading all parts.
+- **Leave footnote marks out of quotes.** A bare number after a word may be a footnote mark: `note`
+  on the citation line says so. Cite the footnote by its own block, and the entry behind a citation
+  such as `[12]` or `(Author, 2020)` by the block that `reference` names.
+- **Name the limits.** Footnotes and reference lists are recognised in PDFs only, a note that
+  continues on the next page and the notes at the end of a chapter stay plain text, and equations
+  are not recognised; say so in the notes instead of filling the gap in.
 - **Look at a figure before you describe it.** A `figure` line gives the place, size and caption of
   a picture only. Take what a figure shows from its caption or from the PNG that
   `figure <job> <block-id> --image` writes, never from memory.

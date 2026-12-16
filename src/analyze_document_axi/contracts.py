@@ -18,12 +18,14 @@ from typing import Any, Literal, NotRequired, TypedDict
 
 SCHEMA = "analyze-document-axi/job/v1"
 # bumped by any change to extraction flags, block formation, block ids or the structure pass
-EXTRACT_SCHEMA = 6
+EXTRACT_SCHEMA = 7
 # the same for EPUB jobs: bumped by any change to EPUB block formation, ids or sections
 EPUB_EXTRACT_SCHEMA = 1
 DEFAULT_MAX_TOKENS, MIN_MAX_TOKENS, MAX_MAX_TOKENS = 4000, 500, 20000
 
-BlockKind = Literal["text", "heading", "code", "table", "caption", "figure"]
+BlockKind = Literal[
+    "text", "heading", "code", "table", "caption", "figure", "footnote", "reference"
+]
 Graphics = Literal["image", "drawing", "mixed"]
 Furniture = Literal["header", "footer"]
 SourceFormat = Literal["pdf", "epub"]
@@ -111,6 +113,27 @@ class CaptionInfo(TypedDict):
     target_page: int | None
 
 
+class FootnoteInfo(TypedDict):
+    markers: list[str]  # "1", "†": the marks of the notes in the block, in order
+
+
+class NoteLink(TypedDict):
+    marker: str
+    target: str  # id of the footnote block
+    target_page: int
+
+
+class ReferenceStart(TypedDict):
+    line: int  # 0-based line of the block's text where the entry starts
+    entry: int  # 1-based number of the entry in the document
+    label: str | None  # "12" from "[12]" or "12.", "Knu84" from "[Knu84]"
+
+
+class ReferenceInfo(TypedDict):
+    entry: int  # the entry the block's first line belongs to
+    starts: list[ReferenceStart]
+
+
 class Locator(TypedDict):
     """Where a block of an EPUB job stands; a PDF block has its `bbox` instead."""
 
@@ -136,6 +159,9 @@ class Block(TypedDict):
     table: Table | None  # None unless kind == "table"
     figure: NotRequired[FigureInfo]  # only on a figure block
     caption: NotRequired[CaptionInfo]  # only on a caption block
+    footnote: NotRequired[FootnoteInfo]  # only on a footnote block
+    notes: NotRequired[list[NoteLink]]  # only on a block that holds a linked mark
+    reference: NotRequired[ReferenceInfo]  # only on a reference block
     loc: NotRequired[Locator]  # only on a block of an EPUB job
 
 

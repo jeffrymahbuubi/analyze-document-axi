@@ -6,6 +6,7 @@ import pytest
 
 from analyze_document_axi.commands import COMMANDS
 from analyze_document_axi.skill_files import SKILL_NAME, bundled_skill
+from helpers import run_cli
 
 WORKFLOW_PATH = "references/pack-to-notes.md"
 CITATION = "[p<page> <block id>]"
@@ -50,7 +51,7 @@ def test_exactly_the_two_skill_files(skill_files: dict[str, str]) -> None:
 
 
 def test_files_stay_short(skill: str, workflow: str) -> None:
-    assert len(skill.splitlines()) <= 130
+    assert len(skill.splitlines()) <= 140
     assert len(workflow.splitlines()) <= 120
 
 
@@ -108,6 +109,7 @@ def test_commands_are_named_in_the_order_of_use(skill: str) -> None:
         "page",
         "table",
         "figure",
+        "reference",
         "search",
         "export",
         "redact",
@@ -140,6 +142,14 @@ def test_skill_tells_the_agent_to_report_what_was_not_checked(skill: str) -> Non
     flat = " ".join(_section(skill, "Documents with personal data").split())
     assert "Pass the `not_checked` lines of the output on to the user" in flat
     assert "No detector finds everything" in flat
+
+
+def test_skill_says_that_rules_do_not_find_names_in_running_text(skill: str) -> None:
+    flat = " ".join(_section(skill, "Documents with personal data").split())
+    assert "the rules do not find names and addresses in running text" in flat
+    assert "(letters, messages, agreements, transaction descriptions)" in flat
+    assert "run `redact <job> --model` when the extra `redact` is installed" in flat
+    assert "tell the user that those names and addresses are not redacted" in flat
 
 
 def test_redaction_part_comes_after_the_notes_and_before_the_install(skill: str) -> None:
@@ -219,3 +229,121 @@ def test_skill_explains_epub_jobs(skill: str) -> None:
     assert "content document" in epub and "not a printed page" in epub
     assert "[p<page> <block id>]" in epub and "`label`" in epub
     assert "--image" in epub and "copies the image file" in epub
+
+
+def test_skill_names_the_reference_lookup(skill: str) -> None:
+    assert re.search(r"`(analyze-document-axi )?reference\b", skill)
+    assert '`reference <job> "[12]"`' in skill  # a bracketed number
+    assert '`reference <job> "(Author, 2020)"`' in skill  # an author with a year
+    assert "`reference <job>` lists them all" in " ".join(skill.split())
+
+
+def test_footnote_mark_is_not_quoted(skill: str, workflow: str) -> None:
+    for text in (skill, workflow):
+        flat = " ".join(text.split())
+        assert "`tokens.1`" in flat and "mark `1`" in flat
+        assert "`tokens.`" in flat  # the quote, without the mark
+
+
+def test_skill_explains_the_note_words(skill: str, workflow: str) -> None:
+    flat = " ".join(_section(skill, "Footnotes and reference entries").split())
+    assert "bare number or sign" in flat
+    assert "`notes` list (`block`, `marker`, `note`)" in flat
+    assert "`note <marker> [p<page> <block id>]`" in flat and "`footnote <markers>`" in flat
+    assert "`reference <n>`" in flat
+    assert "cite the block `id` it returns" in flat
+    assert "No row means not found: say so, do not guess" in flat
+    pack = " ".join(_step(workflow, 2).split())
+    assert "`footnote <markers>`" in pack and "`reference <n>`" in pack
+    assert "`note <marker> [p<page> <footnote block id>]`" in pack
+    notes = " ".join(_step(workflow, 3).split())
+    assert "cite the footnote by that block" in notes
+    assert "analyze-document-axi reference <job> <citation>" in notes
+    assert "gap to name, not to guess" in notes
+
+
+def test_skill_states_the_limits_of_notes_and_equations(skill: str, workflow: str) -> None:
+    limits = " ".join(_section(skill, "What the tool does not handle yet").split())
+    assert "Equations are stored as plain text and not recognised as such" in limits
+    assert "Footnotes and reference lists are recognised in PDF files only" in limits
+    assert "a note only on the page of its mark" in limits
+    assert "References or Bibliography type of heading" in limits
+    assert "Chapter endnotes and other lists stay plain text" in limits
+    notes = " ".join(_step(workflow, 3).split())
+    assert "recognised in PDF files only" in notes and "Chapter endnotes stay text" in notes
+    assert "Equations are not recognised" in notes
+    epub = " ".join(_section(skill, "EPUB").split())
+    assert "Footnotes and reference lists are not recognised in an EPUB" in epub
+
+
+# --- the session hook, the section pack and the CSV file ------------------------------------------
+
+
+def _flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def test_skill_names_the_three_features(skill: str) -> None:
+    flat = _flat(skill)
+    assert "`setup --agent claude`" in flat and "SessionStart hook" in flat
+    assert "`--section <id>`" in flat and "id from `toc`" in flat
+    assert "`table <job> <block-id> --csv <file>`" in flat
+    assert "CSV file" in flat
+
+
+def test_skill_says_what_the_section_pack_is_for(skill: str, workflow: str) -> None:
+    flat = _flat(_section(skill, "Notes or a skill from a document"))
+    assert "to pack one chapter, subsections included" in flat
+    assert "a citation in it that names a block outside the section is read with `page`" in flat
+    pack = _flat(_step(workflow, 2))
+    assert "`--section <id>`" in pack and "one chapter" in pack
+    assert "subsections only" in pack
+    assert "a block outside the section" in pack and "page <job> --page <page>" in pack
+
+
+def test_skill_names_the_hook_where_it_installs_itself(skill: str) -> None:
+    flat = _flat(_section(skill, "Installing this skill"))
+    assert "`setup --agent claude` (or `codex`) adds a SessionStart hook" in flat
+    assert "lists the indexed documents" in flat
+    assert "keeps every other setting" in flat
+
+
+def test_csv_cells_are_cited_by_record_and_field(skill: str, workflow: str) -> None:
+    cell = "`[p<page> <block id> r<n>c<m>]`"
+    for text in (_flat(_section(skill, "Quote and cite")), _flat(_step(workflow, 3))):
+        assert "record n, field m" in text.lower()
+        assert cell in text
+        assert "header rows are records" in text
+        assert "A leading apostrophe" in text and "not part of" in text and "quote" in text
+
+
+def test_the_csv_apostrophe_is_not_a_quote(skill: str, workflow: str) -> None:
+    for text in (skill, workflow):
+        flat = _flat(text)
+        assert "leading apostrophe is the formula guard, not part of a quote" in flat or (
+            "leading apostrophe on a cell is a formula guard, not part of the quote" in flat
+        )
+
+
+def test_every_flag_the_skill_names_is_a_flag_of_a_command(
+    skill: str, workflow: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    listed: set[str] = set()
+    for name in COMMANDS:
+        code, doc = run_cli([name, "--help"], capsys)
+        assert code == 0
+        listed |= {str(row["flag"]).split()[0].rstrip(",") for row in doc["flags"]}
+    named = set(re.findall(r"(?<![\w-])--[a-z][a-z-]*", skill + workflow)) - {"--help"}
+    assert {"--section", "--csv", "--agent"} <= named
+    assert named <= listed, sorted(named - listed)
+
+
+@pytest.mark.parametrize(
+    ("command", "flag"), [("export", "--section"), ("table", "--csv"), ("setup", "--agent")]
+)
+def test_the_new_flags_are_in_their_commands_help(
+    command: str, flag: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    code, doc = run_cli([command, "--help"], capsys)
+    assert code == 0
+    assert any(str(row["flag"]).startswith(flag) for row in doc["flags"])

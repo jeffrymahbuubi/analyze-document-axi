@@ -339,7 +339,7 @@ def test_a_pdf_manifest_has_no_format_and_is_reused(home: Path, tmp_path: Path) 
     job, manifest, _ = index_pdf(pdf)
     assert "format" not in manifest
     assert "epub" not in manifest
-    assert manifest["extract_schema"] == EXTRACT_SCHEMA == 6
+    assert manifest["extract_schema"] == EXTRACT_SCHEMA == 7
     assert list(manifest)[:10] == words(
         "schema extract_schema tool_version job status created_at seconds source pdf extractor"
     )
@@ -404,8 +404,8 @@ def test_indexing_an_epub_never_loads_the_pdf_library(home: Path, tmp_path: Path
 
 EPUB_KEYS = words(
     "job file format pages pages_without_text blocks code_blocks table_blocks figure_blocks "
-    "caption_blocks furniture_blocks sections toc_source page_labels hidden_elements "
-    "remote_resources reused seconds store help"
+    "caption_blocks footnote_blocks reference_entries furniture_blocks sections toc_source "
+    "page_labels hidden_elements remote_resources reused seconds store help"
 )
 
 

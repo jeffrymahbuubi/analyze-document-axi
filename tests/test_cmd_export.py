@@ -452,3 +452,99 @@ def test_job_folder_is_unchanged_by_export_and_refusals(
     assert _tree(store) == before
     assert sorted(p.name for p in home.iterdir()) == ["jobs"]
     assert os.path.commonpath([str(out), str(home)]) != str(home)
+
+
+# --- --section -----------------------------------------------------------------------------------
+
+
+def test_section_is_in_the_output_only_with_the_flag(
+    home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _book(home)
+    _, whole = run_cli(["export", JOB, "--out", str(tmp_path / "w")], capsys)
+    assert "section" not in whole
+    code, doc = run_cli(["export", JOB, "--out", str(tmp_path / "s"), "--section", "s2"], capsys)
+    assert code == 0
+    keys = list(doc)
+    assert keys[:3] == ["job", "file", "section"] and doc["section"] == "s2"
+    assert keys[3] == "out" and doc["status"] == "written"
+    assert doc["blocks"] == 2  # the heading and the paragraph of Chapter 2
+    assert doc["blocks"] < whole["blocks"] and doc["parts"] < whole["parts"]
+    assert read_json(tmp_path / "s" / "manifest.json")["section"]["id"] == "s2"
+
+
+def test_section_help_lines(home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    _book(home)
+    out = tmp_path / "pack"
+    _, doc = run_cli(["export", JOB, "--out", str(out), "--section", "S3"], capsys)
+    assert doc["section"] == "s3"  # the id as the job holds it
+    assert doc["help"] == [
+        f"Read {out.as_posix()}/index.md first: it lists the parts and the sections",
+        f"Run `analyze-document-axi search {JOB} <term> --section s3` "
+        "to find a place in this section",
+        f"Run `analyze-document-axi toc {JOB}` for the full section list",
+    ]
+
+
+def test_unknown_section_fails_and_creates_nothing(
+    home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _book(home)
+    out = tmp_path / "d"
+    code, doc = run_cli(["export", JOB, "--out", str(out), "--section", "s999"], capsys)
+    assert code == 1
+    assert doc["error"] == f"no section s999 in job {JOB} (6 sections)"
+    assert doc["help"] == [f"Run `analyze-document-axi toc {JOB}` to list the section ids"]
+    assert not out.exists()
+
+
+def test_section_refusals_change_nothing_and_name_both_scopes(
+    home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _book(home)
+    out = tmp_path / "pack"
+    assert run_cli(["export", JOB, "--out", str(out)], capsys)[0] == 0
+    before = _tree(out)
+    code, doc = run_cli(["export", JOB, "--out", str(out), "--section", "s4"], capsys)
+    assert code == 1
+    assert "the whole document" in doc["error"] and "section s4" in doc["error"]
+    assert any("--section s4 --force`" in line for line in doc["help"])
+    assert _tree(out) == before
+    code, doc = run_cli(_force_command(doc["help"][0]), capsys)
+    assert code == 0 and doc["removed"] > 0
+    code, doc = run_cli(["export", JOB, "--out", str(out), "--section", "s5"], capsys)
+    assert code == 1 and "section s4" in doc["error"] and "section s5" in doc["error"]
+    code, doc = run_cli(["export", JOB, "--out", str(out)], capsys)
+    assert code == 1
+    assert "Pass another folder with --out to keep both packs" in doc["help"]
+
+
+def test_section_refusal_with_a_cap_holds_cap_then_section_then_force(
+    home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _book(home)
+    out = tmp_path / "pack"
+    assert run_cli(["export", JOB, "--out", str(out)], capsys)[0] == 0
+    code, doc = run_cli(
+        ["export", JOB, "--out", str(out), "--section", "s4", "--max-part-tokens", "3000"], capsys
+    )
+    assert code == 1
+    assert f"--out {out} --max-part-tokens 3000 --section s4 --force`" in doc["help"][0]
+    argv = _force_command(doc["help"][0])
+    code, doc = run_cli(argv, capsys)
+    assert code == 0 and doc["section"] == "s4" and doc["largest_part"] <= 3000
+
+
+def test_help_names_the_section_flag_and_keeps_three_examples(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    code, doc = run_cli(["export", "--help"], capsys)
+    assert code == 0
+    assert doc["examples"] == [
+        "analyze-document-axi export 3f2a9c01 --out notes-src",
+        "analyze-document-axi export 3f2a9c01 --out notes-src --max-part-tokens 4000",
+        "analyze-document-axi export 3f2a9c01 --out notes-s4 --section s4",
+    ]
+    flag = next(f for f in doc["flags"] if f["flag"].startswith("--section"))
+    assert "ID" in flag["flag"]
+    assert "subsections included" in flag["help"]

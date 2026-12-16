@@ -413,6 +413,8 @@ def script(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> Script:
     """`eval_redaction.main` run inside `tmp_path` (its `runs/` folder and default folder)."""
+    if not (SCRIPTS / "eval_redaction.py").is_file():
+        pytest.skip("the dev script is not in this tree")
     monkeypatch.syspath_prepend(str(SCRIPTS))
     monkeypatch.chdir(tmp_path)
     module = importlib.import_module("eval_redaction")

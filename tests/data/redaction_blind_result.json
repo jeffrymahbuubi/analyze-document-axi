@@ -1,0 +1,287 @@
+{
+  "schema": "redaction-blind-result/v1",
+  "rules_commit": "f351153e3e67671a623d23bc816114178a20cecb",
+  "fixture_sha256": "d5bf51657a97c74b4fcbc35d25e19c9ee8a69450c236741654d59f25806b16e8",
+  "date": "2026-12-13",
+  "rules": {
+    "labelled": {
+      "complete": 6,
+      "partial": 2,
+      "values": 68
+    },
+    "unlabelled": {
+      "complete": 12,
+      "partial": 0,
+      "values": 29
+    },
+    "keep": {
+      "kept": 136,
+      "total": 136
+    },
+    "extra": 1,
+    "entities": 81,
+    "how": {
+      "label": {
+        "complete": 3,
+        "partial": 2,
+        "values": 53
+      },
+      "column": {
+        "complete": 2,
+        "partial": 0,
+        "values": 2
+      },
+      "shape": {
+        "complete": 1,
+        "partial": 0,
+        "values": 13
+      },
+      "text": {
+        "complete": 12,
+        "partial": 0,
+        "values": 29
+      }
+    },
+    "misses": [
+      {
+        "document": "blind-form-id",
+        "type": "ADDRESS",
+        "value": "Jl. Teratai 9 Blok C2, Sidoarjo 61257",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-form-en",
+        "type": "ADDRESS",
+        "value": "41 Orchard Way, Harrogate HG1 4PX",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-statement-id",
+        "type": "ACCOUNT",
+        "value": "7810234567891",
+        "how": "column",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-statement-id",
+        "type": "ACCOUNT",
+        "value": "5529018437261",
+        "how": "column",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-statement-id",
+        "type": "ADDRESS",
+        "value": "Perumahan Griya Asri Blok D-14, Cirebon 45131",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-statement-en",
+        "type": "ADDRESS",
+        "value": "9 Calder Mews, Bath BA2 6LP",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-invoice-id",
+        "type": "ID",
+        "value": "90254178",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-invoice-en",
+        "type": "PERSON",
+        "value": "Hannah Brooks",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-invoice-en",
+        "type": "ADDRESS",
+        "value": "77 Willow Court, Denver, CO 80206",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-letter-en",
+        "type": "ID",
+        "value": "7740 3319 28",
+        "how": "label",
+        "kind": "partial"
+      },
+      {
+        "document": "blind-letter-en",
+        "type": "PHONE",
+        "value": "07700 900518",
+        "how": "shape",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-letter-en",
+        "type": "ADDRESS",
+        "value": "63 Ashgrove Road, Aberdeen AB15 4DL",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-message-id",
+        "type": "ID",
+        "value": "240317",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-message-id",
+        "type": "PERSON",
+        "value": "Bagas Prakoso",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-message-id",
+        "type": "BIRTH",
+        "value": "Cianjur pada 3 Mei 2009",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-message-id",
+        "type": "ACCOUNT",
+        "value": "0451289630",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-message-id",
+        "type": "ADDRESS",
+        "value": "Jl. Pelita 8 RT 02/05, Sukabumi 43111",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-message-en",
+        "type": "PERSON",
+        "value": "Olivia Hartmann",
+        "how": "label",
+        "kind": "partial"
+      },
+      {
+        "document": "blind-message-en",
+        "type": "ADDRESS",
+        "value": "5 Beacon Hill Road, Norwich NR2 3LP",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-record-en",
+        "type": "PASSPORT",
+        "value": "K88214706",
+        "how": "label",
+        "kind": "complete"
+      }
+    ],
+    "lost": [],
+    "extras": [
+      {
+        "document": "blind-message-en",
+        "type": "PERSON",
+        "value": "Bookings Desk"
+      }
+    ]
+  },
+  "rules+model": {
+    "labelled": {
+      "complete": 1,
+      "partial": 0,
+      "values": 68
+    },
+    "unlabelled": {
+      "complete": 2,
+      "partial": 0,
+      "values": 29
+    },
+    "keep": {
+      "kept": 135,
+      "total": 136
+    },
+    "extra": 4,
+    "entities": 100,
+    "how": {
+      "label": {
+        "complete": 1,
+        "partial": 0,
+        "values": 53
+      },
+      "column": {
+        "complete": 0,
+        "partial": 0,
+        "values": 2
+      },
+      "shape": {
+        "complete": 0,
+        "partial": 0,
+        "values": 13
+      },
+      "text": {
+        "complete": 2,
+        "partial": 0,
+        "values": 29
+      }
+    },
+    "misses": [
+      {
+        "document": "blind-message-id",
+        "type": "ID",
+        "value": "240317",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-message-id",
+        "type": "BIRTH",
+        "value": "Cianjur pada 3 Mei 2009",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind-message-en",
+        "type": "ADDRESS",
+        "value": "5 Beacon Hill Road, Norwich NR2 3LP",
+        "how": "text",
+        "kind": "complete"
+      }
+    ],
+    "lost": [
+      {
+        "document": "blind-message-id",
+        "keep": "Bank Cendana"
+      }
+    ],
+    "extras": [
+      {
+        "document": "blind-invoice-en",
+        "type": "PERSON",
+        "value": "Price"
+      },
+      {
+        "document": "blind-letter-en",
+        "type": "PERSON",
+        "value": "Mrs McAllister"
+      },
+      {
+        "document": "blind-message-id",
+        "type": "PERSON",
+        "value": "Cendana"
+      },
+      {
+        "document": "blind-message-en",
+        "type": "PERSON",
+        "value": "Bookings Desk"
+      }
+    ]
+  }
+}

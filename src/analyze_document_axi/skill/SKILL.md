@@ -28,13 +28,16 @@ for a usage error. Run any command with `--help` for its flags and examples.
      keeps the top levels.
    - `section <job> <id>` reads one section, subsections included.
    - `page <job> --page N` reads a physical page; `page <job> --label L` a printed one.
-   - `table <job>` lists the tables; `table <job> <block-id>` reads one cell by cell.
+   - `table <job>` lists the tables; `table <job> <block-id>` reads one cell by cell;
+     `table <job> <block-id> --csv <file>` writes it as a CSV file for a spreadsheet or pandas.
    - `figure <job>` lists the figures with their captions; `figure <job> <block-id>` reads one.
      `figure <job> <block-id> --image` writes a PNG of the figure (`--out`, `--dpi`): open that file
      with your image tool before you say what the figure shows.
+   - `reference <job> "[12]"` or `reference <job> "(Author, 2020)"` finds the entry a citation
+     names; `reference <job>` lists them all.
    - `search <job> <term>...` finds the blocks and table rows that hold every term. Terms are
      literal, upper and lower case alike, never stemmed; an argument with spaces is a phrase.
-     Filter with `--kind text,heading,code,table,caption` and `--section <id>`; `--exact` keeps whole-token
+     Filter with `--kind text,heading,code,table,caption,footnote,reference` and `--section <id>`; `--exact` keeps whole-token
      hits; `--sort rank|page`. Terms that start with `-` go after `--`.
 
 ## Reading the output
@@ -56,13 +59,25 @@ for a usage error. Run any command with `--help` for its flags and examples.
 
 - Quote only text that a command or a pack file returned. Text the tool did not return is not
   quoted: never quote from memory or from general knowledge of the book.
-- Cite every claim as `[p<page> <block id>]`, and a table cell as
-  `[p<page> <block id> r<row>c<col>]`.
+- Cite every claim as `[p<page> <block id>]`, and a table cell as `[p<page> <block id> r<row>c<col>]`.
   A claim without a citation is left out or marked as your inference.
+- A cell of a CSV file is record n, field m (header rows are records) and is cited as
+  `[p<page> <block id> r<n>c<m>]`. A leading apostrophe is the formula guard, not part of a quote.
 - What a figure shows comes from its caption or from the PNG that `figure <job> <block-id> --image`
   writes, never from memory. A figure you did not look at is named by its caption only.
 - Copy numbers and code exactly as printed. Code marked `whitespace rebuilt` has rebuilt
   indentation: check it with `page` before you quote it.
+
+## Footnotes and reference entries
+
+- A footnote mark stands inside the stored text as a bare number or sign: `tokens.1` holds the
+  mark `1`. Leave the mark out of a quote (`tokens.`). Cite the footnote by its own block.
+- A footnote is a block of kind `footnote`. In `page` and `section`, a `notes` list (`block`,
+  `marker`, `note`) names the footnote block of each mark; in a pack the citation line holds
+  `note <marker> [p<page> <block id>]` for it, and `footnote <markers>` on the footnote block.
+- A reference list is blocks of kind `reference` (`reference <n>` on a pack citation line). Find an
+  entry with `reference <job> "[12]"` or `reference <job> "(Author, 2020)"` and cite the block `id`
+  it returns. No row means not found: say so, do not guess.
 
 ## EPUB
 
@@ -70,6 +85,7 @@ An EPUB is indexed with the same commands. The differences:
 
 - `p<n>` in a citation is the n-th content document of the book, not a printed page. Cite
   `[p<page> <block id>]` as always, and add the printed page only when the block shows a `label`.
+- Footnotes and reference lists are not recognised in an EPUB: `reference` says so.
 - A block shows a `cfi` (its place in the book) instead of a box.
 - `page <job> --label 42` reads a printed page when the EPUB marks page breaks.
 - `figure <job> <block-id> --image` copies the image file of the figure unchanged.
@@ -78,20 +94,25 @@ An EPUB is indexed with the same commands. The differences:
 
 Tell the user about such a gap; do not fill it in from memory.
 
-- Scans: a PDF without a text layer is refused (no OCR).
-- DRM-protected EPUBs are refused; formats other than PDF and EPUB are not read.
+- Scans (a PDF without a text layer, no OCR) and DRM-protected EPUBs are refused; formats other
+  than PDF and EPUB are not read.
 - Figures are located with their captions, but their content is not read or described: render the
   figure with `--image` and look at it, or say that you did not.
-- Footnotes and equations are stored as plain text and not recognised as such.
+- Equations are stored as plain text and not recognised as such.
+- Footnotes and reference lists are recognised in PDF files only: a note only on the page of its
+  mark, a list only under a References or Bibliography type of heading. Chapter endnotes and other
+  lists stay plain text.
 - Redaction is not complete: text inside images is not redacted, and names and addresses without a
   label are found only with the optional model.
 
 ## Notes or a skill from a document
 
 `export <job> --out <dir>` writes a Markdown source pack: `index.md`, `parts/NNN.md` and
-`manifest.json`, with a citation before every block. The tool writes no notes itself: you do.
-Follow [the pack-to-notes workflow](references/pack-to-notes.md): notes first, then a skill only
-when the user asks for one.
+`manifest.json`, with a citation before every block. Add `--section <id>` (id from `toc`) to pack
+one chapter, subsections included; a citation in it that names a block outside the section is read
+with `page`. The tool writes no notes itself: you do. Follow
+[the pack-to-notes workflow](references/pack-to-notes.md): notes first, then a skill only when the
+user asks for one.
 
 ## Documents with personal data
 
@@ -102,8 +123,11 @@ value everywhere. Keep placeholders as they are in your notes and never guess th
 
 - Never open the map file (`redaction.json`) or any file of the source job of a redacted document:
   they hold the original values. Do not read the source job with the lookups either.
-- Pass the `not_checked` lines of the output on to the user. No detector finds everything: names
-  and addresses without a label need `--model`, and text inside images is never checked.
+- Pass the `not_checked` lines of the output on to the user. No detector finds everything: text
+  inside images is never checked, and the rules do not find names and addresses in running text
+  (letters, messages, agreements, transaction descriptions). For such a document run
+  `redact <job> --model` when the extra `redact` is installed; when it is not, tell the user that
+  those names and addresses are not redacted.
 - `redact <job> --pdf-out <file>.pdf` also writes a redacted PDF (text removed, black boxes); it
   reads the original PDF. `figure <redacted job> <block-id> --image` is refused.
 
@@ -112,4 +136,5 @@ value everywhere. Keep placeholders as they are in your notes and never guess th
 `analyze-document-axi setup --skill` copies this skill to `.claude/skills/analyze-document-axi` of
 the current folder. Add `--scope user` for your home folder, or `--skill-dir <dir>` for another
 skills folder (Codex reads `.agents/skills`). It is safe to repeat and refuses a skill folder with
-edited files unless you add `--force`.
+edited files unless you add `--force`. `setup --agent claude` (or `codex`) adds a SessionStart hook
+that lists the indexed documents when a session starts; it keeps every other setting.

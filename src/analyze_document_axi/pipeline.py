@@ -95,12 +95,16 @@ def _extract_pdf(
     progress: Callable[[int, int], None] | None,
 ) -> tuple[list[PageRecord], list[Block], list[Section], Manifest]:
     from analyze_document_axi.pdf import extract_pdf
+    from analyze_document_axi.pdf.footnotes import add_footnotes
+    from analyze_document_axi.pdf.references import add_references
     from analyze_document_axi.structure import build_structure
 
     extraction = extract_pdf(source, sha, progress)  # refusals raise here, before any write
     sections, toc_source, dropped = build_structure(
         extraction.pages, extraction.blocks, extraction.outline
     )
+    add_footnotes(extraction.blocks, extraction.marks)
+    add_references(extraction.pages, extraction.blocks)  # needs the heading kinds
     blocks = extraction.blocks
     with_text = {b["page"] for b in blocks if b["kind"] != "figure"}
     manifest: Manifest = {
@@ -122,6 +126,10 @@ def _extract_pdf(
             "table_blocks": sum(1 for b in blocks if b["kind"] == "table"),
             "figure_blocks": sum(1 for b in blocks if b["kind"] == "figure"),
             "caption_blocks": sum(1 for b in blocks if b["kind"] == "caption"),
+            "footnote_blocks": sum(1 for b in blocks if b["kind"] == "footnote"),
+            "reference_entries": sum(
+                len(b["reference"]["starts"]) for b in blocks if "reference" in b
+            ),
             "furniture_blocks": sum(1 for b in blocks if b["furniture"]),
             "sections": len(sections),
             "dropped_bookmarks": dropped,

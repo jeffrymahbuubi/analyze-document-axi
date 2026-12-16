@@ -14,7 +14,16 @@ from analyze_document_axi import cli
 from analyze_document_axi.contracts import EXTRACT_SCHEMA, Manifest, PageRecord, write_json
 from analyze_document_axi.pipeline import index_pdf
 from analyze_document_axi.store import Job, open_job
-from helpers import Picture, Text, make_job, make_pdf, make_table_block, run_cli
+from helpers import (
+    Picture,
+    Text,
+    make_job,
+    make_pdf,
+    make_table_block,
+    note_line,
+    raised,
+    run_cli,
+)
 
 PAGE_COUNT = 12
 ARTIFACTS = ("manifest.json", "pages.json", "blocks.json", "sections.json")
@@ -55,6 +64,8 @@ def test_summary_has_every_field(
         "table_blocks",
         "figure_blocks",
         "caption_blocks",
+        "footnote_blocks",
+        "reference_entries",
         "furniture_blocks",
         "sections",
         "toc_source",
@@ -75,6 +86,8 @@ def test_summary_has_every_field(
     assert doc["table_blocks"] == counts["table_blocks"] == 0  # a text-only PDF
     assert doc["figure_blocks"] == counts["figure_blocks"] == 0
     assert doc["caption_blocks"] == counts["caption_blocks"] == 0
+    assert doc["footnote_blocks"] == counts["footnote_blocks"] == 0
+    assert doc["reference_entries"] == counts["reference_entries"] == 0
     assert doc["furniture_blocks"] == 22  # header and page number on 11 pages
     assert doc["sections"] == 2
     assert doc["toc_source"] == "bookmarks"
@@ -432,3 +445,31 @@ def test_force_removes_the_crops_and_a_reuse_keeps_them(home: Path, tmp_path: Pa
     assert crop.is_file()
     index_pdf(pdf, force=True)
     assert not crop.parent.exists()
+
+
+def test_a_footnote_is_counted_and_linked(
+    home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    body = [Text(72, 120 + 14 * i, f"Line {i} of the body text of the page.") for i in range(5)]
+    mark = raised(72, 92, "It ends with a claim.", "1", after=" And goes on here.")
+    note = note_line(72, 560, "1", "The note text sits at the foot.")
+    pdf = make_pdf(tmp_path / "note.pdf", [[*mark, *body, *note]])
+    code, doc = run_cli(["index", str(pdf)], capsys)
+    assert code == 0
+    assert (doc["footnote_blocks"], doc["reference_entries"]) == (1, 0)
+    blocks = open_job(doc["job"]).blocks()
+    target = next(b for b in blocks if b["kind"] == "footnote")
+    links = [link for b in blocks for link in b.get("notes", [])]
+    assert links == [{"marker": "1", "target": target["id"], "target_page": 1}]
+
+
+def test_reference_entries_are_counted(
+    home: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    runs = [Text(72, 100, "References", font="hebo", size=14)]
+    for i, name in enumerate(("Anna Example", "Bodo Sample", "Cora Invented")):
+        runs.append(Text(72, 130 + 40 * i, f"{name}. 2020. A made-up title that runs"))
+        runs.append(Text(84, 142 + 40 * i, "over to a second, indented line."))
+    code, doc = run_cli(["index", str(make_pdf(tmp_path / "refs.pdf", [runs]))], capsys)
+    assert code == 0
+    assert (doc["footnote_blocks"], doc["reference_entries"]) == (0, 3)

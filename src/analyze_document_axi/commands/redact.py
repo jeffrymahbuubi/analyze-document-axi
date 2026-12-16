@@ -22,7 +22,7 @@ from analyze_document_axi.contracts import (
     RedactionInfo,
     source_format,
 )
-from analyze_document_axi.output import BIN, command_line
+from analyze_document_axi.output import BIN, MAX_HELP_LINES, command_line
 from analyze_document_axi.redact.apply import redact_artifacts, strings_of
 from analyze_document_axi.redact.jobs import (
     MAP_FILE,
@@ -109,8 +109,8 @@ def not_checked_lines(*, model: bool, short: int = 0, positions: bool = True) ->
     names = (
         "names and addresses are found by a model, which may miss some"
         if model
-        else "names and addresses without a label "
-        '(rules only; add --model, which needs the extra "redact")'
+        else "names and addresses without a label (the rules do not find them in running text; "
+        '--model is meant for that and needs the extra "redact")'
     )
     lines = [
         names,
@@ -391,4 +391,10 @@ def _payload(
         help_lines.append(
             f"Run `{BIN} redact {job.id} --pdf-out <file>.pdf` to write a redacted PDF"
         )
+    if "model" not in info["detectors"]:
+        help_lines.append(
+            f"Run `{BIN} redact {job.id} --model` to also look for names and addresses in "
+            f'running text (needs the extra "redact")'
+        )
+        del help_lines[: max(0, len(help_lines) - MAX_HELP_LINES)]  # the first line makes room
     return Payload(data=data, rows_key="types", total=len(rows), help=help_lines)

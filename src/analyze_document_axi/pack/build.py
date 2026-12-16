@@ -7,11 +7,13 @@ so the same job and cap give the same bytes in any folder. Imports `contracts`, 
 """
 
 from collections.abc import Sequence
+from dataclasses import dataclass
 from typing import Any
 
 from analyze_document_axi._version import __version__
 from analyze_document_axi.contracts import (
     Block,
+    CliError,
     RedactionInfo,
     Section,
     doc_info,
@@ -27,12 +29,33 @@ INDEX = "index.md"
 _MIN_NUMBER_WIDTH = 3
 
 
-def build_pack(job: Job, *, max_part_tokens: int) -> tuple[dict[str, str], dict[str, Any]]:
-    """The pack files by path, and the manifest fields from `tool_version` to `parts`."""
+@dataclass(frozen=True)
+class _Scope:
+    """One section of a job as a pack scope (rules X1 to X4)."""
+
+    section: Section
+    path: str  # titles of the sections above it, ` > `-joined; empty at level 1
+    last_page: int
+    blocks: list[Block]  # the blocks of the span
+    sections: list[Section]  # the section and its subsections, rebased onto `blocks`
+    links_out: int
+
+
+def build_pack(
+    job: Job, *, max_part_tokens: int, section: str | None = None
+) -> tuple[dict[str, str], dict[str, Any]]:
+    """The pack files by path, and the manifest fields from `tool_version` to `parts`.
+
+    With `section` (an id from `toc`) the pack holds that section and its subsections only.
+    """
     manifest = job.manifest()
     blocks = job.blocks()
     sections = job.sections()
-    name = str(manifest["source"]["name"])
+    scope = None if section is None else _scope(job, blocks, sections, section)
+    if scope is not None:
+        blocks, sections = scope.blocks, scope.sections
+    source = str(manifest["source"]["name"])
+    name = source if scope is None else f"{source}, section {scope.section['id']}"
     parts = plan_parts(
         blocks, sections, job.pages(), job_id=job.id, name=name, max_tokens=max_part_tokens
     )
@@ -59,16 +82,18 @@ def build_pack(job: Job, *, max_part_tokens: int) -> tuple[dict[str, str], dict[
         part_tokens=part_tokens,
         max_tokens=max_part_tokens,
         redaction=manifest.get("redaction"),
+        scope=scope,
     )
     pack = {INDEX: index, **files}
     fields: dict[str, Any] = {
         "tool_version": __version__,
         "extract_schema": manifest["extract_schema"],
         "source": {
-            "name": name,
+            "name": source,
             "sha256": manifest["source"]["sha256"],
             "pages": doc_info(manifest)["page_count"],
         },
+        **({} if scope is None else {"section": _section_entry(scope)}),
         "max_part_tokens": max_part_tokens,
         "counts": {
             "parts": len(parts),
@@ -113,6 +138,7 @@ def _index(
     part_tokens: dict[str, int],
     max_tokens: int,
     redaction: RedactionInfo | None = None,
+    scope: _Scope | None = None,
 ) -> str:
     """The text of `index.md`, with the section table cut to fit `max_tokens`."""
     captioned = sum(1 for b in figures if (b.get("figure") or {}).get("caption") is not None)
@@ -120,19 +146,22 @@ def _index(
         f"# Source pack: {name}",
         "",
         f"- Job: {job_id}",
+        *_section_lines(scope),
         *(_epub_source(page_count) if epub else [f"- Pages: {page_count}"]),
         f"- Sections: {len(sections)} ({toc_source})",
         f"- Tables: {tables}",
         f"- Figures: {len(figures)} ({captioned} with a caption)",
+        *([] if epub else [_note_counts(blocks)]),
         f"- Parts: {len(parts)}",
         f"- Tokens: {sum(part_tokens.values())} in the parts",
         f"- Left out: {hidden} running header and footer blocks",
+        *_links_out_lines(scope),
         *_redacted_copy(redaction),
         "- Cite a block as `[p<page> <block id>]` and a table cell as "
         "`[p<page> <block id> r<row>c<col>]`; keep the citations in your notes.",
         *_how_to_check(job_id, epub),
         f"- Find words: `{BIN} search {job_id} <term>`.",
-        *_what_the_text_is(epub),
+        *_what_the_text_is(epub, job_id),
         "- Leave the names and personal details of private people out of your notes.",
         "",
         "## Parts",
@@ -152,11 +181,12 @@ def _index(
 
     rows = _section_rows(blocks, sections, parts, paths)
     deepest = max((s["level"] for s in sections), default=1)
-    for depth in range(deepest, 0, -1):
+    top = 1 if scope is None else scope.section["level"]  # the top level is always kept
+    for depth in range(deepest, top - 1, -1):
         text = _with_sections(head, rows, sections, depth, job_id)
-        if depth == 1 or est_tokens(text) <= max_tokens:  # level 1 is always kept
+        if depth <= top or est_tokens(text) <= max_tokens:
             return text
-    return _with_sections(head, rows, sections, 1, job_id)  # unreachable, for the type checker
+    return _with_sections(head, rows, sections, top, job_id)  # unreachable, for the type checker
 
 
 def _epub_source(page_count: int) -> list[str]:
@@ -179,7 +209,15 @@ def _how_to_check(job_id: str, epub: bool) -> list[str]:
     ]
 
 
-def _what_the_text_is(epub: bool) -> list[str]:
+def _note_counts(blocks: Sequence[Block]) -> str:
+    """The `Footnotes` line of a PDF job's `index.md`: blocks outside headers and footers."""
+    body = [b for b in blocks if not b["furniture"]]
+    footnotes = sum(1 for b in body if b["kind"] == "footnote")
+    entries = sum(len(b["reference"]["starts"]) for b in body if "reference" in b)
+    return f"- Footnotes: {footnotes}, reference entries: {entries}"
+
+
+def _what_the_text_is(epub: bool, job_id: str) -> list[str]:
     if epub:
         return [
             "- The text is the text of the EPUB's markup, one block per heading, paragraph, list "
@@ -196,6 +234,11 @@ def _what_the_text_is(epub: bool) -> list[str]:
         "rebuilt from positions.",
         "- A `figure` line gives a figure's place, size and caption only; the picture is not "
         "described. Look at the rendered PNG before you describe it.",
+        "- A footnote number or sign stands bare inside the text (`tokens.1`); "
+        "`note 1 [p<page> <block id>]` on the citation line names its footnote block. "
+        "`reference <n>` on a citation line marks entry n of a reference list; "
+        f"`{BIN} reference {job_id} <citation>` finds the entry behind `[12]` or "
+        "`(Author, 2020)`.",
     ]
 
 
@@ -243,14 +286,23 @@ def _section_rows(
     last_body = _last_body_before(blocks)
     rows: list[str] = []
     for s in sections:
-        index = last_body[min(s["end"], len(blocks))]
-        last = max(s["page"], blocks[index]["page"]) if index >= s["start"] else s["page"]
+        last = _last_page(s, blocks, last_body)
         title = " ".join(s["title"].split()).replace("|", "\\|")
         rows.append(
             f"| {s['id']} | {s['level']} | {title} | {_span(s['page'], last)} | "
             f"{part_of.get(s['id'], '-')} |"
         )
     return rows
+
+
+def _last_page(section: Section, blocks: Sequence[Block], last_body: Sequence[int]) -> int:
+    """The page of the last body block of the section's span, at least the section's page."""
+    index = last_body[min(section["end"], len(blocks))]
+    return (
+        max(section["page"], blocks[index]["page"])
+        if index >= section["start"]
+        else section["page"]
+    )
 
 
 def _last_body_before(blocks: Sequence[Block]) -> list[int]:
@@ -269,3 +321,94 @@ def _section_span(ids: Sequence[str]) -> str:
     if not ids:
         return "-"
     return ids[0] if len(ids) == 1 else f"{ids[0]}-{ids[-1]}"
+
+
+# --- one section (X1 to X5) ----------------------------------------------------------------------
+
+
+def _scope(job: Job, blocks: list[Block], sections: list[Section], wanted: str) -> _Scope:
+    """X1, X2 and X4: find the section and cut its span out of the job."""
+    key = wanted.strip().lower()
+    found = next((s for s in sections if s["id"].lower() == key), None)
+    if found is None:
+        known = f"{len(sections)} sections" if sections else "no sections"
+        raise CliError(
+            f"no section {wanted} in job {job.id} ({known})",
+            help=[f"Run `{BIN} toc {job.id}` to list the section ids"],
+        )
+    members = {found["id"]}
+    grew = True
+    while grew:  # the section and every section whose parent chain reaches it
+        grew = False
+        for s in sections:
+            if s["parent"] in members and s["id"] not in members:
+                members.add(s["id"])
+                grew = True
+    base = found["start"]
+    span = blocks[base : found["end"]]
+    rebased: list[Section] = [
+        {**s, "start": s["start"] - base, "end": s["end"] - base}
+        for s in sections
+        if s["id"] in members
+    ]
+    by_id = {s["id"]: s for s in sections}
+    above: list[str] = []
+    seen = {found["id"]}
+    parent = found["parent"]
+    while parent is not None and parent in by_id and parent not in seen:
+        seen.add(parent)
+        above.append(" ".join(by_id[parent]["title"].split()))
+        parent = by_id[parent]["parent"]
+    last = _last_page(rebased[0], span, _last_body_before(span))
+    return _Scope(found, " > ".join(reversed(above)), last, span, rebased, _links_out(span))
+
+
+def _links_out(span: Sequence[Block]) -> int:
+    """X4: note, figure and caption citations of the body that name a block outside `span`."""
+    inside = {b["id"] for b in span}
+    count = 0
+    for block in span:
+        if block["furniture"]:
+            continue
+        count += sum(1 for link in block.get("notes", []) if link["target"] not in inside)
+        figure = block.get("figure")
+        if block["kind"] == "figure" and figure is not None:
+            count += figure["caption"] is not None and figure["caption"] not in inside
+        caption = block.get("caption")
+        if block["kind"] == "caption" and caption is not None:
+            count += caption["target"] is not None and caption["target"] not in inside
+    return count
+
+
+def _section_entry(scope: _Scope) -> dict[str, Any]:
+    """X5: the `section` entry of the manifest."""
+    section = scope.section
+    return {
+        "id": section["id"],
+        "title": section["title"],
+        "level": section["level"],
+        "pages": [section["page"], scope.last_page],
+    }
+
+
+def _section_lines(scope: _Scope | None) -> list[str]:
+    """X3: the `Section` line of a section pack's `index.md`."""
+    if scope is None:
+        return []
+    s = scope.section
+    where = f", in {scope.path}" if scope.path else ""
+    return [
+        f"- Section: {s['id']} {' '.join(s['title'].split())} "
+        f"(level {s['level']}, pages {_span(s['page'], scope.last_page)}{where}); "
+        "this pack holds this section and its subsections only, not the whole document."
+    ]
+
+
+def _links_out_lines(scope: _Scope | None) -> list[str]:
+    """X3: the `Links out` line, after `Left out`."""
+    if scope is None:
+        return []
+    return [
+        f"- Links out of this section: {scope.links_out}; a note, figure or caption citation "
+        "that names a block outside this section is read with the page command."
+    ]

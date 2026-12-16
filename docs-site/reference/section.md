@@ -38,6 +38,11 @@ error with a `help` line holding the `toc` command.
 Figure and caption blocks show as in [`page`](page.md): a figure block holds a pointer, its caption
 is a block of kind `caption` with its text.
 
+Footnote and reference blocks show with the kinds `footnote` and `reference`, and a `notes` list
+(`block`, `marker`, `note`) after `blocks` names the footnote block of every mark that a shown block
+holds, as in [`page`](page.md). The output has no `notes` field when no shown block holds a linked
+mark, and a cut output counts `notes` in its budget.
+
 Tables, hidden headers and footers (`hidden_furniture`, `--furniture`), `truncated` and the `next`
 cursor work as in [`page`](page.md).
 

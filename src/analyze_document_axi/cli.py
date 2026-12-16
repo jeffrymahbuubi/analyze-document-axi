@@ -117,6 +117,8 @@ def _run(argv: list[str]) -> int:
         return 0
     args = parser.parse_strict(rest)
     payload = module.run(args)
+    if not payload.data and not payload.help:
+        return payload.exit_code  # an empty payload prints nothing (`home --quiet-empty`)
     _write(render(payload, argv=[head, *rest], max_tokens=cast(int, args.max_tokens)))
     return payload.exit_code
 

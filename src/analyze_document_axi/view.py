@@ -185,6 +185,9 @@ def view_fields(fit: Fit, rows: list[dict[str, Any]], hidden_furniture: int) -> 
     tables = table_entries(fit)
     if tables:
         fields["tables"] = tables
+    notes = note_rows(fit)
+    if notes:
+        fields["notes"] = notes
     if fit.rebuilt_whitespace:
         fields["rebuilt_whitespace"] = fit.rebuilt_whitespace
     if fit.partial is not None:
@@ -398,6 +401,16 @@ def table_entries(fit: Fit) -> list[dict[str, Any]]:
             }
         )
     return entries
+
+
+def note_rows(fit: Fit) -> list[dict[str, str]]:
+    """One `notes` row per note link of a shown block: the block that holds the mark, the marker
+    and the id of its footnote block. A block of an older job or without links has none."""
+    return [
+        {"block": s.entry.block["id"], "marker": link["marker"], "note": link["target"]}
+        for s in fit.shown
+        for link in s.entry.block.get("notes", [])
+    ]
 
 
 def table_help(job_id: str, fit: Fit) -> list[str]:

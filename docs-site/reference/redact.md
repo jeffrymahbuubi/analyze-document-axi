@@ -39,9 +39,11 @@ the redacted job like on any job and prints placeholders only. The guide
 result.
 
 Without `--model` the tool uses rules only: no model is loaded, no GPU is used and nothing goes over
-the network. Rules find what has a label, a checksum or a fixed shape. A name or an address that
-stands in running text without a label is found only with `--model`. **No detector finds
-everything:** read the `not_checked` lines and review the result before you share it.
+the network. Rules find what has a label, a checksum or a fixed shape. **The rules do not find names
+and addresses in running text** (a letter, a message, an agreement, the description of a
+transaction); `--model` is meant for that, and without it the output ends with a help line that holds
+the command. **No detector finds everything:** read the `not_checked` lines and review the result
+before you share it.
 
 The output holds counts and names, never a detected value:
 
@@ -54,50 +56,60 @@ The output holds counts and names, never a detected value:
 | `entities`, `occurrences` | distinct values, and the places where they were replaced |
 | `types` | one row per entity type: `type`, `values`, `occurrences` |
 | `checked` | the texts that were searched: blocks, table cells and section titles |
-| `not_checked` | what no detector looked at; a last line counts the values of fewer than 4 letters or digits, which are replaced only where they were found: `<n> short values (under 4 letters or digits) replaced only where found` |
+| `not_checked` | what no detector looked at; without `--model` the first line is `names and addresses without a label (the rules do not find them in running text; --model is meant for that and needs the extra "redact")`, with it `names and addresses are found by a model, which may miss some`; a last line counts the values of fewer than 4 letters or digits, which are replaced only where they were found: `<n> short values (under 4 letters or digits) replaced only where found` |
 | `self_check` | `0 of <n> values found in the redacted job`: every detected value of at least 4 letters or digits was searched in every text of the redacted job, placeholders such as `<PERSON_1000>` left out |
 | `fragments_left` | words or digit runs of a found value that remain elsewhere; for information, not an error |
 | `map` | the path of `redaction.json` in the source job folder |
 | `pdf` | with `--pdf-out` only: see below |
 | `note` | `no detector finds everything: review the result before you share it` |
+| `help` | at most 4 command lines; without `--model` the last is ``Run `analyze-document-axi redact <source job id> --model` to also look for names and addresses in running text (needs the extra "redact")``, and when the output would hold more than 4 lines the one for `page` gives way; with `--model` no line names `--model` |
 
 ```text
-$ analyze-document-axi redact 4fb141db
-job: 4fb141dbeb7255c0
-file: redacted-4fb141db.pdf
-redacted_job: 8ebce34c6eb5c336
+$ analyze-document-axi redact 6d9eb9b7
+job: 6d9eb9b73320cea5
+file: redacted-6d9eb9b7.pdf
+redacted_job: cbdf2fa2032fb16b
 detectors: rules
-entities: 10
-occurrences: 13
-count: 9 of 9 total
-types[9]{type,values,occurrences}:
-  PERSON,1,3
-  ADDRESS,1,2
-  NIK,1,1
-  NPWP,1,1
-  ACCOUNT,2,2
+entities: 7
+occurrences: 7
+count: 7 of 7 total
+types[7]{type,values,occurrences}:
+  PERSON,1,1
+  ADDRESS,1,1
+  ACCOUNT,1,1
   CARD,1,1
   PHONE,1,1
   EMAIL,1,1
   ID,1,1
-checked: "text of 6 blocks, 45 table cells and 1 section titles"
-not_checked[3]: "names and addresses without a label (rules only; add --model, which needs the extra \"redact\")",text inside images and figures,"amounts, dates, organisation names and transaction descriptions are kept by design"
-self_check: 0 of 10 values found in the redacted job
+checked: "text of 11 blocks, 0 table cells and 0 section titles"
+not_checked[3]: "names and addresses without a label (the rules do not find them in running text; --model is meant for that and needs the extra \"redact\")",text inside images and figures,"amounts, dates, organisation names and transaction descriptions are kept by design"
+self_check: 0 of 7 values found in the redacted job
 fragments_left: 0
 map: <absolute path of the source job folder>/redaction.json
 note: no detector finds everything: review the result before you share it
-help[4]: Run `analyze-document-axi page 8ebce34c6eb5c336 --page 1` to read the first page of the redacted job,...
+help[4]: Run `analyze-document-axi export cbdf2fa2032fb16b --out <dir>` to write a Markdown pack of it,...
 ```
 
 The statement also names a second person, only inside a transaction description (`Transfer to Robert
 Whitfield`, an invented name). No label stands next to that name, so the rules leave it in place: this
-is the case that `not_checked` names first, and that `--model` is for. `page` on the redacted job
-shows the labelled values replaced and the amounts untouched:
+is the case that `not_checked` names first, and that `--model` is for. The fourth help line is the
+command for it:
 
 ```text
-$ analyze-document-axi page 8ebc --page 1
+Run `analyze-document-axi redact 6d9eb9b73320cea5 --model` to also look for names and addresses in running text (needs the extra "redact")
+```
+
+`page` on the redacted job shows the labelled values replaced, the amounts untouched and the name in
+the description still there:
+
+```text
+$ analyze-document-axi page cbdf --page 1
 ...
-  bd794cf3a708c,text,"40,105.3,181.7,237.7","Account Holder: <PERSON_1>\nAccount No: <ACCOUNT_1>\nAddress: <ADDRESS_1>\n<ADDRESS_1>\nPhone: <PHONE_1>\nE-mail: <EMAIL_1>\nNational ID: <NIK_1>\nTax ID: <NPWP_1>\nCard No: <CARD_1>\nCustomer ID: <ID_1>\nOpening balance: 3,200.00"
+  be5528063ff17,text,"50,68.3,191.5,80.7","Account Holder: <PERSON_1>"
+  b477963e8a567,text,"50,86.3,141.6,98.7","Account No: <ACCOUNT_1>"
+  bcbffa5e86acc,text,"50,104.3,223.6,116.7","Address: <ADDRESS_1>"
+  b3471e0fb4560,text,"50,194.3,158.1,206.7","Opening balance: 3,200.00"
+  b7b77c745868f,text,"50,230.3,242.6,242.7",07/12/2026  Transfer to Robert Whitfield  300.00
 ```
 
 ### The redacted job

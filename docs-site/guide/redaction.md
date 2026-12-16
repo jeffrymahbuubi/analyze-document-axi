@@ -13,27 +13,49 @@ analyze-document-axi page 8ebc --page 1
 ```
 
 **No detector finds everything.** The rules below find what has a label, a checksum or a fixed shape.
-They miss a name that stands alone in a sentence, and nothing reads text that is part of a picture.
-Read the `not_checked` lines of every run and look at the result before you share it.
+**They find no name and no address in running text** (a letter, a message, an agreement, the
+description of a transaction) unless a label, a role or an e-mail address stands next to it; for such
+a document add `--model` (see [below](#finding-names-in-free-text-with-model)). Nothing reads text
+that is part of a picture. Read the `not_checked` lines of every run and look at the result before you
+share it.
 
 ## What is found by the rules
 
 | Type | Found | Examples of what is matched |
 |---|---|---|
-| `PERSON` | after a name label or a title | `Nama`, `Nasabah`, `Atas Nama`, `a.n.`, `Name`, `Account Holder`, `Customer Name`, `Kepada Yth`, `Dear`; `Bapak`, `Ibu`, `Bpk.`, `Sdr.`, `Mr.`, `Mrs.`, `Ms.` |
-| `ADDRESS` | after an address label, with the lines that follow it in the block; a line that starts with a street word | `Alamat`, `Address`, `Domisili`; `Jl.`, `Jalan`, `Gg.`, `Gang` |
-| `BIRTH` | after a birth label | `Tempat/Tgl Lahir`, `Tanggal Lahir`, `TTL`, `Date of Birth`, `DOB` |
-| `NIK`, `KK`, `NIP`, `NPWP`, `PASSPORT` | after their label; a 16-digit NIK with a valid structure and a punctuated NPWP also without one | `NIK`, `No. KTP`, `National ID`, `No. KK`, `NIP`, `NPWP`, `Tax ID`, `Paspor`, `Passport`; `01.234.567.4-901.000` |
-| `ACCOUNT` | after an account label (at most two words, such as a bank name, may stand between), also masked | `No. Rekening`, `Nomor Rekening`, `No. Rek`, `Rekening`, `Account No`, `Account Number`, `A/C`, `Virtual Account`; `******7890` |
-| `CARD` | 13 to 19 digits that pass the Luhn check, with or without a label; after a card label | `No. Kartu`, `Card No` |
+| `PERSON` | after a name label, also with qualifier words in front of or behind its head word, in Indonesian and English | `Nama`, `Nama Lengkap`, `Nama Ibu Kandung`, `Nama sesuai KTP`, `Nama Lengkap / Full Name`, `First name`, `Surname`, `Nasabah`, `Atas Nama`, `a.n.`, `Account Holder`, `Cardholder name`, `Kepada Yth`, `Dear` |
+| `PERSON` | after a party or role label and a colon: a header word of a message, a party line of an invoice or a letter, a signature line, a role noun; the value must be a person's name and the whole field | `Kepada:`, `Penerima:`, `Dibuat oleh:`, `Bill to:`, `Ship to:`, `Attn:`, `Prepared by:`, `Tenant:`, `Pasien:`, `Emergency contact:` |
+| `PERSON` | a name directly before an e-mail address in angle brackets, as capitalised words or in double quotes | `From: Margaret Holloway <m.holloway@example.org>`, `Cc: "Lucia Fernandez" <lucia@example.org>` |
+| `PERSON` | after a title | `Bapak`, `Ibu`, `Bpk.`, `Sdr.`, `Mr.`, `Mrs.`, `Ms.` |
+| `ADDRESS` | after an address label, with or without qualifier words, with the lines that follow it in the block; a line that starts with a street word | `Alamat`, `Alamat Rumah`, `Alamat sesuai KTP`, `Address`, `Mailing address`, `Domisili`; `Jl.`, `Jalan`, `Gg.`, `Gang` |
+| `BIRTH` | after a birth label, also a place of birth alone | `Tempat/Tgl Lahir`, `Tempat Lahir`, `Tanggal Lahir`, `TTL`, `Date of Birth`, `Place of birth`, `DOB` |
+| `NIK`, `KK`, `NIP`, `NPWP`, `PASSPORT` | after their label, also a long form of it, and also when a number word (`No.`, `Nomor`, `Number`, `#`) stands between label and number; a 16-digit NIK with a valid structure and a punctuated NPWP also without a label; a passport number is one or two letters and 6 to 8 digits, or 8 or 9 digits | `NIK`, `No. KTP`, `KTP nomor`, `Nomor Induk Kependudukan`, `No. Identitas`, `ID Card No`, `National ID`, `No. KK`, `NIP`, `NPWP`, `Tax ID`, `TIN`, `Taxpayer ID`, `Paspor`, `Passport number`; `01.234.567.4-901.000` |
+| `ACCOUNT` | after an account label (at most two words, such as a bank name, may stand between), also masked; a number of 6 or more digits directly after the word `account` or `acct`, unless it is an amount or a date | `No. Rekening`, `Rekening`, `Account No`, `A/C`, `Virtual Account`, `No. VA`, `No. Akun`, `Acct No`, `Bank Account`; `******7890`; `paid to account 60418833` |
+| `CARD` | 13 to 19 digits that pass the Luhn check, with or without a label; after a card label | `No. Kartu`, `Card No`, `Kartu Kredit`, `Kartu Debit`, `Credit Card`, `Debit Card` |
 | `IBAN` | an IBAN that passes the mod-97 check | `GB82 WEST 1234 5698 7654 32` |
-| `PHONE` | Indonesian mobile numbers and `+` numbers, with or without a label; other numbers after a phone label | `0812-3456-7890`, `+62 813 5550 1234`; `Telp`, `Telepon`, `Tel`, `Phone`, `HP`, `WA`, `WhatsApp`, `Mobile`, `Fax` |
+| `PHONE` | Indonesian mobile numbers and `+` numbers, with or without a label; other numbers after a phone label | `0812-3456-7890`, `+62 813 5550 1234`; `Telp`, `Telepon`, `Phone`, `HP`, `WA`, `WhatsApp`, `Mobile`, `Fax`, `Handphone`, `Ponsel`, `Telephone`, `Cell`, `Contact No` |
 | `EMAIL` | any e-mail address | `name@example.com` |
-| `ID` | after an identifier label | `CIF`, `No. Nasabah`, `Customer No`, `Customer ID`, `No. Pelanggan`, `Member No`, `No. Polis` |
+| `ID` | after an identifier label: a number word together with a noun for a person or a personal document, in either order, and a few short forms | `CIF`, `No. Nasabah`, `Customer ID`, `Member No`, `Policy No`, `Employee ID`, `No. Karyawan`, `Student number`, `No. Rekam Medis`; `NIM`, `NIS`, `NRP`, `MRN`, `SSN` |
 
 Labels match in upper and lower case, with or without dots and a colon. Digits may be grouped by single
 spaces, dots or hyphens. A number that fails its check is found only when its label stands before it,
 so a 16-digit reference without a label is kept.
+
+After a name label with qualifier words that the rules do not know (`Nama Julukan`), the value is
+replaced only when it is a person's name and the whole field. A label that names something else is
+never a value: `Nama Bank`, `Nama Produk`, `Company name`, `File name` and `IP address` keep their line
+unchanged. The words of a label are never replaced themselves: in `Nama Ibu Kandung : Hartini
+Wulandari` only the name goes, not `Ibu Kandung`.
+
+After a party or role label the value counts as a name when it is made of capitalised words, holds no
+organisation word and ends the field (the end of the line, a comma, a bracket or a wide gap). So
+`Bill to: Jonathan Pryce-Adeyemi` is a name, while `Bill to: Northwind Traders Ltd`, `From: Accounts
+Payable Team`, `Tenant: see clause 4` and `guardian: A programming pattern` stay as they are. A
+capitalised word that is no person after such a label, such as `Customer: Walk-in`, is replaced; the
+rules take the over-replacement over a missed name.
+
+Numbers of a document, such as `Order number: 2026-0417` or `Invoice No: INV-00912`, are kept: only
+identifiers of a person are values. A sentence such as `We account for 120000 units sold` is kept too.
 
 A number of 10 to 16 digits printed in groups of four with single spaces, such as `1234 5678 9012`, is
 found as an `ACCOUNT` also without a label, unless it is a card, an identity number, a phone number, an
@@ -47,7 +69,9 @@ In a form, a label and its value often stand in separate columns or on separate 
 only a label (also a bilingual one such as `Nama / Name` or `Nomor Rekening / Account Number`), the line
 on the same row in the block to its right, or else the next line of the same block, is read like a cell
 of a column with that name: it is a value when it has the shape of the type, and a line such as
-`Januari 2026` or an amount next to `Nomor Rekening` is kept.
+`Januari 2026` or an amount next to `Nomor Rekening` is kept. This holds for a label with qualifier
+words (`Nama Lengkap`) and for a party or role label (`Bill to:` above `Jonathan Pryce-Adeyemi`), where the
+line is a value only when it is a person's name and nothing else.
 
 **Kept by design:** amounts, dates outside birth data, organisation names and transaction
 descriptions. Amounts such as `1.250.000,00` and dates such as `05/12/2026` are never values, so the
@@ -144,14 +168,17 @@ and the model files in the models folder (`ANALYZE_DOCUMENT_AXI_MODELS`, by defa
 `~/.analyze-document-axi/models`); the tool never downloads a model, and it checks the files against the
 pinned hashes before it loads them. The model runs offline. Without the extra or the files the command
 fails with exit code 1 before anything is written, and a help line names the command that installs them.
-A model may miss a name too, and the output says so. One redacted job exists per source document:
+Without `--model` the output says that the rules do not find names and addresses in running text and ends
+with a help line that holds the command. A model may miss a name too, and the output says so. One redacted job exists per source document:
 `redact` and `redact --model` write the same job, the later run replacing the earlier one.
 
 ## What is not checked
 
 - **Text inside images and figures,** and text drawn as curves. A scan is refused by `index`; a page of
   text and pictures is redacted for its text only.
-- **Names and addresses without a label** when only the rules ran, and any name that a model misses.
+- **Names and addresses in running text.** Rules alone find no name and no address in a letter, a
+  message, an agreement or the description of a transaction, unless a label, a role or an e-mail address
+  stands next to it. This is what `--model` is for; any name that the model misses stays as well.
 - **Amounts, dates, organisation names and transaction descriptions** are kept by design. A merchant or
   a counterparty that identifies a person stays.
 - **Re-identification.** A job title, a rare transaction or a unique date can point to a person without
@@ -161,6 +188,35 @@ A model may miss a name too, and the output says so. One redacted job exists per
 `not_checked` in every output lists what applied to that run. Over-redaction is accepted: a line that
 starts with a street word, such as the bank's own address, or a 16-digit reference that happens to have
 a valid NIK structure, may be replaced. Review the redacted job with `page` before you hand it on.
+
+## How well it works
+
+Three sets of invented documents measure the rules: 4 documents with 40 values (34 with a label, 6 in
+running text), 4 other documents with 40 values (34 and 6), and 6 documents with 34 values (22 with a
+label, 12 in running text). Each document is a PDF that goes through `index` and `redact`; a value is
+*left* when it still stands whole in the redacted job. The last column counts the 160, 173 and 56
+pieces of ordinary text (field names, amounts, dates) that should stay and do.
+
+| Set | Detectors | Labelled values left | Running text left | Text kept |
+|---|---|---|---|---|
+| 1 (4 documents) | rules | 0 of 34 | 6 of 6 | 160 of 160 |
+| 1 | rules and model | 0 of 34 | 0 of 6 | 160 of 160 |
+| 2 (4 documents) | rules | 0 of 34 | 6 of 6 | 173 of 173 |
+| 2 | rules and model | 0 of 34 | 0 of 6 (1 in part) | 173 of 173 |
+| 3 (6 documents) | rules | 0 of 22 | 12 of 12 | 56 of 56 |
+| 3 | rules and model | 0 of 22 | 1 of 12 | 55 of 56 |
+
+The rules leave no value that has a label, and every name or address in running text. With the model,
+one of those 24 values stays whole and one more stays in part, and one piece of ordinary text of set 3
+is replaced. **These three sets were used to write the rules, so the numbers do not show how the rules
+do on wordings that nobody has seen.** A label that a form uses and the rules do not know is not
+found; look at the redacted job before you share it. The model rows come from one run on a GPU and
+may differ a little between runs.
+
+On 12 further invented documents that the rules were not written against, the rules missed 6 of 68
+labelled values (2 more stayed in part) and, with `--model`, 3 of 97 values in all. Typical misses were
+an abbreviated column header (`Rek. Tujuan`), a label without a colon (`Ship to`) and a first name alone
+in a sign-off.
 
 ## Use with an agent
 

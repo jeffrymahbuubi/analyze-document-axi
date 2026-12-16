@@ -118,8 +118,10 @@ is written under a name taken from the archive. The EPUB file is not copied into
 ## What it does not do
 
 - Fixed-layout EPUBs are read as text; the page images are not read or described.
-- Footnotes, equations (MathML) and the content of figures are stored as they are marked up and not
-  recognised or described. Text that a book hides with a CSS class, not with one of the markers above,
+- Footnotes, reference lists, equations (MathML) and the content of figures are stored as they are
+  marked up and not recognised or described: footnote and reference recognition works on PDF files
+  only. `reference` on an EPUB job says so, `index` counts 0 footnotes and 0 reference entries, and
+  the export pack holds no `footnote`, `reference` or `note` words. Text that a book hides with a CSS class, not with one of the markers above,
   is shown as text, because the tool does not read style sheets.
 - A book without a navigation document and without headings has no sections.
 - Other e-book formats (MOBI, AZW, FB2) are not read.

@@ -22,7 +22,7 @@ _EXAMPLES = f"""\
 examples:
   {BIN} export 3f2a9c01 --out notes-src
   {BIN} export 3f2a9c01 --out notes-src --max-part-tokens 4000
-  {BIN} export 3f2a9c01 --out notes-src --force
+  {BIN} export 3f2a9c01 --out notes-s4 --section s4
 """
 
 
@@ -54,6 +54,14 @@ def configure(parser: argparse.ArgumentParser) -> None:
         help=f"largest part in tokens, {MIN_PART_TOKENS}-{MAX_PART_TOKENS}",
     )
     parser.add_argument(
+        "--section",
+        default=None,
+        metavar="ID",
+        help=(
+            "export one section, subsections included (id from toc), instead of the whole document"
+        ),
+    )
+    parser.add_argument(
         "--force",
         action="store_true",
         help="write into a folder that holds other files, another job's pack or edited pack files",
@@ -65,7 +73,8 @@ def _refusal_with_cap(error: CliError, cap: int) -> CliError:
     if cap == DEFAULT_PART_TOKENS:
         return error
     help_lines = [
-        re.sub(r" --force`", f" --max-part-tokens {cap} --force`", line) for line in error.help
+        re.sub(r"( --section \S+)? --force`", rf" --max-part-tokens {cap}\1 --force`", line)
+        for line in error.help
     ]
     return CliError(error.message, help=help_lines, code=error.code)
 
@@ -73,7 +82,7 @@ def _refusal_with_cap(error: CliError, cap: int) -> CliError:
 def run(args: argparse.Namespace) -> Payload:
     job = open_job(args.job)
     cap: int = args.max_part_tokens
-    files, fields = build_pack(job, max_part_tokens=cap)
+    files, fields = build_pack(job, max_part_tokens=cap, section=args.section)
     out = Path(args.out).expanduser().resolve()
     try:
         written = write_pack(out, job.id, files, fields, force=args.force)
@@ -81,9 +90,11 @@ def run(args: argparse.Namespace) -> Payload:
         raise _refusal_with_cap(exc, cap) from exc
     counts = fields["counts"]
     unchanged = not written.written and not written.removed
+    section: str | None = fields["section"]["id"] if "section" in fields else None
     data: dict[str, Any] = {
         "job": job.id,
         "file": fields["source"]["name"],
+        **({} if section is None else {"section": section}),
         "out": str(out),
         "status": "already up to date" if unchanged else "written",
         "parts": counts["parts"],
@@ -96,11 +107,17 @@ def run(args: argparse.Namespace) -> Payload:
         "citations": counts["citations"],
         "hidden_furniture": counts["hidden_furniture"],
     }
+    find = (
+        f"Run `{BIN} search {job.id} <term>` to find a place in the document"
+        if section is None
+        else f"Run `{BIN} search {job.id} <term> --section {section}` "
+        "to find a place in this section"
+    )
     return Payload(
         data=data,
         help=[
             f"Read {_typed_index(args.out)} first: it lists the parts and the sections",
-            f"Run `{BIN} search {job.id} <term>` to find a place in the document",
+            find,
             f"Run `{BIN} toc {job.id}` for the full section list",
         ],
     )

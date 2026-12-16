@@ -33,10 +33,13 @@ is read as an EPUB), not from its name. It uses no model, no GPU, no OCR and no 
 extracts is described in [what indexing extracts](../guide/indexing.md).
 
 The summary shows the job id, the file name, the page count, `pages_without_text`, the number of
-`blocks`, `code_blocks`, `table_blocks`, `figure_blocks`, `caption_blocks` and `furniture_blocks`
-(running headers and footers), the
+`blocks`, `code_blocks`, `table_blocks`, `figure_blocks`, `caption_blocks`, `footnote_blocks`,
+`reference_entries` and `furniture_blocks` (running headers and footers), the
 number of `sections`, the `toc_source` (`bookmarks`, `bookmarks+headings`, `heuristic` or `none`),
-`reused`, the `seconds` it took and the job folder. When figures were found, a `help` line names
+`reused`, the `seconds` it took and the job folder. `footnote_blocks` counts the paragraphs recognised
+as footnotes and `reference_entries` the entries of the reference lists found (see
+[footnotes and reference lists](../guide/indexing.md#footnotes-and-reference-lists)); both are 0 for
+a document without them and for an EPUB. When figures were found, a `help` line names
 `figure <job>`. A page that holds only a picture counts in
 `pages_without_text`. Progress goes to stderr.
 

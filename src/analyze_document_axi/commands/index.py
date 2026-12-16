@@ -55,6 +55,8 @@ def run(args: argparse.Namespace) -> Payload:
         "table_blocks": counts["table_blocks"],
         "figure_blocks": counts["figure_blocks"],
         "caption_blocks": counts["caption_blocks"],
+        "footnote_blocks": counts.get("footnote_blocks", 0),  # an EPUB job counts neither
+        "reference_entries": counts.get("reference_entries", 0),
         "furniture_blocks": counts["furniture_blocks"],
         "sections": counts["sections"],
         "toc_source": manifest["toc_source"],

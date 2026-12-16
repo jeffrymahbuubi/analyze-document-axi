@@ -5,7 +5,7 @@ Show the home view: store location and the newest indexed documents
 ## Usage
 
 ```text
-analyze-document-axi home [--limit N] [--offset N] [--max-tokens N] [-h]
+analyze-document-axi home [--limit N] [--offset N] [--quiet-empty] [--max-tokens N] [-h]
 ```
 
 ## Arguments and flags
@@ -14,6 +14,7 @@ analyze-document-axi home [--limit N] [--offset N] [--max-tokens N] [-h]
 |---|---|---|
 | `--limit N` | `20` | documents to list |
 | `--offset N` | `0` | documents to skip |
+| `--quiet-empty` |  | print nothing when no document is indexed (for the session hook) |
 | `--max-tokens N` | `4000` | output budget in tokens, 500-20000 |
 | `-h, --help` |  | show this help and exit |
 
@@ -22,6 +23,7 @@ analyze-document-axi home [--limit N] [--offset N] [--max-tokens N] [-h]
 ```text
 analyze-document-axi
 analyze-document-axi home --offset 20
+analyze-document-axi home --quiet-empty
 ```
 
 ## Notes
@@ -45,3 +47,12 @@ help[4]: Run `analyze-document-axi toc 205eab539697a31d` to see the newest docum
 
 `toc` in a `jobs` row is the source of the section tree (see [`toc`](toc.md)). A job folder without a
 readable manifest is skipped. Where the store is: [configuration](../guide/configuration.md).
+
+## Quiet when empty
+
+`--quiet-empty` is for the [session hook](setup.md#the-session-hook). When at least one document is
+indexed, the output is the same as without the flag. When none is, or the store folder does not
+exist, nothing is printed at all (not even a help line), the exit code is 0 and no folder is
+created. The hook that `setup --agent` installs runs `home --quiet-empty --max-tokens 2000`, so a
+session that starts in a folder without documents gets no text from this tool, and one with
+documents gets at most 2000 tokens of this view.

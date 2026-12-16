@@ -30,6 +30,7 @@ nav = [
     "reference/section.md",
     "reference/table.md",
     "reference/figure.md",
+    "reference/reference.md",
     "reference/search.md",
     "reference/export.md",
     "reference/redact.md",

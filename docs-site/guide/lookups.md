@@ -9,12 +9,13 @@ have been moved or deleted.
 | [`toc`](../reference/toc.md) | see the section tree: id, level, title, page and printed label |
 | [`section`](../reference/section.md) | read one section, subsections included |
 | [`page`](../reference/page.md) | read one page, by physical number or printed label |
-| [`table`](../reference/table.md) | list the tables, or read one table cell by cell |
+| [`table`](../reference/table.md) | list the tables, read one table cell by cell, or write one as a CSV file |
 | [`figure`](../reference/figure.md) | list the figures, or read one with its caption and render it as a PNG |
+| [`reference`](../reference/reference.md) | list the reference entries, or find the entry a citation names |
 | [`search`](../reference/search.md) | find the blocks and table rows that hold every term |
 
 A good order is top down: `toc`, then `section` or `page`, then `table` for a number you need to
-cite, or `figure` for a figure and its caption. Use `search` when you know a word, an identifier or a value but not where it is.
+cite, or `figure` for a figure and its caption, and `reference` for the entry behind a citation. Use `search` when you know a word, an identifier or a value but not where it is.
 
 ## TOON output
 
@@ -64,12 +65,32 @@ tables[1]:
 ```
 
 The fields of `rows` are the column names; a column without a name is `c1`, `c2`, and so on. For a
-box per cell, run `table <job> <block-id>`.
+box per cell, run `table <job> <block-id>`. To load a table in a spreadsheet or a data library, run
+`table <job> <block-id> --csv <file>`: it writes one record per stored row, so record n, field m is the
+cell `r<n>c<m>`, and a cell that a spreadsheet would run as a formula gets a leading apostrophe (`--raw`
+writes it as stored). See [as a CSV file](../reference/table.md#as-a-csv-file).
 
 A figure block shows as a pointer, `figure 200x160 pt (image), Figure 1` (size in points, what it is
 drawn with and the name its caption gives, or `no caption`), and its caption follows as a block of
 kind `caption` with the caption text. `figure <job> <block-id> --image` writes a PNG of the figure
 for an agent that can read images; it is the only lookup that opens the PDF.
+
+A footnote at the foot of a page is a block of kind `footnote`, and the paragraphs of a reference
+list are blocks of kind `reference`. A footnote mark stays in the text as a bare number or sign
+(`tokens.1`); a block that holds the mark of a footnote on its page has a row in the `notes` list of
+`page` and `section` (`block`, `marker`, `note`), where `note` is the id of the footnote block. Quote
+`tokens.1` as `tokens.` and cite the footnote by its own block. `reference <job> <citation>` returns
+the entry behind `[12]` or `(Author, 2020)` as one row, from the stored text:
+
+```text
+$ analyze-document-axi reference 49ff "(Berg et al., 2019)"
+...
+entries[1]{n,label,page,id,text}:
+  1,"",2,b8dfdf5923257,Anna Berg and Carl Dahl. 2019. Counting tokens. In Proceedings.
+```
+
+Footnotes and reference lists are recognised in PDF files only, with the limits listed in
+[what indexing extracts](indexing.md#footnotes-and-reference-lists).
 
 ## Token budget
 
@@ -80,7 +101,7 @@ itself.
 
 ## Lists and paging
 
-`toc`, `table <job>`, `figure <job>` and `search` print `count: N of M total`, and drop trailing rows that do not fit
+`toc`, `table <job>`, `figure <job>`, `reference <job>` and `search` print `count: N of M total`, and drop trailing rows that do not fit
 the budget. `--limit` and `--offset` page through a list. A shortened list ends with a `help` line
 that holds the same command with the `--offset` that continues it.
 
@@ -141,7 +162,7 @@ then `header` or `footer`.
   never split at punctuation, stemmed or spell-corrected, and a number such as `1.234.567,89` matches
   only that text.
 - A word split by a hyphen at a line end is also found without the hyphen (`tokenization` finds
-  `tokeni-` plus `zation`) in text and headings, not in code or table cells.
+  `tokeni-` plus `zation`) in text, headings, captions, footnotes and reference entries, not in code or table cells.
 - Terms that start with `-` go after `--`, for example `search <job> -- -225.000,00`.
 - In a table, each row is searched on its own: a row is a hit when every term occurs in one of its
   cells. The hit names the leftmost cell holding a term (`cell: r4c2`, 1-based as in `table`) and its
@@ -156,7 +177,7 @@ Filters and order:
 
 | Flag | Effect |
 |---|---|
-| `--kind text,heading,code,table,caption` | keep only hits of these kinds |
+| `--kind text,heading,code,table,caption,footnote,reference` | keep only hits of these kinds (any of them) |
 | `--section s4` | keep only hits in that section, subsections included |
 | `--exact` | keep hits where every term occurs as a whole token in the typed case (`user` is not found inside `get_user_id`) |
 | `--sort rank` (default) | best first: more whole-token terms, then headings, then more occurrences, then document order |

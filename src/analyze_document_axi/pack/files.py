@@ -55,8 +55,9 @@ def write_pack(
 
     old = _read_old_manifest(out)
     old_files = _old_files(out, old)
+    scope = _section_id(manifest.get("section"))
     if not force:
-        _refuse_unless_own_pack(out, job_id, old, old_files)
+        _refuse_unless_own_pack(out, job_id, old, old_files, scope)
 
     out.mkdir(parents=True, exist_ok=True)
     blobs = {path: text.encode("utf-8") for path, text in files.items()}
@@ -121,11 +122,24 @@ def _old_files(out: Path, old: dict[str, Any] | None) -> dict[str, str]:
     return kept
 
 
+def _section_id(entry: Any) -> str | None:
+    """The id in a manifest's `section` entry; None for the whole document or a bad shape."""
+    return entry["id"] if isinstance(entry, dict) and isinstance(entry.get("id"), str) else None  # pyright: ignore[reportUnknownVariableType, reportUnknownMemberType]
+
+
+def _scope_name(section: str | None) -> str:
+    return "the whole document" if section is None else f"section {section}"
+
+
 def _refuse_unless_own_pack(
-    out: Path, job_id: str, old: dict[str, Any] | None, old_files: Mapping[str, str]
+    out: Path,
+    job_id: str,
+    old: dict[str, Any] | None,
+    old_files: Mapping[str, str],
+    section: str | None,
 ) -> None:
-    """W3 to W5: only an empty folder or an unchanged pack of this job may be written to."""
-    force_help = [f"Run `{_export_command(job_id, out)}` to write into it anyway"]
+    """W3 to W6: only an empty folder or an unchanged pack of this job and scope may be written."""
+    force_help = [f"Run `{_export_command(job_id, out, section)}` to write into it anyway"]
     if old is None:
         if out.is_dir() and any(out.iterdir()):
             raise CliError(
@@ -135,6 +149,7 @@ def _refuse_unless_own_pack(
     other = old.get("job")
     if other != job_id:
         raise CliError(f"{out} holds the pack of job {other}, not job {job_id}", help=force_help)
+    _refuse_other_scope(out, job_id, old, section, force_help)
     edited = sorted(path for path, digest in old_files.items() if differs(out / path, digest))
     if edited:
         shown = ", ".join(edited[:_NAMED_FILES])
@@ -145,6 +160,27 @@ def _refuse_unless_own_pack(
         )
 
 
-def _export_command(job_id: str, out: Path) -> str:
+def _refuse_other_scope(
+    out: Path, job_id: str, old: dict[str, Any], section: str | None, force_help: list[str]
+) -> None:
+    """W6 (X6): a pack of the same job holds the whole document or one section, not both."""
+    entry = old.get("section")
+    if "section" not in old:
+        old_scope: str | None = None
+    elif _section_id(entry) is None:
+        old_scope = ""  # a `section` of another shape: a scope that equals nothing
+    else:
+        old_scope = _section_id(entry)
+    if old_scope == section:
+        return
+    old_name = "an unreadable scope" if old_scope == "" else _scope_name(old_scope)
+    raise CliError(
+        f"{out} holds the pack of {old_name} of job {job_id}, not of {_scope_name(section)}",
+        help=[*force_help, "Pass another folder with --out to keep both packs"],
+    )
+
+
+def _export_command(job_id: str, out: Path, section: str | None) -> str:
     target = f'"{out}"' if any(char.isspace() or char == '"' for char in str(out)) else str(out)
-    return f"{_BIN} export {job_id} --out {target} --force"
+    scope = "" if section is None else f" --section {section}"
+    return f"{_BIN} export {job_id} --out {target}{scope} --force"

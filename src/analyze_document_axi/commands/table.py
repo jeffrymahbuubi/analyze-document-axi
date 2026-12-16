@@ -1,6 +1,7 @@
 """`table <job> [block-id]`: list the tables of an indexed PDF, or read one with a box per cell."""
 
 import argparse
+from pathlib import Path
 from typing import Any
 
 from analyze_document_axi.contracts import (
@@ -8,6 +9,7 @@ from analyze_document_axi.contracts import (
     EXTRACT_SCHEMA,
     Block,
     CliError,
+    Manifest,
     Payload,
     Table,
     TableCell,
@@ -16,7 +18,9 @@ from analyze_document_axi.contracts import (
     source_format,
 )
 from analyze_document_axi.output import BIN, command_line
+from analyze_document_axi.safe_files import write_if_changed
 from analyze_document_axi.store import Job, open_job
+from analyze_document_axi.table_csv import csv_bytes
 from analyze_document_axi.view import (
     block_label,
     cell_box_fields,
@@ -35,7 +39,7 @@ _EXAMPLES = f"""\
 examples:
   {BIN} table 3f2a9c01
   {BIN} table 3f2a9c01 b4e1c0a97d21
-  {BIN} table 3f2a9c01 b4e1c0a97d21 --cursor c212.15
+  {BIN} table 3f2a9c01 b4e1c0a97d21 --csv results.csv
 """
 
 
@@ -43,7 +47,8 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.epilog = _EXAMPLES
     parser.description = (
         "Without a block id: list the tables in document order. With the full block id of a "
-        "table: its cells, one row per header or data row, each with row, column, box and text."
+        "table: its cells, one row per header or data row, each with row, column, box and text. "
+        "With --csv FILE: that table written as a CSV file instead."
     )
     parser.add_argument("job", help="job id or a unique prefix of at least 4 characters")
     parser.add_argument(
@@ -54,6 +59,20 @@ def configure(parser: argparse.ArgumentParser) -> None:
         default=None,
         metavar="C",
         help="continue after the rows shown by an earlier output (its `next` value)",
+    )
+    parser.add_argument(
+        "--csv",
+        default=None,
+        metavar="FILE",
+        help=(
+            "write the table as a CSV file, one record per stored row, "
+            "instead of printing its cells"
+        ),
+    )
+    parser.add_argument(
+        "--raw",
+        action="store_true",
+        help="with --csv: write every cell as stored, without the formula guard",
     )
     parser.add_argument(
         "--limit",
@@ -71,7 +90,39 @@ def configure(parser: argparse.ArgumentParser) -> None:
     )
 
 
+def _check_csv_usage(args: argparse.Namespace) -> None:
+    """The usage errors of `--csv` and `--raw` (code 2); nothing is read or written yet."""
+    csv_file: str | None = args.csv
+    if csv_file is None:
+        if args.raw:
+            raise CliError(
+                "--raw needs --csv",
+                help=[f"Run `{BIN} table {args.job} <block-id> --csv <file> --raw` to write a CSV"],
+                code=2,
+            )
+        return
+    if args.block_id is None:
+        raise CliError(
+            "--csv needs a table block id",
+            help=[f"Run `{BIN} table {args.job}` to list the tables and their ids"],
+            code=2,
+        )
+    if args.cursor is not None:
+        raise CliError(
+            "--csv and --cursor cannot be combined",
+            help=[f"Run `{BIN} table {args.job} {args.block_id} --csv <file>` to write the table"],
+            code=2,
+        )
+    if not csv_file.lower().endswith(".csv"):
+        raise CliError(
+            f"--csv must name a .csv file, got {csv_file!r}",
+            help=[f"Run `{BIN} table {args.job} {args.block_id} --csv table.csv` to write one"],
+            code=2,
+        )
+
+
 def run(args: argparse.Namespace) -> Payload:
+    _check_csv_usage(args)
     block_id: str | None = args.block_id
     if block_id is None:
         if args.cursor is not None:
@@ -87,6 +138,8 @@ def run(args: argparse.Namespace) -> Payload:
             help=[f"Run `{BIN} table {args.job} --limit 10` to page the list of tables"],
             code=2,
         )
+    if args.csv is not None:
+        return _csv(args, block_id)
     cursor = parse_cursor(args.cursor, "table") if args.cursor is not None else None
     return _one(args, block_id, cursor)
 
@@ -187,6 +240,26 @@ def _rows_of(table: Table) -> list[list[TableCell]]:
     return rows
 
 
+def _head(job: Job, manifest: Manifest, block: Block, table: Table) -> dict[str, Any]:
+    """The fields that name a table, from `job` to `columns` and the caption; no `source`."""
+    record = next(p for p in job.pages() if p["page"] == block["page"])
+    head: dict[str, Any] = {
+        "job": job.id,
+        "file": manifest["source"]["name"],
+        "table": block["id"],
+        "page": block["page"],
+        "label": block_label(block, {record["page"]: record["label"]}),
+        **locator_fields(block),
+        "size": f"{table['rows']}x{table['cols']}",
+        "header_rows": table["header_rows"],
+        "columns": column_keys(table),
+    }
+    caption = _caption_of(job, block)
+    if caption is not None:
+        head["name"], head["caption"] = caption
+    return head
+
+
 def _one(args: argparse.Namespace, block_id: str, cursor: tuple[int, int] | None) -> Payload:
     job = open_job(args.job)
     manifest = job.manifest()
@@ -209,21 +282,7 @@ def _one(args: argparse.Namespace, block_id: str, cursor: tuple[int, int] | None
                 code=2,
             )
     rows = _rows_of(table)
-    record = next(p for p in job.pages() if p["page"] == block["page"])
-    head: dict[str, Any] = {
-        "job": job.id,
-        "file": manifest["source"]["name"],
-        "table": block["id"],
-        "page": block["page"],
-        "label": block_label(block, {record["page"]: record["label"]}),
-        **locator_fields(block),
-        "size": f"{total}x{table['cols']}",
-        "header_rows": table["header_rows"],
-        "columns": column_keys(table),
-    }
-    caption = _caption_of(job, block)
-    if caption is not None:
-        head["name"], head["caption"] = caption
+    head = _head(job, manifest, block, table)
     head["source"] = str(job.path("blocks").absolute())
 
     def build(shown: int) -> tuple[dict[str, Any], list[str]]:
@@ -260,6 +319,46 @@ def _one(args: argparse.Namespace, block_id: str, cursor: tuple[int, int] | None
                 high = mid - 1
         shown = low
     data, help_lines = build(shown)
+    return Payload(data=data, help=help_lines)
+
+
+# --- one table as a CSV file ---------------------------------------------------------------------
+
+
+def _csv(args: argparse.Namespace, block_id: str) -> Payload:
+    job = open_job(args.job)
+    manifest = job.manifest()
+    _, block, table = _find(job, block_id)
+    content, guarded = csv_bytes(table, guard=not args.raw)
+    target = Path(args.csv).expanduser().absolute()
+    if target.is_dir():
+        raise CliError(
+            f"{target} is a folder, not a file",
+            help=[f"Run `{BIN} table {job.id} {block['id']} --csv <file>.csv` to name a file"],
+        )
+    try:
+        changed = write_if_changed(target, content)
+    except OSError as error:
+        raise CliError(
+            f"cannot write {target}: {error.strerror or error}",
+            help=[f"Run `{BIN} table {job.id} {block['id']} --csv <file>` with a writable folder"],
+        ) from error
+    data = _head(job, manifest, block, table)
+    data["csv"] = str(target)
+    data["status"] = "written" if changed else "already up to date"
+    data["records"] = table["rows"]
+    data["fields"] = table["rows"] * table["cols"]
+    data["guarded"] = guarded
+    data["source"] = str(job.path("blocks").absolute())
+    help_lines: list[str] = []
+    if guarded > 0:
+        again = command_line(["table", job.id, block["id"], "--csv", args.csv, "--raw"])
+        help_lines.append(f"Run `{again}` to write the {guarded} guarded cells as stored")
+    help_lines += [
+        f"Run `{BIN} table {job.id} {block['id']}` to read the cells with their boxes",
+        f"Run `{BIN} page {job.id} --page {block['page']}` to read its page",
+        f"Run `{BIN} table {job.id}` to list the tables",
+    ]
     return Payload(data=data, help=help_lines)
 
 

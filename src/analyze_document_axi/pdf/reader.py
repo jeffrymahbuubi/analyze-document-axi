@@ -19,10 +19,17 @@ import pymupdf
 
 from analyze_document_axi.contracts import CliError, OutlineEntry
 from analyze_document_axi.output import BIN
+from analyze_document_axi.pdf.marks import line_marks
 from analyze_document_axi.pdf.paths import MAX_RULE_THICKNESS as MAX_RULE_THICKNESS
 from analyze_document_axi.pdf.paths import MIN_RULE_LENGTH as MIN_RULE_LENGTH
 from analyze_document_axi.pdf.paths import Box, clip_box, read_drawings, read_rules
 from analyze_document_axi.pdf.paths import Rule as Rule
+from analyze_document_axi.pdf.raw import SAME_ROW_OVERLAP as SAME_ROW_OVERLAP
+from analyze_document_axi.pdf.raw import RawImage as RawImage
+from analyze_document_axi.pdf.raw import RawLine as RawLine
+from analyze_document_axi.pdf.raw import RawMark as RawMark
+from analyze_document_axi.pdf.raw import clean_text as clean_text
+from analyze_document_axi.pdf.raw import same_row as same_row
 
 # D2: keep runs of spaces and clip to the media box; no dehyphenation, no images, creator order.
 # Ligatures are expanded because TEXT_PRESERVE_LIGATURES is off.
@@ -33,43 +40,6 @@ _FLAG_BOLD = cast(int, pymupdf.TEXT_FONT_BOLD)
 # D4 rule 1, plus: "code" must not match "Unicode"; "console" covers Lucida Console.
 MONO_FONT_PATTERN = re.compile(r"mono|courier|consolas|menlo|typewriter|console|(?<!uni)code", re.I)
 _BOLD_NAME = re.compile(r"bold|black|heavy", re.I)
-_SURROGATES = re.compile("[\ud800-\udfff]")
-
-
-@dataclass(frozen=True)
-class RawLine:
-    """One text line as MuPDF gives it; `group` is the index of its MuPDF block on the page."""
-
-    text: str
-    bbox: tuple[float, float, float, float]
-    font: str
-    size: float
-    bold: bool
-    mono: bool
-    group: int
-    rebuilt: bool = False  # gaps inside this mono row were rebuilt from positions (pdf/rows.py)
-
-
-# Two lines of one MuPDF block share a row when their boxes overlap vertically by at least
-# this share of the lower box.
-SAME_ROW_OVERLAP = 0.5
-
-
-def same_row(a: RawLine, b: RawLine) -> bool:
-    """True when two lines of one MuPDF block sit on the same text row (geometry only)."""
-    if a.group != b.group:
-        return False
-    overlap = min(a.bbox[3], b.bbox[3]) - max(a.bbox[1], b.bbox[1])
-    lower = min(a.bbox[3] - a.bbox[1], b.bbox[3] - b.bbox[1])
-    return lower > 0 and overlap >= SAME_ROW_OVERLAP * lower
-
-
-@dataclass(frozen=True)
-class RawImage:
-    """An embedded image shown on a page."""
-
-    bbox: tuple[float, float, float, float]  # clipped to the page, 1 decimal, positive area
-    digest: str  # hex hash of the image content
 
 
 @dataclass
@@ -86,6 +56,7 @@ class RawPage:
     drawings: list[tuple[float, float, float, float]] = field(
         default_factory=list[tuple[float, float, float, float]]
     )
+    marks: list[RawMark] = field(default_factory=list[RawMark])  # empty on a rotated page
 
 
 @dataclass
@@ -94,11 +65,6 @@ class PdfContent:
     outline: list[OutlineEntry]
     pdf: dict[str, Any]  # page_count, title, author, has_outline, has_page_labels
     extractor: dict[str, Any]  # name, version, mupdf, text_flags
-
-
-def clean_text(text: str) -> str:
-    """Replace lone surrogates, which a UTF-8 write cannot encode, with U+FFFD."""
-    return _SURROGATES.sub("�", text)
 
 
 def is_mono(font: str, flags: int) -> bool:
@@ -206,6 +172,7 @@ def _read_outline(doc: Any) -> list[OutlineEntry]:
 def _read_page(page: Any, number: int) -> RawPage:
     data = cast(Mapping[str, Any], page.get_text("dict", flags=TEXT_FLAGS, sort=False))
     lines: list[RawLine] = []
+    marks: list[RawMark] = []
     for group, block in enumerate(cast(Sequence[Mapping[str, Any]], data["blocks"])):
         if block.get("type") != 0:
             continue
@@ -213,6 +180,7 @@ def _read_page(page: Any, number: int) -> RawPage:
             raw = _read_line(line, group)
             if raw is not None:
                 lines.append(raw)
+            marks.extend(line_marks(cast(Sequence[Mapping[str, Any]], line["spans"])))
     label = str(page.get_label() or "")
     width = round(float(data["width"]), 1)
     height = round(float(data["height"]), 1)
@@ -235,6 +203,7 @@ def _read_page(page: Any, number: int) -> RawPage:
         rules=rules,
         images=images,
         drawings=drawings,
+        marks=marks if rotation == 0 else [],
     )
 
 

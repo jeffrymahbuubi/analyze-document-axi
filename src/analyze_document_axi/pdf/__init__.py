@@ -8,7 +8,7 @@ from typing import Any
 from analyze_document_axi.contracts import Block, OutlineEntry, PageRecord, Table
 from analyze_document_axi.pdf.blocks import form_blocks
 from analyze_document_axi.pdf.figures import add_figures
-from analyze_document_axi.pdf.reader import RawLine, read_pdf
+from analyze_document_axi.pdf.reader import RawLine, RawMark, read_pdf
 from analyze_document_axi.pdf.rows import join_rows
 from analyze_document_axi.pdf.tables import find_tables
 
@@ -24,6 +24,7 @@ class Extraction:
     outline: list[OutlineEntry]
     pdf: dict[str, Any]
     extractor: dict[str, Any]
+    marks: list[list[RawMark]]  # one list per page, in page order
 
 
 def extract_pdf(
@@ -68,4 +69,5 @@ def extract_pdf(
         outline=content.outline,
         pdf=content.pdf,
         extractor=content.extractor,
+        marks=[raw.marks for raw in content.pages],
     )
