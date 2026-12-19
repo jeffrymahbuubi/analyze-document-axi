@@ -39,6 +39,8 @@ class Unit:
     text: str
     context: str = ""  # column name of a cell
     beside: tuple[str, ...] = ()  # block: per line the label line beside or above it, else ""
+    columns: tuple[str, ...] = ()  # block that is a row of a text table: a heading per cell
+    stacked: tuple[bool, ...] = ()  # block: per line, a field row stands right above or below
 
 
 @dataclass(frozen=True)

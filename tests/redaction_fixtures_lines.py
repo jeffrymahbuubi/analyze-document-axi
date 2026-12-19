@@ -29,7 +29,8 @@ from redaction_fixtures import Fixture, Gold, Mark, fixture_pdf, gold_values
 
 FIRST_BASELINE = 60.0
 LAST_BASELINE_MAX = 620.0
-HOW_CODES = ("label", "column", "shape", "text")
+HOW_CODES = ("label", "column", "shape", "cue", "text")
+MARKED = ("label", "column", "shape")  # a value is `labelled` exactly when it is introduced so
 KINDS = ("form", "statement", "invoice", "letter", "message", "record")
 LANGS = ("id", "en")
 MAIN_TYPES = (
@@ -289,8 +290,8 @@ def _document_errors(label: str, doc: dict[str, Any]) -> tuple[list[str], bool]:
         if count > 1
     )
     for type, value, labelled, how in marks:
-        if labelled != (how != "text"):
-            errors.append(f"{label}: {type} value {value!r}: `labelled` must be {how != 'text'}")
+        if labelled != (how in MARKED):
+            errors.append(f"{label}: {type} value {value!r}: `labelled` must be {how in MARKED}")
         wanted = _structure_error(type, value)
         if wanted:
             errors.append(f"{label}: {type} value {value!r} must be {wanted}")

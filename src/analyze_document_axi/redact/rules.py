@@ -7,9 +7,11 @@ from collections.abc import Sequence
 
 from analyze_document_axi.redact.field_rules import find_fields, role_name
 from analyze_document_axi.redact.fields import phrase_kind
+from analyze_document_axi.redact.known_names import known_names
 from analyze_document_axi.redact.labels import MONEY_HEADER, cell_span, column_kind, find_labelled
 from analyze_document_axi.redact.layout import label_kind
 from analyze_document_axi.redact.patterns import find_patterns
+from analyze_document_axi.redact.text_rows import CELL_GAP, stack_span
 from analyze_document_axi.redact.types import ENTITY_TYPES, Span, Unit
 
 
@@ -20,7 +22,9 @@ class RulesDetector:
     pin: dict[str, str] | None = None
 
     def detect(self, units: Sequence[Unit]) -> list[list[Span]]:
-        return [detect_unit(unit) for unit in units]
+        found = [detect_unit(unit) for unit in units]
+        more = known_names(units, found)
+        return [_merge([*a, *b]) if b else a for a, b in zip(found, more, strict=True)]
 
 
 def detect_unit(unit: Unit) -> list[Span]:
@@ -28,6 +32,8 @@ def detect_unit(unit: Unit) -> list[Span]:
     label beside or above a line of a block marks that line the same way."""
     if unit.kind == "cell" and MONEY_HEADER.search(unit.context):
         return []
+    if unit.kind == "block" and unit.columns:
+        return _row_spans(unit)
     fields, protected = find_fields(unit.text)
     labelled = [*find_labelled(unit.text), *fields]
     spans = [s for s in labelled if not any(a <= s.start < b for a, b in protected)]
@@ -38,7 +44,38 @@ def detect_unit(unit: Unit) -> list[Span]:
         if span is not None:
             spans.append(span)
     spans.extend(_beside_spans(unit))
+    spans.extend(_stack_spans(unit))
     return _merge(spans)
+
+
+def _row_spans(unit: Unit) -> list[Span]:
+    """A row of a text table: every cell is judged like a table cell under its heading."""
+    cells = unit.text.split(CELL_GAP)
+    if len(cells) != len(unit.columns):
+        return detect_unit(Unit(unit.kind, unit.index, unit.cell, unit.text))
+    spans: list[Span] = []
+    offset = 0
+    for cell, heading in zip(cells, unit.columns, strict=True):
+        for span in detect_unit(Unit("cell", unit.index, -1, cell, heading)):
+            spans.append(
+                Span(span.start + offset, span.end + offset, span.type, span.score, span.detector)
+            )
+        offset += len(cell) + 1
+    return _merge(spans)
+
+
+def _stack_spans(unit: Unit) -> list[Span]:
+    """The value of each stacked line whose label is joined to it by one space."""
+    spans: list[Span] = []
+    offset = 0
+    for number, line in enumerate(unit.text.split("\n")):
+        span = stack_span(line) if number < len(unit.stacked) and unit.stacked[number] else None
+        if span is not None:
+            spans.append(
+                Span(span.start + offset, span.end + offset, span.type, span.score, "rules")
+            )
+        offset += len(line) + 1
+    return spans
 
 
 def _beside_spans(unit: Unit) -> list[Span]:

@@ -1,8 +1,11 @@
-"""What the rules leave of the three invented sets, asserted exactly, and the blind guard.
+"""What the rules leave of five invented sets, asserted exactly, and the blind guards.
 
 `score_set` runs the real pipeline with the rules only. `fresh` is the set whose labelled values
-the rules were first written against, `dev` and `heldout` are the two older sets. The blind guard
-is skipped until a blind result has been recorded; after that no value may leave the rules that
+the rules were first written against, `dev` and `heldout` are the two older sets. The two blind
+sets are development sets now: the misses of their recorded runs were used to write the rules,
+so they are asserted exactly like the others and their numbers do not show how the rules do on
+new documents. The guard is written once for a blind set name and runs for every blind set whose
+result has been recorded (it is skipped until then); after that no value may leave the rules that
 did not leave them in the recorded run.
 """
 
@@ -27,6 +30,17 @@ RULES: dict[str, Row] = {
     "dev": ((0, 0, 34), (6, 0, 6), (160, 160), 0, 34),
     "heldout": ((0, 0, 34), (6, 0, 6), (173, 173), 0, 35),
     "fresh": ((0, 0, 22), (12, 0, 12), (56, 56), 0, 22),
+    "blind": ((0, 0, 68), (11, 0, 29), (136, 136), 0, 88),
+    "blind2": ((11, 0, 150), (31, 0, 66), (443, 448), 4, 183),
+}
+RUNNING_TEXT_ONLY = ("dev", "heldout", "fresh", "blind")  # every miss of these is running text
+# per `how` code of the second blind set: complete, partial, values
+BLIND2_HOW = {
+    "label": (7, 0, 94),
+    "column": (3, 0, 21),
+    "shape": (1, 0, 35),
+    "cue": (8, 0, 31),
+    "text": (23, 0, 35),
 }
 
 
@@ -36,7 +50,7 @@ def numbers(score: SetScore) -> Row:
 
 @pytest.fixture(scope="module")
 def rules_scores(tmp_path_factory: pytest.TempPathFactory) -> dict[str, SetScore]:
-    """The rules arm on the three sets, scored once."""
+    """The rules arm on the four sets, scored once."""
     folder = tmp_path_factory.mktemp("sets")
     patch = pytest.MonkeyPatch()
     patch.setenv("ANALYZE_DOCUMENT_AXI_HOME", str(folder / "home"))
@@ -67,7 +81,49 @@ def test_a2_the_older_sets_stay_as_they_were(rules_scores: dict[str, SetScore], 
     assert score.lost == () and score.extras == ()
 
 
-@pytest.mark.parametrize("name", list(RULES))
+def test_the_first_blind_set_is_asserted_like_the_others(
+    rules_scores: dict[str, SetScore],
+) -> None:
+    blind = rules_scores["blind"]
+    assert numbers(blind) == RULES["blind"]
+    assert blind.labelled[:2] == (0, 0)
+    assert blind.unlabelled[:2] == (11, 0)
+    assert blind.keep == (136, 136) and blind.lost == ()
+    assert blind.extra == 0 and blind.extras == ()
+    assert blind.entities == 88
+
+
+def test_the_second_blind_set_is_asserted_like_the_others(
+    rules_scores: dict[str, SetScore],
+) -> None:
+    blind2 = rules_scores["blind2"]
+    assert numbers(blind2) == RULES["blind2"]
+    assert blind2.labelled[:2] == (11, 0)
+    assert blind2.unlabelled[:2] == (31, 0)
+    assert blind2.keep == (443, 448) and len(blind2.lost) == 5
+    assert blind2.extra == 4 and len(blind2.extras) == 4
+    assert blind2.entities == 183
+
+
+def test_the_marked_misses_of_the_second_blind_set_per_how_code(
+    rules_scores: dict[str, SetScore],
+) -> None:
+    """Every miss is complete; the marked ones are counted by how their value is introduced."""
+    score = rules_scores["blind2"]
+    how = redaction_sets.how_of("blind2")
+    counts = {code: [0, 0, 0] for code in BLIND2_HOW}
+    for code in how.values():
+        counts[code][2] += 1
+    for miss in score.misses:
+        counts[how[(miss.document, miss.type, miss.value)]][
+            0 if miss.kind == "complete" else 1
+        ] += 1
+    assert {code: tuple(found) for code, found in counts.items()} == BLIND2_HOW
+    marked = ("label", "column", "shape")
+    assert sum(counts[code][0] for code in marked) == score.labelled[0]
+
+
+@pytest.mark.parametrize("name", RUNNING_TEXT_ONLY)
 def test_what_the_rules_leave_is_running_text_only(
     rules_scores: dict[str, SetScore], name: str
 ) -> None:
@@ -95,7 +151,7 @@ def unrecorded(result: dict[str, Any], misses: tuple[Miss, ...]) -> list[str]:
     return found
 
 
-def write_result(path: Path, misses: tuple[Miss, ...]) -> dict[str, Any]:
+def write_result(path: Path, misses: tuple[Miss, ...], schema: str = "v1") -> dict[str, Any]:
     arm = {
         "misses": [
             {
@@ -108,37 +164,64 @@ def write_result(path: Path, misses: tuple[Miss, ...]) -> dict[str, Any]:
             for m in misses
         ]
     }
-    result = {"schema": "redaction-blind-result/v1", "rules": arm, "rules+model": arm}
+    result = {"schema": f"redaction-blind-result/{schema}", "rules": arm, "rules+model": arm}
     path.write_text(json.dumps(result), encoding="utf-8")
     return result
 
 
-@pytest.mark.skipif(
-    not redaction_sets.RESULT_FILE.exists(), reason="the blind result is not recorded yet"
-)
-def test_the_rules_leak_nothing_that_the_recorded_blind_run_did_not(tmp_path: Path) -> None:
+def guard(name: str, folder: Path) -> list[str]:
+    """What the rules leave of the blind set `name` now that its recorded run did not leave."""
+    result = json.loads(redaction_sets.result_file(name).read_text(encoding="utf-8"))
     patch = pytest.MonkeyPatch()
-    patch.setenv("ANALYZE_DOCUMENT_AXI_HOME", str(tmp_path / "home"))
+    patch.setenv("ANALYZE_DOCUMENT_AXI_HOME", str(folder / "home"))
     try:
-        score = score_set("blind", [RulesDetector()], tmp_path)
+        score = score_set(name, [RulesDetector()], folder)
     finally:
         patch.undo()
-    result = json.loads(redaction_sets.RESULT_FILE.read_text(encoding="utf-8"))
-    assert unrecorded(result, score.misses) == []
+    return unrecorded(result, score.misses)
 
 
-def test_the_guard_passes_on_the_recorded_misses_and_names_a_new_one(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("name", redaction_sets.BLIND_SETS)
+def test_the_rules_leak_nothing_that_the_recorded_blind_run_did_not(
+    name: str, tmp_path: Path
 ) -> None:
-    blind = write(tmp_path, good_file(), "blind.json")
-    monkeypatch.setattr(redaction_sets, "BLIND_FILE", blind)
+    if not redaction_sets.result_file(name).exists():
+        pytest.skip(f"the result of the blind set {name!r} is not recorded yet")
+    assert guard(name, tmp_path) == []
+
+
+def blind_files_in(tmp_path: Path, name: str, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Point the files and the result of the blind set `name` at temporary ones; the first
+    document of `good_file` goes to the English file, the second to the Indonesian one."""
+    result = tmp_path / f"{name}_result.json"
+    if name == "blind":
+        monkeypatch.setattr(redaction_sets, "BLIND_FILE", write(tmp_path, good_file(), "b.json"))
+        monkeypatch.setattr(redaction_sets, "RESULT_FILE", result)
+    else:
+        documents = good_file()["documents"]
+        files = (
+            write(tmp_path, {"documents": [documents[1]]}, "b2_id.json"),
+            write(tmp_path, {"documents": [documents[0]]}, "b2_en.json"),
+        )
+        monkeypatch.setattr(redaction_sets, "BLIND2_FILES", files)
+        monkeypatch.setattr(redaction_sets, "RESULT2_FILE", result)
+    return result
+
+
+@pytest.mark.parametrize("name", redaction_sets.BLIND_SETS)
+def test_the_guard_passes_on_the_recorded_misses_and_names_a_new_one(
+    name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    result = blind_files_in(tmp_path, name, monkeypatch)
     monkeypatch.setenv("ANALYZE_DOCUMENT_AXI_HOME", str(tmp_path / "home"))
-    score = score_set("blind", [RulesDetector()], tmp_path)
+    score = score_set(name, [RulesDetector()], tmp_path)
     assert [m.value for m in score.misses] == ["Boris Venkataraman"]  # running text, no rule
-    recorded = write_result(tmp_path / "result.json", score.misses)
+    schema = "v1" if name == "blind" else "v2"
+    recorded = write_result(result, score.misses, schema)
     assert unrecorded(recorded, score.misses) == []
-    nothing = write_result(tmp_path / "none.json", ())
-    assert unrecorded(nothing, score.misses) == [
+    assert guard(name, tmp_path / "again") == []
+    write_result(result, (), schema)
+    assert guard(name, tmp_path / "third") == [
         "blind-form-en: PERSON Boris Venkataraman (complete)"
     ]
 

@@ -322,7 +322,9 @@ def test_rules_only_says_what_was_not_checked(
     _, _, data = _run(["redact", JOB], capsys)
     lines = data["not_checked"]
     assert lines[0].startswith("names and addresses without a label")
-    assert "running text" in lines[0] and "--model" in lines[0] and '"redact"' in lines[0]
+    assert "running text" in lines[0] and '"redact"' in lines[0]
+    assert "a label the rules do not know" in lines[0]
+    assert "--model is advised for documents with personal data" in lines[0]
     assert lines[1] == "text inside images and figures"
     assert lines[2].startswith("amounts, dates, organisation names")
     assert len(lines) == 3
@@ -336,6 +338,7 @@ def test_rules_only_ends_with_the_help_line_for_the_model(
     last = data["help"][-1]
     assert f"redact {JOB} --model" in last
     assert "running text" in last and '"redact"' in last
+    assert "advised for documents with personal data" in last
     assert sum("--model" in line for line in data["help"]) == 1
 
 

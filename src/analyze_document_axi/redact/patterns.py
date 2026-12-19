@@ -28,7 +28,10 @@ _DATE = re.compile(
     r"\d{4}[\-/.]\d{1,2}[\-/.]\d{1,2}|\d{1,2}[\-/.]\d{1,2}[\-/.]\d{2,4}|\d{1,2}[\-/.]\d{1,2}"
 )
 _CURRENCY = re.compile(r"(?:rp|idr|usd|eur|sgd|myr|aud|jpy|gbp|[$€£])\.?\s*$", re.IGNORECASE)
+_ISBN = re.compile(r"(?<![\w-])(?:e-)?isbn(?:[- ]?1[03])?\s*:?\s*$", re.IGNORECASE)
 _MOBILE = re.compile(r"(?:628|08)\d{8,11}")
+_TRUNK_MOBILE = re.compile(r"0[79]\d{9}")  # 11 digits from 07 or 09: a mobile number abroad
+_MIN_DISTINCT = 3
 _MAX_GROUPS = 8
 # 10 to 16 digits in groups of four with single spaces; the last group has 1 to 4 digits
 _GROUPED = re.compile(r"(?<![\w.,])\d{4}(?: \d{4}){1,2}(?: \d{1,4})?(?!\w|[.,]\d)")
@@ -59,6 +62,8 @@ def find_patterns(text: str) -> list[Span]:
     spans.extend(_ibans(text))
     claimed = [(s.start, s.end) for s in spans]
     for run in _RUN.finditer(text):
+        if _ISBN.search(text[max(0, run.start() - 12) : run.start()]):
+            continue  # a book number, never a personal value
         spans.extend(_run_spans(text, run.start(), run.end(), claimed))
     spans.extend(_grouped(text, spans))
     return spans
@@ -134,5 +139,7 @@ def classify(token: str) -> tuple[EntityType, float] | None:
     if nik_ok(digits):
         return "NIK", SCORE_NIK_BARE
     if _MOBILE.fullmatch(digits) or (token.startswith("+") and 8 <= len(digits) <= 15):
+        return "PHONE", SCORE_PATTERN
+    if _TRUNK_MOBILE.fullmatch(digits) and len(set(digits)) >= _MIN_DISTINCT:
         return "PHONE", SCORE_PATTERN
     return None

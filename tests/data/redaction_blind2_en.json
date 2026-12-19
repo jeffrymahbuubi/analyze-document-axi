@@ -1,0 +1,2679 @@
+{
+  "documents": [
+    {
+      "name": "blind2-form-en-1",
+      "lang": "en",
+      "kind": "form",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "Northfield Building Society",
+          "keep": [
+            "Northfield Building Society"
+          ]
+        },
+        {
+          "text": "Application to open a Regular Saver account",
+          "keep": [
+            "Application to open a Regular Saver account"
+          ]
+        },
+        {
+          "text": "Complete in block capitals and return to your branch.",
+          "keep": [
+            "Complete in block capitals and return to your branch."
+          ]
+        },
+        {
+          "text": "Full name",
+          "keep": [
+            "Full name"
+          ]
+        },
+        {
+          "text": "Oliver J. Hartwell",
+          "x": 150,
+          "same_row": true,
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Oliver J. Hartwell",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Date of birth",
+          "keep": [
+            "Date of birth"
+          ]
+        },
+        {
+          "text": "23 April 1988",
+          "x": 150,
+          "same_row": true,
+          "values": [
+            {
+              "type": "BIRTH",
+              "value": "23 April 1988",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Home address",
+          "keep": [
+            "Home address"
+          ]
+        },
+        {
+          "text": "41 Calder Close, Harrogate HG2 8TN",
+          "x": 150,
+          "same_row": true,
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "41 Calder Close, Harrogate HG2 8TN",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Mobile",
+          "keep": [
+            "Mobile"
+          ]
+        },
+        {
+          "text": "07700 900318",
+          "x": 150,
+          "same_row": true,
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "07700 900318",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Email",
+          "keep": [
+            "Email"
+          ]
+        },
+        {
+          "text": "calmriver88@example.net",
+          "x": 150,
+          "same_row": true,
+          "values": [
+            {
+              "type": "EMAIL",
+              "value": "calmriver88@example.net",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Passport no.",
+          "keep": [
+            "Passport no."
+          ]
+        },
+        {
+          "text": "533918204",
+          "x": 150,
+          "same_row": true,
+          "values": [
+            {
+              "type": "PASSPORT",
+              "value": "533918204",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Product",
+          "keep": [
+            "Product"
+          ]
+        },
+        {
+          "text": "Regular Saver Issue 12",
+          "x": 150,
+          "same_row": true,
+          "keep": [
+            "Regular Saver Issue 12"
+          ]
+        },
+        {
+          "text": "Branch",
+          "keep": [
+            "Branch"
+          ]
+        },
+        {
+          "text": "Ripon Central",
+          "x": 150,
+          "same_row": true,
+          "keep": [
+            "Ripon Central"
+          ]
+        },
+        {
+          "text": "Opening deposit",
+          "keep": [
+            "Opening deposit"
+          ]
+        },
+        {
+          "text": "£250.00",
+          "x": 150,
+          "same_row": true,
+          "keep": [
+            "£250.00"
+          ]
+        },
+        {
+          "text": "I will save £100.00 each month from my current account 31094827.",
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "31094827",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "£100.00",
+            "I will save"
+          ]
+        },
+        {
+          "text": "I confirm that the details above are correct.",
+          "keep": [
+            "I confirm that the details above are correct."
+          ]
+        },
+        {
+          "text": "Application received and checked by Priya Nair on 5 March 2026.",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Priya Nair",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "5 March 2026",
+            "Application received and checked by"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-form-en-2",
+      "lang": "en",
+      "kind": "form",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "Lakeside Family Clinic",
+          "keep": [
+            "Lakeside Family Clinic"
+          ]
+        },
+        {
+          "text": "NEW PATIENT REGISTRATION",
+          "keep": [
+            "NEW PATIENT REGISTRATION"
+          ]
+        },
+        {
+          "text": "Visit type: Annual physical",
+          "keep": [
+            "Visit type: Annual physical"
+          ]
+        },
+        {
+          "text": "Appointment date: March 14, 2026",
+          "keep": [
+            "Appointment date: March 14, 2026"
+          ]
+        },
+        {
+          "text": "Patient name:",
+          "keep": [
+            "Patient name:"
+          ]
+        },
+        {
+          "text": "Rebecca L. Tanaka",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Rebecca L. Tanaka",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "DOB: 02/09/1991",
+          "values": [
+            {
+              "type": "BIRTH",
+              "value": "02/09/1991",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "DOB:"
+          ]
+        },
+        {
+          "text": "Address:",
+          "keep": [
+            "Address:"
+          ]
+        },
+        {
+          "text": "2208 Birchwood Lane, Apt 4B, Tacoma, WA 98402",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "2208 Birchwood Lane, Apt 4B, Tacoma, WA 98402",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Cell: (253) 555-0148",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "(253) 555-0148",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Cell:"
+          ]
+        },
+        {
+          "text": "E-mail: bluebird.r91@example.com",
+          "values": [
+            {
+              "type": "EMAIL",
+              "value": "bluebird.r91@example.com",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "E-mail:"
+          ]
+        },
+        {
+          "text": "Patient ID: LFC-0048213",
+          "values": [
+            {
+              "type": "ID",
+              "value": "LFC-0048213",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Patient ID:"
+          ]
+        },
+        {
+          "text": "Insurance plan: Cascade Health PPO",
+          "keep": [
+            "Insurance plan: Cascade Health PPO"
+          ]
+        },
+        {
+          "text": "The insurance card shows policy number CH7731520 for me.",
+          "values": [
+            {
+              "type": "ID",
+              "value": "CH7731520",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "The insurance card shows policy number"
+          ]
+        },
+        {
+          "text": "Co-pay due today: $30.00",
+          "keep": [
+            "Co-pay due today: $30.00"
+          ]
+        },
+        {
+          "text": "Balance on file: $0.00",
+          "keep": [
+            "Balance on file: $0.00"
+          ]
+        },
+        {
+          "text": "In an emergency please contact my brother Marcus Webb.",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Marcus Webb",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "In an emergency please contact my brother"
+          ]
+        },
+        {
+          "text": "Alternatively reach him on +1 206 555 0192.",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "+1 206 555 0192",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Alternatively reach him on"
+          ]
+        },
+        {
+          "text": "Allergies: none reported",
+          "keep": [
+            "Allergies: none reported"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-statement-en-1",
+      "lang": "en",
+      "kind": "statement",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "Halden & Rowe Bank plc",
+          "keep": [
+            "Halden & Rowe Bank plc"
+          ]
+        },
+        {
+          "text": "Current Account Statement",
+          "keep": [
+            "Current Account Statement"
+          ]
+        },
+        {
+          "text": "Statement period: 1 Feb 2026 to 28 Feb 2026",
+          "keep": [
+            "Statement period: 1 Feb 2026 to 28 Feb 2026"
+          ]
+        },
+        {
+          "text": "Account holder: Imogen Fairclough",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Imogen Fairclough",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Account holder:"
+          ]
+        },
+        {
+          "text": "Account type: Everyday Plus",
+          "keep": [
+            "Account type: Everyday Plus"
+          ]
+        },
+        {
+          "text": "Notice sent to your address 9 Quarry Lane, Bristol BS3 1QT.",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "9 Quarry Lane, Bristol BS3 1QT",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Notice sent to your address"
+          ]
+        },
+        {
+          "text": "Opening balance: £1,204.55",
+          "keep": [
+            "Opening balance: £1,204.55"
+          ]
+        },
+        {
+          "text": "Payments sent by Faster Payments",
+          "keep": [
+            "Payments sent by Faster Payments"
+          ]
+        },
+        {
+          "text": "Payee",
+          "keep": [
+            "Payee"
+          ]
+        },
+        {
+          "text": "Account no.",
+          "x": 220,
+          "same_row": true,
+          "keep": [
+            "Account no."
+          ]
+        },
+        {
+          "text": "Amount",
+          "x": 340,
+          "same_row": true,
+          "keep": [
+            "Amount"
+          ]
+        },
+        {
+          "text": "Gareth Lowe",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Gareth Lowe",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "71920458",
+          "x": 220,
+          "same_row": true,
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "71920458",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "£450.00",
+          "x": 340,
+          "same_row": true,
+          "keep": [
+            "£450.00"
+          ]
+        },
+        {
+          "text": "Aoife Brennan",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Aoife Brennan",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "30561837",
+          "x": 220,
+          "same_row": true,
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "30561837",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "£62.50",
+          "x": 340,
+          "same_row": true,
+          "keep": [
+            "£62.50"
+          ]
+        },
+        {
+          "text": "Tomasz Wrobel",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Tomasz Wrobel",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "26904715",
+          "x": 220,
+          "same_row": true,
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "26904715",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "£1,100.00",
+          "x": 340,
+          "same_row": true,
+          "keep": [
+            "£1,100.00"
+          ]
+        },
+        {
+          "text": "Debit card 4000 0566 5566 5556 was reissued on 12 Feb 2026.",
+          "values": [
+            {
+              "type": "CARD",
+              "value": "4000 0566 5566 5556",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Debit card",
+            "was reissued on 12 Feb 2026"
+          ]
+        },
+        {
+          "text": "Your relationship manager is Callum Reid.",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Callum Reid",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Your relationship manager is"
+          ]
+        },
+        {
+          "text": "Overdraft limit: £500.00",
+          "keep": [
+            "Overdraft limit: £500.00"
+          ]
+        },
+        {
+          "text": "Interest paid this period: £3.12",
+          "keep": [
+            "Interest paid this period: £3.12"
+          ]
+        },
+        {
+          "text": "Halden & Rowe Bank plc, registered in England",
+          "keep": [
+            "Halden & Rowe Bank plc, registered in England"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-statement-en-2",
+      "lang": "en",
+      "kind": "statement",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "Meridian Credit Union",
+          "keep": [
+            "Meridian Credit Union"
+          ]
+        },
+        {
+          "text": "VISA Rewards Card - Monthly Statement",
+          "keep": [
+            "VISA Rewards Card - Monthly Statement"
+          ]
+        },
+        {
+          "text": "Statement closing date: March 3, 2026",
+          "keep": [
+            "Statement closing date: March 3, 2026"
+          ]
+        },
+        {
+          "text": "Statement mailed to:",
+          "keep": [
+            "Statement mailed to:"
+          ]
+        },
+        {
+          "text": "Dalton P. Whitfield",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Dalton P. Whitfield",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "1187 Orchard Ridge Rd",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "1187 Orchard Ridge Rd",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Madison, WI 53711",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "Madison, WI 53711",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Account number: 8800417236",
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "8800417236",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Account number:"
+          ]
+        },
+        {
+          "text": "Primary card: 4012 8888 8888 1881",
+          "values": [
+            {
+              "type": "CARD",
+              "value": "4012 8888 8888 1881",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Primary card:"
+          ]
+        },
+        {
+          "text": "Minimum payment due: $35.00 by March 28, 2026",
+          "keep": [
+            "Minimum payment due: $35.00 by March 28, 2026"
+          ]
+        },
+        {
+          "text": "Date",
+          "keep": [
+            "Date"
+          ]
+        },
+        {
+          "text": "Merchant",
+          "x": 110,
+          "same_row": true,
+          "keep": [
+            "Merchant"
+          ]
+        },
+        {
+          "text": "Amount",
+          "x": 340,
+          "same_row": true,
+          "keep": [
+            "Amount"
+          ]
+        },
+        {
+          "text": "Feb 12",
+          "keep": [
+            "Feb 12"
+          ]
+        },
+        {
+          "text": "Brightleaf Grocers",
+          "x": 110,
+          "same_row": true,
+          "keep": [
+            "Brightleaf Grocers"
+          ]
+        },
+        {
+          "text": "$84.17",
+          "x": 340,
+          "same_row": true,
+          "keep": [
+            "$84.17"
+          ]
+        },
+        {
+          "text": "Feb 14",
+          "keep": [
+            "Feb 14"
+          ]
+        },
+        {
+          "text": "Northline Fuel",
+          "x": 110,
+          "same_row": true,
+          "keep": [
+            "Northline Fuel"
+          ]
+        },
+        {
+          "text": "$52.90",
+          "x": 340,
+          "same_row": true,
+          "keep": [
+            "$52.90"
+          ]
+        },
+        {
+          "text": "Feb 20",
+          "keep": [
+            "Feb 20"
+          ]
+        },
+        {
+          "text": "Harbor Books",
+          "x": 110,
+          "same_row": true,
+          "keep": [
+            "Harbor Books"
+          ]
+        },
+        {
+          "text": "$27.45",
+          "x": 340,
+          "same_row": true,
+          "keep": [
+            "$27.45"
+          ]
+        },
+        {
+          "text": "Please quote member no. 4471892 when you call us.",
+          "values": [
+            {
+              "type": "ID",
+              "value": "4471892",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Please quote member no.",
+            "when you call us"
+          ]
+        },
+        {
+          "text": "Our records now show date of birth 07/22/1979 for the primary holder.",
+          "values": [
+            {
+              "type": "BIRTH",
+              "value": "07/22/1979",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Our records now show date of birth",
+            "for the primary holder"
+          ]
+        },
+        {
+          "text": "Paperless notices go to wrenfield.d@example.org.",
+          "values": [
+            {
+              "type": "EMAIL",
+              "value": "wrenfield.d@example.org",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Paperless notices go to"
+          ]
+        },
+        {
+          "text": "Text alerts are sent to +1 608 555 0134.",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "+1 608 555 0134",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Text alerts are sent to"
+          ]
+        },
+        {
+          "text": "Customer service: 1-800-555-0100",
+          "keep": [
+            "Customer service: 1-800-555-0100"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-invoice-en-1",
+      "lang": "en",
+      "kind": "invoice",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "TAX INVOICE",
+          "keep": [
+            "TAX INVOICE"
+          ]
+        },
+        {
+          "text": "Southern Cross Plumbing Pty Ltd - ABN 53 004 085 616",
+          "keep": [
+            "Southern Cross Plumbing Pty Ltd"
+          ]
+        },
+        {
+          "text": "Invoice no.: INV-20418",
+          "keep": [
+            "Invoice no.: INV-20418"
+          ]
+        },
+        {
+          "text": "Issue date: 9 March 2026",
+          "keep": [
+            "Issue date: 9 March 2026"
+          ]
+        },
+        {
+          "text": "Job reference: SCP/5532",
+          "keep": [
+            "Job reference: SCP/5532"
+          ]
+        },
+        {
+          "text": "Bill to:",
+          "keep": [
+            "Bill to:"
+          ]
+        },
+        {
+          "text": "Marisol Vega",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Marisol Vega",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Unit 7, 120 Banksia Avenue",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "Unit 7, 120 Banksia Avenue",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Parramatta NSW 2150",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "Parramatta NSW 2150",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Customer no.: C-208114",
+          "values": [
+            {
+              "type": "ID",
+              "value": "C-208114",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Customer no.:"
+          ]
+        },
+        {
+          "text": "Job site: 5 Wattle Street, Penrith NSW 2750",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "5 Wattle Street, Penrith NSW 2750",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Job site:"
+          ]
+        },
+        {
+          "text": "Description",
+          "keep": [
+            "Description"
+          ]
+        },
+        {
+          "text": "Qty",
+          "x": 300,
+          "same_row": true
+        },
+        {
+          "text": "Amount",
+          "x": 360,
+          "same_row": true,
+          "keep": [
+            "Amount"
+          ]
+        },
+        {
+          "text": "Call-out fee",
+          "keep": [
+            "Call-out fee"
+          ]
+        },
+        {
+          "text": "1",
+          "x": 300,
+          "same_row": true
+        },
+        {
+          "text": "$95.00",
+          "x": 360,
+          "same_row": true,
+          "keep": [
+            "$95.00"
+          ]
+        },
+        {
+          "text": "Replace kitchen mixer tap",
+          "keep": [
+            "Replace kitchen mixer tap"
+          ]
+        },
+        {
+          "text": "1",
+          "x": 300,
+          "same_row": true
+        },
+        {
+          "text": "$180.00",
+          "x": 360,
+          "same_row": true,
+          "keep": [
+            "$180.00"
+          ]
+        },
+        {
+          "text": "Copper pipe 15mm (per metre)",
+          "keep": [
+            "Copper pipe 15mm (per metre)"
+          ]
+        },
+        {
+          "text": "3",
+          "x": 300,
+          "same_row": true
+        },
+        {
+          "text": "$43.50",
+          "x": 360,
+          "same_row": true,
+          "keep": [
+            "$43.50"
+          ]
+        },
+        {
+          "text": "Subtotal: $318.50   GST (10%): $31.85   Total: $350.35",
+          "keep": [
+            "Subtotal: $318.50   GST (10%): $31.85   Total: $350.35"
+          ]
+        },
+        {
+          "text": "Work completed by licensed plumber Dwayne Ashby.",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Dwayne Ashby",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Work completed by licensed plumber"
+          ]
+        },
+        {
+          "text": "The technician will text 0412 886 105 before arriving.",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "0412 886 105",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "The technician will text",
+            "before arriving"
+          ]
+        },
+        {
+          "text": "This tax invoice was emailed to sunnydays_14@example.com.",
+          "values": [
+            {
+              "type": "EMAIL",
+              "value": "sunnydays_14@example.com",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "This tax invoice was emailed to"
+          ]
+        },
+        {
+          "text": "Direct debit will draw on your account 12870935 on 23 March 2026.",
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "12870935",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Direct debit will draw on your account",
+            "23 March 2026"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-invoice-en-2",
+      "lang": "en",
+      "kind": "invoice",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "Maple & Pine Outfitters",
+          "keep": [
+            "Maple & Pine Outfitters"
+          ]
+        },
+        {
+          "text": "ORDER CONFIRMATION",
+          "keep": [
+            "ORDER CONFIRMATION"
+          ]
+        },
+        {
+          "text": "Order number: MP-882914",
+          "keep": [
+            "Order number: MP-882914"
+          ]
+        },
+        {
+          "text": "Order placed: 2026-11-02",
+          "keep": [
+            "Order placed: 2026-11-02"
+          ]
+        },
+        {
+          "text": "Ship to: Naveen Chaudhry",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Naveen Chaudhry",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Ship to:"
+          ]
+        },
+        {
+          "text": "Deliver to: 77 Cedar Crescent, Calgary AB T2N 1N4",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "77 Cedar Crescent, Calgary AB T2N 1N4",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Deliver to:"
+          ]
+        },
+        {
+          "text": "Delivery phone: (403) 555-0168",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "(403) 555-0168",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Delivery phone:"
+          ]
+        },
+        {
+          "text": "Rewards ID: MPR-30918",
+          "values": [
+            {
+              "type": "ID",
+              "value": "MPR-30918",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Rewards ID:"
+          ]
+        },
+        {
+          "text": "Item",
+          "keep": [
+            "Item"
+          ]
+        },
+        {
+          "text": "Qty",
+          "x": 270,
+          "same_row": true
+        },
+        {
+          "text": "Amount",
+          "x": 360,
+          "same_row": true,
+          "keep": [
+            "Amount"
+          ]
+        },
+        {
+          "text": "Merino wool toque",
+          "keep": [
+            "Merino wool toque"
+          ]
+        },
+        {
+          "text": "1",
+          "x": 270,
+          "same_row": true
+        },
+        {
+          "text": "$39.00",
+          "x": 360,
+          "same_row": true,
+          "keep": [
+            "$39.00"
+          ]
+        },
+        {
+          "text": "Insulated trail jacket",
+          "keep": [
+            "Insulated trail jacket"
+          ]
+        },
+        {
+          "text": "1",
+          "x": 270,
+          "same_row": true
+        },
+        {
+          "text": "$119.00",
+          "x": 360,
+          "same_row": true,
+          "keep": [
+            "$119.00"
+          ]
+        },
+        {
+          "text": "Cotton trail socks (2 pack)",
+          "keep": [
+            "Cotton trail socks (2 pack)"
+          ]
+        },
+        {
+          "text": "1",
+          "x": 270,
+          "same_row": true
+        },
+        {
+          "text": "$12.00",
+          "x": 360,
+          "same_row": true,
+          "keep": [
+            "$12.00"
+          ]
+        },
+        {
+          "text": "Shipping: $12.99   Order total: $182.99",
+          "keep": [
+            "Shipping: $12.99   Order total: $182.99"
+          ]
+        },
+        {
+          "text": "Charged to Visa card 4222222222222.",
+          "values": [
+            {
+              "type": "CARD",
+              "value": "4222222222222",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Charged to Visa card"
+          ]
+        },
+        {
+          "text": "A receipt has been sent to coldfront.n@example.net.",
+          "values": [
+            {
+              "type": "EMAIL",
+              "value": "coldfront.n@example.net",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "A receipt has been sent to"
+          ]
+        },
+        {
+          "text": "The courier will call 587 555 0143 on arrival.",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "587 555 0143",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "The courier will call",
+            "on arrival"
+          ]
+        },
+        {
+          "text": "Gift wrap requested for Priyanka Desai.",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Priyanka Desai",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Gift wrap requested for"
+          ]
+        },
+        {
+          "text": "Estimated delivery: November 9, 2026",
+          "keep": [
+            "Estimated delivery: November 9, 2026"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-letter-en-1",
+      "lang": "en",
+      "kind": "letter",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "Redwood Housing Association",
+          "keep": [
+            "Redwood Housing Association"
+          ]
+        },
+        {
+          "text": "Customer Relations, PO Box 118, Derby DE1 9ZZ",
+          "keep": [
+            "Customer Relations, PO Box 118, Derby DE1 9ZZ"
+          ]
+        },
+        {
+          "text": "14 April 2026",
+          "keep": [
+            "14 April 2026"
+          ]
+        },
+        {
+          "text": "Our ref: CR/2026/0397",
+          "keep": [
+            "Our ref: CR/2026/0397"
+          ]
+        },
+        {
+          "text": "Tenancy no.: TN-0049128",
+          "values": [
+            {
+              "type": "ID",
+              "value": "TN-0049128",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Tenancy no.:"
+          ]
+        },
+        {
+          "text": "Rent account no.: 20114853",
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "20114853",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Rent account no.:"
+          ]
+        },
+        {
+          "text": "Mr Ewan Kilbride",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Ewan Kilbride",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Mr"
+          ]
+        },
+        {
+          "text": "27 Thistle Court",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "27 Thistle Court",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Dundee DD2 4PQ",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "Dundee DD2 4PQ",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Dear Mr Kilbride,"
+        },
+        {
+          "text": "Re: Your complaint about the communal heating",
+          "keep": [
+            "Re: Your complaint about the communal heating"
+          ]
+        },
+        {
+          "text": "Thank you for your letter of 2 April 2026 about repeated heating failures.",
+          "keep": [
+            "Thank you for your letter of 2 April 2026 about repeated heating failures."
+          ]
+        },
+        {
+          "text": "Repair address: 8 Rowan Walk, Perth PH1 3XY",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "8 Rowan Walk, Perth PH1 3XY",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Repair address:"
+          ]
+        },
+        {
+          "text": "We are sorry for the trouble this has caused you.",
+          "keep": [
+            "We are sorry for the trouble this has caused you."
+          ]
+        },
+        {
+          "text": "An engineer will visit on 22 April 2026 between 8am and 12pm.",
+          "keep": [
+            "An engineer will visit on 22 April 2026 between 8am and 12pm."
+          ]
+        },
+        {
+          "text": "We will telephone you on 01632 960417 to confirm the time.",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "01632 960417",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "We will telephone you on",
+            "to confirm the time"
+          ]
+        },
+        {
+          "text": "The engineer may also text +44 7700 900713 on the day.",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "+44 7700 900713",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "The engineer may also text",
+            "on the day"
+          ]
+        },
+        {
+          "text": "A copy of this letter has been emailed to ewk.home1958@example.org.",
+          "values": [
+            {
+              "type": "EMAIL",
+              "value": "ewk.home1958@example.org",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "A copy of this letter has been emailed to"
+          ]
+        },
+        {
+          "text": "We have credited £45.00 to your rent account as a goodwill payment.",
+          "keep": [
+            "We have credited £45.00 to your rent account as a goodwill payment."
+          ]
+        },
+        {
+          "text": "Compensation of £120.00 will follow within 14 days.",
+          "keep": [
+            "Compensation of £120.00 will follow within 14 days."
+          ]
+        },
+        {
+          "text": "Yours sincerely,",
+          "keep": [
+            "Yours sincerely,"
+          ]
+        },
+        {
+          "text": "Fiona Maclaren",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Fiona Maclaren",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Housing Officer",
+          "keep": [
+            "Housing Officer"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-letter-en-2",
+      "lang": "en",
+      "kind": "letter",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "Greenfield Water & Power",
+          "x": 280,
+          "keep": [
+            "Greenfield Water & Power"
+          ]
+        },
+        {
+          "text": "Billing Department",
+          "x": 280,
+          "keep": [
+            "Billing Department"
+          ]
+        },
+        {
+          "text": "P.O. Box 4410, Columbus OH 43215",
+          "x": 280,
+          "keep": [
+            "P.O. Box 4410, Columbus OH 43215"
+          ]
+        },
+        {
+          "text": "January 12, 2026",
+          "keep": [
+            "January 12, 2026"
+          ]
+        },
+        {
+          "text": "Account holder:",
+          "keep": [
+            "Account holder:"
+          ]
+        },
+        {
+          "text": "Nathaniel R. Osei",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Nathaniel R. Osei",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "3416 Willow Bend Drive",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "3416 Willow Bend Drive",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Dayton, OH 45420",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "Dayton, OH 45420",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Service account no.: 7740-2281-09",
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "7740-2281-09",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Service account no.:"
+          ]
+        },
+        {
+          "text": "Statement ref: SR-558291",
+          "keep": [
+            "Statement ref: SR-558291"
+          ]
+        },
+        {
+          "text": "Phone on file: (937) 555-0129",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "(937) 555-0129",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Phone on file:"
+          ]
+        },
+        {
+          "text": "Re: Friendly reminder, payment of $186.42 is overdue",
+          "keep": [
+            "Re: Friendly reminder, payment of $186.42 is overdue"
+          ]
+        },
+        {
+          "text": "Dear Mr. Osei,"
+        },
+        {
+          "text": "Our records show that the bill dated December 1, 2025 for $186.42 is unpaid.",
+          "keep": [
+            "Our records show that the bill dated December 1, 2025 for $186.42 is unpaid."
+          ]
+        },
+        {
+          "text": "A late fee of $9.00 will apply if payment is not received by January 26, 2026.",
+          "keep": [
+            "A late fee of $9.00 will apply if payment is not received by January 26, 2026."
+          ]
+        },
+        {
+          "text": "Please quote customer number 5532047 when you pay.",
+          "values": [
+            {
+              "type": "ID",
+              "value": "5532047",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Please quote customer number",
+            "when you pay"
+          ]
+        },
+        {
+          "text": "The card on file, 5555 5555 5555 4444, will not be charged automatically.",
+          "values": [
+            {
+              "type": "CARD",
+              "value": "5555 5555 5555 4444",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "The card on file,",
+            "will not be charged automatically."
+          ]
+        },
+        {
+          "text": "A paperless copy was sent to blueheron.n@example.com.",
+          "values": [
+            {
+              "type": "EMAIL",
+              "value": "blueheron.n@example.com",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "A paperless copy was sent to"
+          ]
+        },
+        {
+          "text": "You can pay online or call 1-800-555-0166 any day.",
+          "keep": [
+            "You can pay online or call 1-800-555-0166 any day."
+          ]
+        },
+        {
+          "text": "Sincerely,",
+          "keep": [
+            "Sincerely,"
+          ]
+        },
+        {
+          "text": "Patricia Lindqvist",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Patricia Lindqvist",
+              "how": "text",
+              "labelled": false
+            }
+          ]
+        },
+        {
+          "text": "Customer Care Manager",
+          "keep": [
+            "Customer Care Manager"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-message-en-1",
+      "lang": "en",
+      "kind": "message",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "From: Daniel Okafor-Bell <d.stormcloud@example.com>",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Daniel Okafor-Bell",
+              "how": "label",
+              "labelled": true
+            },
+            {
+              "type": "EMAIL",
+              "value": "d.stormcloud@example.com",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "From:"
+          ]
+        },
+        {
+          "text": "To: Support Team <support@example.org>"
+        },
+        {
+          "text": "Cc: Priscilla Hale",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Priscilla Hale",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Cc:"
+          ]
+        },
+        {
+          "text": "Date: Tue, 3 Mar 2026 09:14",
+          "keep": [
+            "Date: Tue, 3 Mar 2026 09:14"
+          ]
+        },
+        {
+          "text": "Subject: Missing parcel - order 55-0481",
+          "keep": [
+            "Subject: Missing parcel - order 55-0481"
+          ]
+        },
+        {
+          "text": "Hello,",
+          "keep": [
+            "Hello,"
+          ]
+        },
+        {
+          "text": "My parcel from Brightside Home Goods has still not arrived.",
+          "keep": [
+            "My parcel from Brightside Home Goods has still not arrived."
+          ]
+        },
+        {
+          "text": "I live at 18 Fernhill Road, Stockport SK4 2DD and was in all week.",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "18 Fernhill Road, Stockport SK4 2DD",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "I live at",
+            "and was in all week."
+          ]
+        },
+        {
+          "text": "My customer number is 60214477 and the order total was £74.90.",
+          "values": [
+            {
+              "type": "ID",
+              "value": "60214477",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "My customer number is",
+            "and the order total was £74.90."
+          ]
+        },
+        {
+          "text": "The tracking page says Delivered, but my neighbour Bernadette Quill had nothing.",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Bernadette Quill",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "The tracking page says Delivered, but my neighbour",
+            "had nothing."
+          ]
+        },
+        {
+          "text": "You can phone me on 07700 900236 any day after 5pm.",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "07700 900236",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "You can phone me on",
+            "any day after 5pm."
+          ]
+        },
+        {
+          "text": "Please refund £74.90 to account 55081746 if it cannot be found.",
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "55081746",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Please refund £74.90 to account",
+            "if it cannot be found."
+          ]
+        },
+        {
+          "text": "Courier: Parcelmate Express",
+          "keep": [
+            "Courier: Parcelmate Express"
+          ]
+        },
+        {
+          "text": "Tracking status: Delivered (disputed)",
+          "keep": [
+            "Tracking status: Delivered (disputed)"
+          ]
+        },
+        {
+          "text": "Delivery charge: £4.99",
+          "keep": [
+            "Delivery charge: £4.99"
+          ]
+        },
+        {
+          "text": "For security, my date of birth: 12/08/1979",
+          "values": [
+            {
+              "type": "BIRTH",
+              "value": "12/08/1979",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "For security, my"
+          ]
+        },
+        {
+          "text": "Kind regards,",
+          "keep": [
+            "Kind regards,"
+          ]
+        },
+        {
+          "text": "Daniel"
+        }
+      ]
+    },
+    {
+      "name": "blind2-message-en-2",
+      "lang": "en",
+      "kind": "message",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "---------- Forwarded message ----------",
+          "keep": [
+            "---------- Forwarded message ----------"
+          ]
+        },
+        {
+          "text": "From: HR Onboarding <onboarding@example.net>"
+        },
+        {
+          "text": "Sent: Monday, 16 February 2026 8:02 AM",
+          "keep": [
+            "Sent: Monday, 16 February 2026 8:02 AM"
+          ]
+        },
+        {
+          "text": "To: Siobhan Gallagher <sio.g.2024@example.org>",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Siobhan Gallagher",
+              "how": "label",
+              "labelled": true
+            },
+            {
+              "type": "EMAIL",
+              "value": "sio.g.2024@example.org",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "To:"
+          ]
+        },
+        {
+          "text": "Subject: Your onboarding checklist - start date 2 March",
+          "keep": [
+            "Subject: Your onboarding checklist - start date 2 March"
+          ]
+        },
+        {
+          "text": "Hi Siobhan,"
+        },
+        {
+          "text": "Welcome to Corrib Logistics Ltd. Please send the items below by Friday.",
+          "keep": [
+            "Welcome to Corrib Logistics Ltd.",
+            "Please send the items below by Friday."
+          ]
+        },
+        {
+          "text": "Your employee number is EMP-30915 and your manager is Fergus Doyle.",
+          "values": [
+            {
+              "type": "ID",
+              "value": "EMP-30915",
+              "how": "cue",
+              "labelled": false
+            },
+            {
+              "type": "PERSON",
+              "value": "Fergus Doyle",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Your employee number is",
+            "and your manager is"
+          ]
+        },
+        {
+          "text": "Your passport number PA4517802 must match the name on your contract.",
+          "values": [
+            {
+              "type": "PASSPORT",
+              "value": "PA4517802",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Your passport number",
+            "must match the name on your contract."
+          ]
+        },
+        {
+          "text": "Salary of €42,000 a year will be paid into account 51472096 each month.",
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "51472096",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Salary of €42,000 a year will be paid into account",
+            "each month."
+          ]
+        },
+        {
+          "text": "Your laptop will be posted to 6 Shandon Row, Cork T12 9XQ next week.",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "6 Shandon Row, Cork T12 9XQ",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Your laptop will be posted to",
+            "next week."
+          ]
+        },
+        {
+          "text": "Details we hold for you",
+          "keep": [
+            "Details we hold for you"
+          ]
+        },
+        {
+          "text": "Date of birth: 19/05/1994",
+          "values": [
+            {
+              "type": "BIRTH",
+              "value": "19/05/1994",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Date of birth:"
+          ]
+        },
+        {
+          "text": "Mobile on file: +353 87 555 0164",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "+353 87 555 0164",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Mobile on file:"
+          ]
+        },
+        {
+          "text": "Emergency contact: Cathal Keane",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Cathal Keane",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Emergency contact:"
+          ]
+        },
+        {
+          "text": "Department: Warehouse Operations",
+          "keep": [
+            "Department: Warehouse Operations"
+          ]
+        },
+        {
+          "text": "Start date: 2 March 2026",
+          "keep": [
+            "Start date: 2 March 2026"
+          ]
+        },
+        {
+          "text": "Probation: 6 months",
+          "keep": [
+            "Probation: 6 months"
+          ]
+        },
+        {
+          "text": "Please reply to confirm. A signing bonus of €1,200 is payable after probation.",
+          "keep": [
+            "Please reply to confirm. A signing bonus of €1,200 is payable after probation."
+          ]
+        },
+        {
+          "text": "Regards,",
+          "keep": [
+            "Regards,"
+          ]
+        },
+        {
+          "text": "Onboarding Team, Corrib Logistics Ltd",
+          "keep": [
+            "Onboarding Team, Corrib Logistics Ltd"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-record-en-1",
+      "lang": "en",
+      "kind": "record",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "Seaview Mutual Travel Insurance",
+          "keep": [
+            "Seaview Mutual Travel Insurance"
+          ]
+        },
+        {
+          "text": "POLICY SCHEDULE",
+          "keep": [
+            "POLICY SCHEDULE"
+          ]
+        },
+        {
+          "text": "Policy no.: STP-2026-771204",
+          "values": [
+            {
+              "type": "ID",
+              "value": "STP-2026-771204",
+              "how": "label",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Policy no.:"
+          ]
+        },
+        {
+          "text": "Plan: Annual Multi-trip Gold",
+          "keep": [
+            "Plan: Annual Multi-trip Gold"
+          ]
+        },
+        {
+          "text": "Period of cover: 5 July 2026 to 19 July 2026",
+          "keep": [
+            "Period of cover: 5 July 2026 to 19 July 2026"
+          ]
+        },
+        {
+          "text": "Destination: Portugal and Spain",
+          "keep": [
+            "Destination: Portugal and Spain"
+          ]
+        },
+        {
+          "text": "Policyholder resides at 23 Sandpiper Close, Plymouth PL2 3BN.",
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "23 Sandpiper Close, Plymouth PL2 3BN",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Policyholder resides at"
+          ]
+        },
+        {
+          "text": "Travellers insured",
+          "keep": [
+            "Travellers insured"
+          ]
+        },
+        {
+          "text": "Traveller",
+          "keep": [
+            "Traveller"
+          ]
+        },
+        {
+          "text": "Passport no.",
+          "x": 200,
+          "same_row": true,
+          "keep": [
+            "Passport no."
+          ]
+        },
+        {
+          "text": "Premium",
+          "x": 330,
+          "same_row": true,
+          "keep": [
+            "Premium"
+          ]
+        },
+        {
+          "text": "Rhiannon Pugh",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Rhiannon Pugh",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "523196407",
+          "x": 200,
+          "same_row": true,
+          "values": [
+            {
+              "type": "PASSPORT",
+              "value": "523196407",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "£71.20",
+          "x": 330,
+          "same_row": true,
+          "keep": [
+            "£71.20"
+          ]
+        },
+        {
+          "text": "Tobias Ellery",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Tobias Ellery",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "611807352",
+          "x": 200,
+          "same_row": true,
+          "values": [
+            {
+              "type": "PASSPORT",
+              "value": "611807352",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "£71.20",
+          "x": 330,
+          "same_row": true,
+          "keep": [
+            "£71.20"
+          ]
+        },
+        {
+          "text": "Mirela Sandu",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Mirela Sandu",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "708234915",
+          "x": 200,
+          "same_row": true,
+          "values": [
+            {
+              "type": "PASSPORT",
+              "value": "708234915",
+              "how": "column",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "£72.20",
+          "x": 330,
+          "same_row": true,
+          "keep": [
+            "£72.20"
+          ]
+        },
+        {
+          "text": "Total premium paid: £214.60",
+          "keep": [
+            "Total premium paid: £214.60"
+          ]
+        },
+        {
+          "text": "Excess per claim: £75.00",
+          "keep": [
+            "Excess per claim: £75.00"
+          ]
+        },
+        {
+          "text": "Confirmation emailed to harbourlight.p@example.net",
+          "values": [
+            {
+              "type": "EMAIL",
+              "value": "harbourlight.p@example.net",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Confirmation emailed to"
+          ]
+        },
+        {
+          "text": "Claims handled by Keith Aldous at the Seaview claims desk.",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Keith Aldous",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Claims handled by",
+            "at the Seaview claims desk."
+          ]
+        },
+        {
+          "text": "Policy wording ref: SMT-W-0925",
+          "keep": [
+            "Policy wording ref: SMT-W-0925"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "blind2-record-en-2",
+      "lang": "en",
+      "kind": "record",
+      "public_words": [],
+      "lines": [
+        {
+          "text": "Kauri Coast Timber Ltd",
+          "keep": [
+            "Kauri Coast Timber Ltd"
+          ]
+        },
+        {
+          "text": "EMPLOYEE RECORD (CONFIDENTIAL)",
+          "keep": [
+            "EMPLOYEE RECORD (CONFIDENTIAL)"
+          ]
+        },
+        {
+          "text": "Name",
+          "keep": [
+            "Name"
+          ]
+        },
+        {
+          "text": "Aroha Parata",
+          "x": 100,
+          "same_row": true,
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Aroha Parata",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Staff no.",
+          "x": 250,
+          "same_row": true,
+          "keep": [
+            "Staff no."
+          ]
+        },
+        {
+          "text": "KC-2271",
+          "x": 310,
+          "same_row": true,
+          "values": [
+            {
+              "type": "ID",
+              "value": "KC-2271",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "DOB"
+        },
+        {
+          "text": "03/11/1985",
+          "x": 100,
+          "same_row": true,
+          "values": [
+            {
+              "type": "BIRTH",
+              "value": "03/11/1985",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Passport",
+          "x": 250,
+          "same_row": true,
+          "keep": [
+            "Passport"
+          ]
+        },
+        {
+          "text": "LM204761",
+          "x": 310,
+          "same_row": true,
+          "values": [
+            {
+              "type": "PASSPORT",
+              "value": "LM204761",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Address",
+          "keep": [
+            "Address"
+          ]
+        },
+        {
+          "text": "52 Totara Street, Whangarei 0110",
+          "x": 100,
+          "same_row": true,
+          "values": [
+            {
+              "type": "ADDRESS",
+              "value": "52 Totara Street, Whangarei 0110",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Mobile",
+          "keep": [
+            "Mobile"
+          ]
+        },
+        {
+          "text": "027 555 0184",
+          "x": 100,
+          "same_row": true,
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "027 555 0184",
+              "how": "label",
+              "labelled": true
+            }
+          ]
+        },
+        {
+          "text": "Position: Yard Supervisor",
+          "keep": [
+            "Position: Yard Supervisor"
+          ]
+        },
+        {
+          "text": "Pay period",
+          "keep": [
+            "Pay period"
+          ]
+        },
+        {
+          "text": "Gross pay",
+          "x": 250,
+          "same_row": true,
+          "keep": [
+            "Gross pay"
+          ]
+        },
+        {
+          "text": "Dec 2025",
+          "keep": [
+            "Dec 2025"
+          ]
+        },
+        {
+          "text": "$4,040.50",
+          "x": 250,
+          "same_row": true,
+          "keep": [
+            "$4,040.50"
+          ]
+        },
+        {
+          "text": "Jan 2026",
+          "keep": [
+            "Jan 2026"
+          ]
+        },
+        {
+          "text": "$4,120.00",
+          "x": 250,
+          "same_row": true,
+          "keep": [
+            "$4,120.00"
+          ]
+        },
+        {
+          "text": "Feb 2026",
+          "keep": [
+            "Feb 2026"
+          ]
+        },
+        {
+          "text": "$4,120.00",
+          "x": 250,
+          "same_row": true,
+          "keep": [
+            "$4,120.00"
+          ]
+        },
+        {
+          "text": "Wages are paid into account 12-3112-0645231-00.",
+          "values": [
+            {
+              "type": "ACCOUNT",
+              "value": "12-3112-0645231-00",
+              "how": "cue",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Wages are paid into"
+          ]
+        },
+        {
+          "text": "Reference provided by Wiremu Tahana.",
+          "values": [
+            {
+              "type": "PERSON",
+              "value": "Wiremu Tahana",
+              "how": "text",
+              "labelled": false
+            }
+          ],
+          "keep": [
+            "Reference provided by"
+          ]
+        },
+        {
+          "text": "A company fuel card 4242 4242 4242 4242 was issued on 4 February 2026.",
+          "values": [
+            {
+              "type": "CARD",
+              "value": "4242 4242 4242 4242",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "A company fuel card",
+            "was issued on 4 February 2026."
+          ]
+        },
+        {
+          "text": "Next of kin may be reached on +64 21 555 0133.",
+          "values": [
+            {
+              "type": "PHONE",
+              "value": "+64 21 555 0133",
+              "how": "shape",
+              "labelled": true
+            }
+          ],
+          "keep": [
+            "Next of kin may be reached on"
+          ]
+        }
+      ]
+    }
+  ]
+}

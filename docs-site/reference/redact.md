@@ -13,7 +13,7 @@ analyze-document-axi redact [--model] [--pdf-out FILE] [--pdf PATH] [--force] [-
 | Flag | Default | Description |
 |---|---|---|
 | `job` |  | job id or a unique prefix of at least 4 characters |
-| `--model` |  | also run the local model for names and addresses (needs the extra `redact`) |
+| `--model` |  | also run the local model, advised for documents with personal data (needs the extra `redact`) |
 | `--pdf-out FILE` |  | also write a redacted PDF (PDF jobs only; text removed, black boxes); ends in .pdf |
 | `--pdf PATH` |  | the indexed PDF to read instead of the stored path (needs --pdf-out) |
 | `--force` |  | replace an existing --pdf-out file |
@@ -41,8 +41,8 @@ result.
 Without `--model` the tool uses rules only: no model is loaded, no GPU is used and nothing goes over
 the network. Rules find what has a label, a checksum or a fixed shape. **The rules do not find names
 and addresses in running text** (a letter, a message, an agreement, the description of a
-transaction); `--model` is meant for that, and without it the output ends with a help line that holds
-the command. **No detector finds everything:** read the `not_checked` lines and review the result
+transaction) nor values under a label they do not know. **`--model` is advised for documents with
+personal data**; without it the output ends with a help line that holds the command. **No detector finds everything:** read the `not_checked` lines and review the result
 before you share it.
 
 The output holds counts and names, never a detected value:
@@ -56,13 +56,13 @@ The output holds counts and names, never a detected value:
 | `entities`, `occurrences` | distinct values, and the places where they were replaced |
 | `types` | one row per entity type: `type`, `values`, `occurrences` |
 | `checked` | the texts that were searched: blocks, table cells and section titles |
-| `not_checked` | what no detector looked at; without `--model` the first line is `names and addresses without a label (the rules do not find them in running text; --model is meant for that and needs the extra "redact")`, with it `names and addresses are found by a model, which may miss some`; a last line counts the values of fewer than 4 letters or digits, which are replaced only where they were found: `<n> short values (under 4 letters or digits) replaced only where found` |
+| `not_checked` | what no detector looked at; without `--model` the first line is `names and addresses without a label (the rules do not find them in running text) and values under a label the rules do not know; --model is advised for documents with personal data and needs the extra "redact"`, with it `names and addresses are found by a model, which may miss some`; a last line counts the values of fewer than 4 letters or digits, which are replaced only where they were found: `<n> short values (under 4 letters or digits) replaced only where found` |
 | `self_check` | `0 of <n> values found in the redacted job`: every detected value of at least 4 letters or digits was searched in every text of the redacted job, placeholders such as `<PERSON_1000>` left out |
 | `fragments_left` | words or digit runs of a found value that remain elsewhere; for information, not an error |
 | `map` | the path of `redaction.json` in the source job folder |
 | `pdf` | with `--pdf-out` only: see below |
 | `note` | `no detector finds everything: review the result before you share it` |
-| `help` | at most 4 command lines; without `--model` the last is ``Run `analyze-document-axi redact <source job id> --model` to also look for names and addresses in running text (needs the extra "redact")``, and when the output would hold more than 4 lines the one for `page` gives way; with `--model` no line names `--model` |
+| `help` | at most 4 command lines; without `--model` the last is ``Run `analyze-document-axi redact <source job id> --model`, advised for documents with personal data: it also looks for names and addresses in running text and under other labels (needs the extra "redact")``, and when the output would hold more than 4 lines the one for `page` gives way; with `--model` no line names `--model` |
 
 ```text
 $ analyze-document-axi redact 6d9eb9b7
@@ -82,7 +82,7 @@ types[7]{type,values,occurrences}:
   EMAIL,1,1
   ID,1,1
 checked: "text of 11 blocks, 0 table cells and 0 section titles"
-not_checked[3]: "names and addresses without a label (the rules do not find them in running text; --model is meant for that and needs the extra \"redact\")",text inside images and figures,"amounts, dates, organisation names and transaction descriptions are kept by design"
+not_checked[3]: "names and addresses without a label (the rules do not find them in running text) and values under a label the rules do not know; --model is advised for documents with personal data and needs the extra \"redact\"",text inside images and figures,"amounts, dates, organisation names and transaction descriptions are kept by design"
 self_check: 0 of 7 values found in the redacted job
 fragments_left: 0
 map: <absolute path of the source job folder>/redaction.json
@@ -96,7 +96,7 @@ is the case that `not_checked` names first, and that `--model` is for. The fourt
 command for it:
 
 ```text
-Run `analyze-document-axi redact 6d9eb9b73320cea5 --model` to also look for names and addresses in running text (needs the extra "redact")
+Run `analyze-document-axi redact 6d9eb9b73320cea5 --model`, advised for documents with personal data: it also looks for names and addresses in running text and under other labels (needs the extra "redact")
 ```
 
 `page` on the redacted job shows the labelled values replaced, the amounts untouched and the name in

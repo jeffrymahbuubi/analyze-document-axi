@@ -148,8 +148,15 @@ def test_skill_says_that_rules_do_not_find_names_in_running_text(skill: str) -> 
     flat = " ".join(_section(skill, "Documents with personal data").split())
     assert "the rules do not find names and addresses in running text" in flat
     assert "(letters, messages, agreements, transaction descriptions)" in flat
-    assert "run `redact <job> --model` when the extra `redact` is installed" in flat
-    assert "tell the user that those names and addresses are not redacted" in flat
+    assert "nor values under a label they do not know" in flat
+
+
+def test_skill_advises_the_model_for_personal_data(skill: str) -> None:
+    flat = " ".join(_section(skill, "Documents with personal data").split())
+    advised = flat.index("run `redact <job> --model`")
+    assert advised < flat.index("run `redact <job>` (rules only) instead")
+    assert "tell the user that such values may still stand in the redacted job" in flat
+    assert "install nothing unless the user asks" in flat
 
 
 def test_redaction_part_comes_after_the_notes_and_before_the_install(skill: str) -> None:

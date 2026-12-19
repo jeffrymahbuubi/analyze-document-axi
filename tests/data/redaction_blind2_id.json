@@ -1,0 +1,2413 @@
+{
+ "documents": [
+  {
+   "name": "blind2-form-id-1",
+   "lang": "id",
+   "kind": "form",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "BANK NUSANTARA MANDIRI",
+     "keep": [
+      "BANK NUSANTARA MANDIRI"
+     ]
+    },
+    {
+     "text": "FORMULIR PEMBUKAAN REKENING TABUNGAN",
+     "keep": [
+      "FORMULIR PEMBUKAAN REKENING TABUNGAN"
+     ]
+    },
+    {
+     "text": "Cabang: KCP Pondok Indah",
+     "keep": [
+      "Cabang: KCP Pondok Indah"
+     ]
+    },
+    {
+     "text": "Jenis Produk: Tabungan Gold iB",
+     "keep": [
+      "Jenis Produk: Tabungan Gold iB"
+     ]
+    },
+    {
+     "text": "Tanggal Pengajuan: 12 Februari 2026",
+     "keep": [
+      "12 Februari 2026"
+     ]
+    },
+    {
+     "text": "DATA PEMOHON",
+     "keep": [
+      "DATA PEMOHON"
+     ]
+    },
+    {
+     "text": "Nama Lengkap: Hendra Kusuma Wijaya",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Hendra Kusuma Wijaya",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. KTP: 3174051407850003",
+     "values": [
+      {
+       "type": "NIK",
+       "value": "3174051407850003",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Tempat, Tgl Lahir: Medan, 14 Juli 1985",
+     "values": [
+      {
+       "type": "BIRTH",
+       "value": "Medan, 14 Juli 1985",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Alamat: Jl. Kenari Raya No. 12, Bekasi 17145",
+     "values": [
+      {
+       "type": "ADDRESS",
+       "value": "Jl. Kenari Raya No. 12, Bekasi 17145",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "NPWP: 09.254.294.3-407.000",
+     "values": [
+      {
+       "type": "NPWP",
+       "value": "09.254.294.3-407.000",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. Ponsel: 0812-7788-3321",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "0812-7788-3321",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Setoran Awal: Rp 500.000",
+     "keep": [
+      "Setoran Awal: Rp 500.000"
+     ]
+    },
+    {
+     "text": "Biaya Administrasi: Rp 12.500 per bulan",
+     "keep": [
+      "Biaya Administrasi: Rp 12.500 per bulan"
+     ]
+    },
+    {
+     "text": "Bunga setiap bulan dikreditkan ke rekening 1230045678901 milik saya.",
+     "values": [
+      {
+       "type": "ACCOUNT",
+       "value": "1230045678901",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Bunga setiap bulan dikreditkan ke rekening"
+     ]
+    },
+    {
+     "text": "Laporan transaksi dikirim ke hw.dev92@example.com tiap awal bulan.",
+     "values": [
+      {
+       "type": "EMAIL",
+       "value": "hw.dev92@example.com",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Laporan transaksi dikirim ke"
+     ]
+    },
+    {
+     "text": "Saya memberi kuasa kepada Bapak Joko Prasetyo mengambil buku.",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Joko Prasetyo",
+       "how": "text",
+       "labelled": false
+      }
+     ]
+    },
+    {
+     "text": "Pemohon menyatakan data di atas benar.",
+     "keep": [
+      "Pemohon menyatakan data di atas benar."
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-form-id-2",
+   "lang": "id",
+   "kind": "form",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "SMA NEGERI 5 SURABAYA",
+     "keep": [
+      "SMA NEGERI 5 SURABAYA"
+     ]
+    },
+    {
+     "text": "FORMULIR PENDAFTARAN PESERTA DIDIK BARU",
+     "keep": [
+      "FORMULIR PENDAFTARAN PESERTA DIDIK BARU"
+     ]
+    },
+    {
+     "text": "Tahun Ajaran 2026/2027",
+     "keep": [
+      "Tahun Ajaran 2026/2027"
+     ]
+    },
+    {
+     "text": "Jalur Pendaftaran",
+     "keep": [
+      "Jalur Pendaftaran"
+     ]
+    },
+    {
+     "text": "Prestasi Akademik",
+     "x": 190,
+     "same_row": true,
+     "keep": [
+      "Prestasi Akademik"
+     ]
+    },
+    {
+     "text": "Asal Sekolah",
+     "keep": [
+      "Asal Sekolah"
+     ]
+    },
+    {
+     "text": "SMP Negeri 12 Surabaya",
+     "x": 190,
+     "same_row": true,
+     "keep": [
+      "SMP Negeri 12 Surabaya"
+     ]
+    },
+    {
+     "text": "Nama Peserta Didik"
+    },
+    {
+     "text": "Nadia Putri Rahmawati",
+     "x": 190,
+     "same_row": true,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Nadia Putri Rahmawati",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "NISN"
+    },
+    {
+     "text": "0087412365",
+     "x": 190,
+     "same_row": true,
+     "values": [
+      {
+       "type": "ID",
+       "value": "0087412365",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Tanggal Lahir"
+    },
+    {
+     "text": "03 Mei 2010",
+     "x": 190,
+     "same_row": true,
+     "values": [
+      {
+       "type": "BIRTH",
+       "value": "03 Mei 2010",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Alamat Rumah"
+    },
+    {
+     "text": "Perum Griya Asri C-14, Sidoarjo 61254",
+     "x": 190,
+     "same_row": true,
+     "values": [
+      {
+       "type": "ADDRESS",
+       "value": "Perum Griya Asri C-14, Sidoarjo 61254",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Nama Orang Tua/Wali"
+    },
+    {
+     "text": "Slamet Riyadi",
+     "x": 190,
+     "same_row": true,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Slamet Riyadi",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Nomor Paspor"
+    },
+    {
+     "text": "X4410972",
+     "x": 190,
+     "same_row": true,
+     "values": [
+      {
+       "type": "PASSPORT",
+       "value": "X4410972",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Uang Pendaftaran"
+    },
+    {
+     "text": "Rp 150.000",
+     "x": 190,
+     "same_row": true,
+     "keep": [
+      "Rp 150.000"
+     ]
+    },
+    {
+     "text": "Uang Gedung"
+    },
+    {
+     "text": "Rp 2.500.000",
+     "x": 190,
+     "same_row": true,
+     "keep": [
+      "Rp 2.500.000"
+     ]
+    },
+    {
+     "text": "Konfirmasi dikirim ke sr.parent77@example.net bila lolos.",
+     "values": [
+      {
+       "type": "EMAIL",
+       "value": "sr.parent77@example.net",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Konfirmasi dikirim ke"
+     ]
+    },
+    {
+     "text": "Wali kelas dapat dihubungi di 0856-9012-7733 pada jam kerja.",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "0856-9012-7733",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Wali kelas dapat dihubungi di"
+     ]
+    },
+    {
+     "text": "Seragam diambil dengan nomor siswa 2026-0451 sebelum 5 Juli 2026.",
+     "values": [
+      {
+       "type": "ID",
+       "value": "2026-0451",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Seragam diambil dengan",
+      "5 Juli 2026"
+     ]
+    },
+    {
+     "text": "Surat rekomendasi ditulis oleh Ibu Retno Handayani, wali kelas IX-3.",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Retno Handayani",
+       "how": "text",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Surat rekomendasi ditulis oleh"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-statement-id-1",
+   "lang": "id",
+   "kind": "statement",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "BANK CENDRAWASIH",
+     "keep": [
+      "BANK CENDRAWASIH"
+     ]
+    },
+    {
+     "text": "REKENING KORAN TABUNGAN",
+     "keep": [
+      "REKENING KORAN TABUNGAN"
+     ]
+    },
+    {
+     "text": "Nama Nasabah: Bambang Sutrisno",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Bambang Sutrisno",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. Rekening: 5501234567",
+     "values": [
+      {
+       "type": "ACCOUNT",
+       "value": "5501234567",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Alamat Surat: Jl. Diponegoro 88, Semarang 50241",
+     "values": [
+      {
+       "type": "ADDRESS",
+       "value": "Jl. Diponegoro 88, Semarang 50241",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. Telepon: (024) 8312456",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "(024) 8312456",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Periode: 01 Maret 2026 s.d. 31 Maret 2026",
+     "keep": [
+      "Periode: 01 Maret 2026 s.d. 31 Maret 2026"
+     ]
+    },
+    {
+     "text": "Saldo Awal: Rp 8.450.000",
+     "keep": [
+      "Saldo Awal: Rp 8.450.000"
+     ]
+    },
+    {
+     "text": "Tanggal",
+     "x": 50,
+     "keep": [
+      "Tanggal"
+     ]
+    },
+    {
+     "text": "Keterangan",
+     "x": 115,
+     "same_row": true,
+     "keep": [
+      "Keterangan"
+     ]
+    },
+    {
+     "text": "Jumlah",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Jumlah"
+     ]
+    },
+    {
+     "text": "03/03",
+     "x": 50,
+     "keep": [
+      "03/03"
+     ]
+    },
+    {
+     "text": "Setoran tunai",
+     "x": 115,
+     "same_row": true,
+     "keep": [
+      "Setoran tunai"
+     ]
+    },
+    {
+     "text": "Rp 2.000.000",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Rp 2.000.000"
+     ]
+    },
+    {
+     "text": "05/03",
+     "x": 50,
+     "keep": [
+      "05/03"
+     ]
+    },
+    {
+     "text": "Transfer masuk dari Dian Pratiwi",
+     "x": 115,
+     "same_row": true,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Dian Pratiwi",
+       "how": "text",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Transfer masuk dari"
+     ]
+    },
+    {
+     "text": "Rp 1.250.000",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Rp 1.250.000"
+     ]
+    },
+    {
+     "text": "10/03",
+     "x": 50,
+     "keep": [
+      "10/03"
+     ]
+    },
+    {
+     "text": "Bayar tagihan listrik",
+     "x": 115,
+     "same_row": true,
+     "keep": [
+      "Bayar tagihan listrik"
+     ]
+    },
+    {
+     "text": "Rp 640.500",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Rp 640.500"
+     ]
+    },
+    {
+     "text": "17/03",
+     "x": 50,
+     "keep": [
+      "17/03"
+     ]
+    },
+    {
+     "text": "Tarik ATM kartu 4012 8888 8888 1881 ke-2",
+     "x": 115,
+     "same_row": true,
+     "values": [
+      {
+       "type": "CARD",
+       "value": "4012 8888 8888 1881",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Tarik ATM kartu"
+     ]
+    },
+    {
+     "text": "Rp 500.000",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Rp 500.000"
+     ]
+    },
+    {
+     "text": "24/03",
+     "x": 50,
+     "keep": [
+      "24/03"
+     ]
+    },
+    {
+     "text": "Biaya administrasi",
+     "x": 115,
+     "same_row": true,
+     "keep": [
+      "Biaya administrasi"
+     ]
+    },
+    {
+     "text": "Rp 12.500",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Rp 12.500"
+     ]
+    },
+    {
+     "text": "Saldo Akhir: Rp 10.547.000",
+     "keep": [
+      "Saldo Akhir: Rp 10.547.000"
+     ]
+    },
+    {
+     "text": "Salinan juga dikirim ke bs.nasabah@example.com setiap bulan.",
+     "values": [
+      {
+       "type": "EMAIL",
+       "value": "bs.nasabah@example.com",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Salinan juga dikirim ke"
+     ]
+    },
+    {
+     "text": "Call Center 1500-123: sebutkan nomor nasabah 40218837 saat menelepon.",
+     "values": [
+      {
+       "type": "ID",
+       "value": "40218837",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Call Center 1500-123"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-statement-id-2",
+   "lang": "id",
+   "kind": "statement",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "BANK GARUDA",
+     "keep": [
+      "BANK GARUDA"
+     ]
+    },
+    {
+     "text": "TAGIHAN KARTU KREDIT PLATINUM",
+     "keep": [
+      "TAGIHAN KARTU KREDIT PLATINUM"
+     ]
+    },
+    {
+     "text": "Nama Pemegang Kartu"
+    },
+    {
+     "text": "Rina Marlina Susanti",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Rina Marlina Susanti",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Alamat Penagihan"
+    },
+    {
+     "text": "Jl. Cempaka Putih Tengah 27A, Jakarta Pusat 10510",
+     "values": [
+      {
+       "type": "ADDRESS",
+       "value": "Jl. Cempaka Putih Tengah 27A, Jakarta Pusat 10510",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. Pelanggan: 88217340",
+     "values": [
+      {
+       "type": "ID",
+       "value": "88217340",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Tanggal Tagihan: 28 Maret 2026",
+     "keep": [
+      "Tanggal Tagihan: 28 Maret 2026"
+     ]
+    },
+    {
+     "text": "Jatuh Tempo: 17 April 2026",
+     "keep": [
+      "Jatuh Tempo: 17 April 2026"
+     ]
+    },
+    {
+     "text": "Tagihan Baru: Rp 4.875.300",
+     "keep": [
+      "Tagihan Baru: Rp 4.875.300"
+     ]
+    },
+    {
+     "text": "Pembayaran Minimum: Rp 487.600",
+     "keep": [
+      "Pembayaran Minimum: Rp 487.600"
+     ]
+    },
+    {
+     "text": "Tanggal",
+     "x": 50,
+     "keep": [
+      "Tanggal"
+     ]
+    },
+    {
+     "text": "Keterangan",
+     "x": 110,
+     "same_row": true,
+     "keep": [
+      "Keterangan"
+     ]
+    },
+    {
+     "text": "Jumlah",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Jumlah"
+     ]
+    },
+    {
+     "text": "02/03",
+     "x": 50,
+     "keep": [
+      "02/03"
+     ]
+    },
+    {
+     "text": "Supermarket Segar Jaya",
+     "x": 110,
+     "same_row": true,
+     "keep": [
+      "Supermarket Segar Jaya"
+     ]
+    },
+    {
+     "text": "Rp 1.150.000",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Rp 1.150.000"
+     ]
+    },
+    {
+     "text": "09/03",
+     "x": 50,
+     "keep": [
+      "09/03"
+     ]
+    },
+    {
+     "text": "Tiket Pesawat Langit Air",
+     "x": 110,
+     "same_row": true,
+     "keep": [
+      "Tiket Pesawat Langit Air"
+     ]
+    },
+    {
+     "text": "Rp 2.340.800",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Rp 2.340.800"
+     ]
+    },
+    {
+     "text": "21/03",
+     "x": 50,
+     "keep": [
+      "21/03"
+     ]
+    },
+    {
+     "text": "Cicilan kartu 5555 5555 5555 4444 ke-3",
+     "x": 110,
+     "same_row": true,
+     "values": [
+      {
+       "type": "CARD",
+       "value": "5555 5555 5555 4444",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Cicilan kartu"
+     ]
+    },
+    {
+     "text": "Rp 700.000",
+     "x": 340,
+     "same_row": true,
+     "keep": [
+      "Rp 700.000"
+     ]
+    },
+    {
+     "text": "Faktur pajak atas nama 73.456.123.8-044.000 sudah kami kirim.",
+     "values": [
+      {
+       "type": "NPWP",
+       "value": "73.456.123.8-044.000",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Faktur pajak atas nama"
+     ]
+    },
+    {
+     "text": "Pemegang kartu dapat dihubungi pada telepon kantor (021) 5290 1188.",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "(021) 5290 1188",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Pemegang kartu dapat dihubungi pada"
+     ]
+    },
+    {
+     "text": "Pembayaran dititipkan melalui Sdr. Yusuf Hakim di loket cabang.",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Yusuf Hakim",
+       "how": "text",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Pembayaran dititipkan melalui"
+     ]
+    },
+    {
+     "text": "Tagihan elektronik dikirim ke rm.cards21@example.org tiap bulan.",
+     "values": [
+      {
+       "type": "EMAIL",
+       "value": "rm.cards21@example.org",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Tagihan elektronik dikirim ke"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-invoice-id-1",
+   "lang": "id",
+   "kind": "invoice",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "TIKETKU INDONESIA",
+     "keep": [
+      "TIKETKU INDONESIA"
+     ]
+    },
+    {
+     "text": "KONFIRMASI PEMESANAN TIKET",
+     "keep": [
+      "KONFIRMASI PEMESANAN TIKET"
+     ]
+    },
+    {
+     "text": "Kode Booking: XQ7K2M",
+     "keep": [
+      "Kode Booking: XQ7K2M"
+     ]
+    },
+    {
+     "text": "Tanggal Pesan: 09/03/2026",
+     "keep": [
+      "Tanggal Pesan: 09/03/2026"
+     ]
+    },
+    {
+     "text": "Rute: Jakarta (CGK) - Singapura (SIN)",
+     "keep": [
+      "Rute: Jakarta (CGK) - Singapura (SIN)"
+     ]
+    },
+    {
+     "text": "Tanggal Berangkat: 24 April 2026",
+     "keep": [
+      "Tanggal Berangkat: 24 April 2026"
+     ]
+    },
+    {
+     "text": "Nama Penumpang: Maya Anindita",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Maya Anindita",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. Paspor: C8801265",
+     "values": [
+      {
+       "type": "PASSPORT",
+       "value": "C8801265",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Tgl. Lahir: 11/12/1993",
+     "values": [
+      {
+       "type": "BIRTH",
+       "value": "11/12/1993",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. HP: 0813-5566-7788",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "0813-5566-7788",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Email: ma.trip19@example.com",
+     "values": [
+      {
+       "type": "EMAIL",
+       "value": "ma.trip19@example.com",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Harga Tiket: Rp 2.150.000",
+     "keep": [
+      "Harga Tiket: Rp 2.150.000"
+     ]
+    },
+    {
+     "text": "Pajak dan Biaya: Rp 389.000",
+     "keep": [
+      "Pajak dan Biaya: Rp 389.000"
+     ]
+    },
+    {
+     "text": "Total Bayar: Rp 2.539.000",
+     "keep": [
+      "Total Bayar: Rp 2.539.000"
+     ]
+    },
+    {
+     "text": "Pembayaran diproses dengan kartu 5105 1051 0510 5100 pada 09/03/2026.",
+     "values": [
+      {
+       "type": "CARD",
+       "value": "5105 1051 0510 5100",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Pembayaran diproses dengan kartu"
+     ]
+    },
+    {
+     "text": "Poin Miles masuk ke anggota nomor 7720135 dalam 7 hari kerja.",
+     "values": [
+      {
+       "type": "ID",
+       "value": "7720135",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Poin Miles masuk ke"
+     ]
+    },
+    {
+     "text": "Penjemputan di Changi dilakukan oleh Ibu Lim Mei Ling dari agen kami.",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Lim Mei Ling",
+       "how": "text",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Penjemputan di Changi dilakukan oleh"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-invoice-id-2",
+   "lang": "id",
+   "kind": "invoice",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "PT LINTAS EDUKASI NUSANTARA",
+     "keep": [
+      "PT LINTAS EDUKASI NUSANTARA"
+     ]
+    },
+    {
+     "text": "FAKTUR PENJUALAN",
+     "keep": [
+      "FAKTUR PENJUALAN"
+     ]
+    },
+    {
+     "text": "Faktur No.",
+     "keep": [
+      "Faktur No."
+     ]
+    },
+    {
+     "text": "FP-2026-0412",
+     "x": 170,
+     "same_row": true,
+     "keep": [
+      "FP-2026-0412"
+     ]
+    },
+    {
+     "text": "Tanggal",
+     "keep": [
+      "Tanggal"
+     ]
+    },
+    {
+     "text": "05 April 2026",
+     "x": 170,
+     "same_row": true,
+     "keep": [
+      "05 April 2026"
+     ]
+    },
+    {
+     "text": "Kontak"
+    },
+    {
+     "text": "Ratna Dewanti",
+     "x": 170,
+     "same_row": true,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Ratna Dewanti",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Hp / WA"
+    },
+    {
+     "text": "0857-1234-9087",
+     "x": 170,
+     "same_row": true,
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "0857-1234-9087",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Surel"
+    },
+    {
+     "text": "rd.edu23@example.net",
+     "x": 170,
+     "same_row": true,
+     "values": [
+      {
+       "type": "EMAIL",
+       "value": "rd.edu23@example.net",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Nama Peserta",
+     "x": 50,
+     "keep": [
+      "Nama Peserta"
+     ]
+    },
+    {
+     "text": "Paket",
+     "x": 190,
+     "same_row": true,
+     "keep": [
+      "Paket"
+     ]
+    },
+    {
+     "text": "Harga",
+     "x": 330,
+     "same_row": true,
+     "keep": [
+      "Harga"
+     ]
+    },
+    {
+     "text": "Anisa Fitriani",
+     "x": 50,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Anisa Fitriani",
+       "how": "column",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Kelas Dasar",
+     "x": 190,
+     "same_row": true,
+     "keep": [
+      "Kelas Dasar"
+     ]
+    },
+    {
+     "text": "Rp 1.200.000",
+     "x": 330,
+     "same_row": true,
+     "keep": [
+      "Rp 1.200.000"
+     ]
+    },
+    {
+     "text": "Bagas Permana",
+     "x": 50,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Bagas Permana",
+       "how": "column",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Kelas Dasar",
+     "x": 190,
+     "same_row": true,
+     "keep": [
+      "Kelas Dasar"
+     ]
+    },
+    {
+     "text": "Rp 1.200.000",
+     "x": 330,
+     "same_row": true,
+     "keep": [
+      "Rp 1.200.000"
+     ]
+    },
+    {
+     "text": "Citra Larasati",
+     "x": 50,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Citra Larasati",
+       "how": "column",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Kelas Lanjut",
+     "x": 190,
+     "same_row": true,
+     "keep": [
+      "Kelas Lanjut"
+     ]
+    },
+    {
+     "text": "Rp 1.800.000",
+     "x": 330,
+     "same_row": true,
+     "keep": [
+      "Rp 1.800.000"
+     ]
+    },
+    {
+     "text": "PPN 11%: Rp 462.000",
+     "keep": [
+      "PPN 11%: Rp 462.000"
+     ]
+    },
+    {
+     "text": "Total Tagihan: Rp 4.662.000",
+     "keep": [
+      "Total Tagihan: Rp 4.662.000"
+     ]
+    },
+    {
+     "text": "Mohon transfer dari rekening 0451237788 paling lambat 19/04/2026.",
+     "values": [
+      {
+       "type": "ACCOUNT",
+       "value": "0451237788",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Mohon transfer dari",
+      "19/04/2026"
+     ]
+    },
+    {
+     "text": "Sertifikat diserahkan kepada Sdr. Doni Saputra selaku koordinator.",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Doni Saputra",
+       "how": "text",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Sertifikat diserahkan kepada"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-letter-id-1",
+   "lang": "id",
+   "kind": "letter",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "BANK SEJAHTERA ABADI",
+     "keep": [
+      "BANK SEJAHTERA ABADI"
+     ]
+    },
+    {
+     "text": "Jl. Jenderal Sudirman Kav. 21, Jakarta 12920",
+     "keep": [
+      "Jl. Jenderal Sudirman Kav. 21, Jakarta 12920"
+     ]
+    },
+    {
+     "text": "Nomor : 045/KRD/III/2026",
+     "keep": [
+      "Nomor : 045/KRD/III/2026"
+     ]
+    },
+    {
+     "text": "Perihal : Pemberitahuan Tunggakan Angsuran",
+     "keep": [
+      "Perihal : Pemberitahuan Tunggakan Angsuran"
+     ]
+    },
+    {
+     "text": "Jakarta, 20 Maret 2026",
+     "keep": [
+      "Jakarta, 20 Maret 2026"
+     ]
+    },
+    {
+     "text": "Kepada Yth.",
+     "keep": [
+      "Kepada Yth."
+     ]
+    },
+    {
+     "text": "Bapak Eko Prasetyo Nugroho",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Eko Prasetyo Nugroho",
+       "how": "text",
+       "labelled": false
+      }
+     ]
+    },
+    {
+     "text": "Jl. Anggrek Bulan 9, Magelang 56115",
+     "values": [
+      {
+       "type": "ADDRESS",
+       "value": "Jl. Anggrek Bulan 9, Magelang 56115",
+       "how": "text",
+       "labelled": false
+      }
+     ]
+    },
+    {
+     "text": "Dengan hormat,",
+     "keep": [
+      "Dengan hormat,"
+     ]
+    },
+    {
+     "text": "Kami mencatat pinjaman nasabah nomor 0098123 belum diangsur.",
+     "values": [
+      {
+       "type": "ID",
+       "value": "0098123",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Kami mencatat pinjaman nasabah nomor"
+     ]
+    },
+    {
+     "text": "Data Debitur",
+     "keep": [
+      "Data Debitur"
+     ]
+    },
+    {
+     "text": "Rekening Pinjaman: 7004551290",
+     "values": [
+      {
+       "type": "ACCOUNT",
+       "value": "7004551290",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "NIK: 3404106511880002",
+     "values": [
+      {
+       "type": "NIK",
+       "value": "3404106511880002",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Tanggal Lahir: 25 November 1988",
+     "values": [
+      {
+       "type": "BIRTH",
+       "value": "25 November 1988",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "NPWP: 25.321.468.9-541.000",
+     "values": [
+      {
+       "type": "NPWP",
+       "value": "25.321.468.9-541.000",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. HP: +62 878 4412 9034",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "+62 878 4412 9034",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Produk: KTA Sejahtera Plus",
+     "keep": [
+      "Produk: KTA Sejahtera Plus"
+     ]
+    },
+    {
+     "text": "Tunggakan sebesar Rp 3.450.000 dengan denda Rp 69.000",
+     "keep": [
+      "Rp 3.450.000",
+      "Rp 69.000"
+     ]
+    },
+    {
+     "text": "harap dilunasi sebelum 30 Maret 2026.",
+     "keep": [
+      "harap dilunasi sebelum 30 Maret 2026."
+     ]
+    },
+    {
+     "text": "Balasan dapat dikirim ke ek.nug84@example.com atau ke kantor.",
+     "values": [
+      {
+       "type": "EMAIL",
+       "value": "ek.nug84@example.com",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Balasan dapat dikirim ke"
+     ]
+    },
+    {
+     "text": "Hormat kami,",
+     "keep": [
+      "Hormat kami,"
+     ]
+    },
+    {
+     "text": "Divisi Penagihan",
+     "keep": [
+      "Divisi Penagihan"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-letter-id-2",
+   "lang": "id",
+   "kind": "letter",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "PT NUSA KOMUNIKASI INDONESIA",
+     "x": 90,
+     "keep": [
+      "PT NUSA KOMUNIKASI INDONESIA"
+     ]
+    },
+    {
+     "text": "Layanan Pelanggan, Jl. Gatot Subroto Kav. 52, Jakarta 12950",
+     "x": 90,
+     "keep": [
+      "Layanan Pelanggan, Jl. Gatot Subroto Kav. 52, Jakarta 12950"
+     ]
+    },
+    {
+     "text": "Nomor: 118/CS/IV/2026",
+     "keep": [
+      "Nomor: 118/CS/IV/2026"
+     ]
+    },
+    {
+     "text": "Perihal: Jawaban atas pengaduan Anda",
+     "keep": [
+      "Perihal: Jawaban atas pengaduan Anda"
+     ]
+    },
+    {
+     "text": "Jakarta, 8 April 2026",
+     "keep": [
+      "Jakarta, 8 April 2026"
+     ]
+    },
+    {
+     "text": "Yth. Ibu Yulia Kartika Dewi",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Yulia Kartika Dewi",
+       "how": "text",
+       "labelled": false
+      }
+     ]
+    },
+    {
+     "text": "Perumahan Taman Sari Blok D3 No. 8, Bogor 16152",
+     "values": [
+      {
+       "type": "ADDRESS",
+       "value": "Perumahan Taman Sari Blok D3 No. 8, Bogor 16152",
+       "how": "text",
+       "labelled": false
+      }
+     ]
+    },
+    {
+     "text": "Dengan hormat,",
+     "keep": [
+      "Dengan hormat,"
+     ]
+    },
+    {
+     "text": "Menanggapi pengaduan tagihan pelanggan nomor 1500764382 pada 2 April 2026,",
+     "values": [
+      {
+       "type": "ID",
+       "value": "1500764382",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Menanggapi pengaduan tagihan pelanggan nomor"
+     ]
+    },
+    {
+     "text": "kami telah memeriksa Paket Internet Rumah 50 Mbps sebesar Rp 489.000.",
+     "keep": [
+      "Paket Internet Rumah 50 Mbps",
+      "Rp 489.000"
+     ]
+    },
+    {
+     "text": "Kelebihan tagihan Rp 150.000 akan dikreditkan ke tagihan berikutnya.",
+     "keep": [
+      "Rp 150.000"
+     ]
+    },
+    {
+     "text": "Verifikasi: tanggal lahir 27-07-1992 sesuai dengan catatan kami.",
+     "values": [
+      {
+       "type": "BIRTH",
+       "value": "27-07-1992",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Verifikasi: tanggal lahir"
+     ]
+    },
+    {
+     "text": "Identitas 3201186707920005 telah dicocokkan dengan data KTP.",
+     "values": [
+      {
+       "type": "NIK",
+       "value": "3201186707920005",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "telah dicocokkan dengan data KTP."
+     ]
+    },
+    {
+     "text": "Nomor yang terdaftar: +62 856 7001 2299",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "+62 856 7001 2299",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Surel balasan: ykd.home@example.net",
+     "values": [
+      {
+       "type": "EMAIL",
+       "value": "ykd.home@example.net",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Rekening Pengembalian: 8870012356",
+     "values": [
+      {
+       "type": "ACCOUNT",
+       "value": "8870012356",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Atau dana dikembalikan ke kartu kredit 4222 2222 2222 2 ya.",
+     "values": [
+      {
+       "type": "CARD",
+       "value": "4222 2222 2222 2",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Atau dana dikembalikan ke kartu kredit"
+     ]
+    },
+    {
+     "text": "Hormat kami,",
+     "keep": [
+      "Hormat kami,"
+     ]
+    },
+    {
+     "text": "Divisi Layanan Pelanggan",
+     "keep": [
+      "Divisi Layanan Pelanggan"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-message-id-1",
+   "lang": "id",
+   "kind": "message",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "Dari: Fajar Ramadhan <fr.sales81@example.com>",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Fajar Ramadhan",
+       "how": "label",
+       "labelled": true
+      },
+      {
+       "type": "EMAIL",
+       "value": "fr.sales81@example.com",
+       "how": "shape",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Kepada: Nina Safitri",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Nina Safitri",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Tanggal: Kamis, 12 Maret 2026 09:14",
+     "keep": [
+      "Tanggal: Kamis, 12 Maret 2026 09:14"
+     ]
+    },
+    {
+     "text": "Perihal: Konfirmasi jadwal survei lokasi",
+     "keep": [
+      "Perihal: Konfirmasi jadwal survei lokasi"
+     ]
+    },
+    {
+     "text": "Selamat pagi Ibu Nina,",
+     "keep": [
+      "Selamat pagi"
+     ]
+    },
+    {
+     "text": "Terlampir penawaran Paket CCTV 8 Kamera Rp 7.850.000 sudah termasuk pasang.",
+     "keep": [
+      "Paket CCTV 8 Kamera",
+      "Rp 7.850.000"
+     ]
+    },
+    {
+     "text": "Survei dapat dilakukan Selasa, 17 Maret 2026 pukul 10.00 WIB.",
+     "keep": [
+      "Survei dapat dilakukan Selasa, 17 Maret 2026 pukul 10.00 WIB."
+     ]
+    },
+    {
+     "text": "Alamat pemasangan: Perumahan Bumi Asri C-7, Cirebon 45131",
+     "values": [
+      {
+       "type": "ADDRESS",
+       "value": "Perumahan Bumi Asri C-7, Cirebon 45131",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Teknisi kami, Bapak Wahyu Hidayat, akan membawa surat tugas.",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Wahyu Hidayat",
+       "how": "text",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Teknisi kami,"
+     ]
+    },
+    {
+     "text": "Selisih biaya survei akan masuk ke rekening 6120045599 milik Ibu.",
+     "values": [
+      {
+       "type": "ACCOUNT",
+       "value": "6120045599",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Selisih biaya survei akan masuk ke"
+     ]
+    },
+    {
+     "text": "Bila perlu, hubungi saya di +62 813 2255 9001.",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "+62 813 2255 9001",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Bila perlu, hubungi saya di"
+     ]
+    },
+    {
+     "text": "Salam,",
+     "keep": [
+      "Salam,"
+     ]
+    },
+    {
+     "text": "Tim Penjualan PT Sentra Keamanan",
+     "keep": [
+      "Tim Penjualan PT Sentra Keamanan"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-message-id-2",
+   "lang": "id",
+   "kind": "message",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "---------- Pesan diteruskan ----------",
+     "keep": [
+      "---------- Pesan diteruskan ----------"
+     ]
+    },
+    {
+     "text": "Dari: Sekar Wulandari <sw.hrd09@example.net>",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Sekar Wulandari",
+       "how": "label",
+       "labelled": true
+      },
+      {
+       "type": "EMAIL",
+       "value": "sw.hrd09@example.net",
+       "how": "shape",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Tanggal: 3 Maret 2026 pukul 16.42",
+     "keep": [
+      "Tanggal: 3 Maret 2026 pukul 16.42"
+     ]
+    },
+    {
+     "text": "Subjek: Kelengkapan berkas karyawan baru",
+     "keep": [
+      "Subjek: Kelengkapan berkas karyawan baru"
+     ]
+    },
+    {
+     "text": "Kepada: Tim Karyawan Baru",
+     "keep": [
+      "Kepada: Tim Karyawan Baru"
+     ]
+    },
+    {
+     "text": "Selamat siang,",
+     "keep": [
+      "Selamat siang,"
+     ]
+    },
+    {
+     "text": "Data yang sudah kami terima untuk proses kepegawaian:",
+     "keep": [
+      "Data yang sudah kami terima untuk proses kepegawaian:"
+     ]
+    },
+    {
+     "text": "No. Induk Kependudukan: 3578012304950001",
+     "values": [
+      {
+       "type": "NIK",
+       "value": "3578012304950001",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "NPWP: 458921307651000",
+     "values": [
+      {
+       "type": "NPWP",
+       "value": "458921307651000",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. Rekening Gaji: 0285519034",
+     "values": [
+      {
+       "type": "ACCOUNT",
+       "value": "0285519034",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "BPJS Ketenagakerjaan: 26017788345",
+     "values": [
+      {
+       "type": "ID",
+       "value": "26017788345",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Tempat/Tanggal Lahir: Surabaya, 23 April 1995",
+     "values": [
+      {
+       "type": "BIRTH",
+       "value": "Surabaya, 23 April 1995",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Kontak darurat: 0812-3000-4411",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "0812-3000-4411",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Mohon dicek juga paspor C2204518 yang kami catat.",
+     "values": [
+      {
+       "type": "PASSPORT",
+       "value": "C2204518",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Mohon dicek juga"
+     ]
+    },
+    {
+     "text": "Gaji pokok Rp 8.500.000 dan tunjangan Rp 1.500.000 per bulan.",
+     "keep": [
+      "Gaji pokok Rp 8.500.000",
+      "tunjangan Rp 1.500.000"
+     ]
+    },
+    {
+     "text": "Atasan Anda adalah Bapak Hendro Gunawan di divisi Logistik.",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Hendro Gunawan",
+       "how": "text",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Atasan Anda adalah",
+      "divisi Logistik"
+     ]
+    },
+    {
+     "text": "Salam,",
+     "keep": [
+      "Salam,"
+     ]
+    },
+    {
+     "text": "HRD PT Maju Bersama",
+     "keep": [
+      "HRD PT Maju Bersama"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-record-id-1",
+   "lang": "id",
+   "kind": "record",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "PERJANJIAN KERJA WAKTU TIDAK TERTENTU",
+     "keep": [
+      "PERJANJIAN KERJA WAKTU TIDAK TERTENTU"
+     ]
+    },
+    {
+     "text": "Nomor: 031/HRD-PKWTT/III/2026",
+     "keep": [
+      "Nomor: 031/HRD-PKWTT/III/2026"
+     ]
+    },
+    {
+     "text": "Pihak Pertama: PT Karya Logam Perkasa",
+     "keep": [
+      "Pihak Pertama: PT Karya Logam Perkasa"
+     ]
+    },
+    {
+     "text": "Nama Karyawan: Agus Setiabudi",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Agus Setiabudi",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "KTP No.: 3273012210900004",
+     "values": [
+      {
+       "type": "NIK",
+       "value": "3273012210900004",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "No. Induk Karyawan: KLP-20458",
+     "values": [
+      {
+       "type": "ID",
+       "value": "KLP-20458",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Lahir pada: 22 Oktober 1990",
+     "values": [
+      {
+       "type": "BIRTH",
+       "value": "22 Oktober 1990",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Telp. Rumah: (022) 4217788",
+     "values": [
+      {
+       "type": "PHONE",
+       "value": "(022) 4217788",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Jabatan: Staf Gudang",
+     "keep": [
+      "Jabatan: Staf Gudang"
+     ]
+    },
+    {
+     "text": "Masa Percobaan: 3 bulan",
+     "keep": [
+      "Masa Percobaan: 3 bulan"
+     ]
+    },
+    {
+     "text": "Gaji Pokok: Rp 6.250.000",
+     "keep": [
+      "Gaji Pokok: Rp 6.250.000"
+     ]
+    },
+    {
+     "text": "Tunjangan Transport: Rp 750.000",
+     "keep": [
+      "Tunjangan Transport: Rp 750.000"
+     ]
+    },
+    {
+     "text": "Tanggal Mulai: 01 April 2026",
+     "keep": [
+      "Tanggal Mulai: 01 April 2026"
+     ]
+    },
+    {
+     "text": "Karyawan tinggal di Jl. Rajawali 31, Bandung 40184 sesuai KTP.",
+     "values": [
+      {
+       "type": "ADDRESS",
+       "value": "Jl. Rajawali 31, Bandung 40184",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Karyawan tinggal di"
+     ]
+    },
+    {
+     "text": "Gaji ditransfer ke rekening 0451772903 setiap tanggal 25.",
+     "values": [
+      {
+       "type": "ACCOUNT",
+       "value": "0451772903",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Gaji ditransfer ke"
+     ]
+    },
+    {
+     "text": "Pajak dipotong atas NPWP 41.567.890.2-423.000 milik karyawan.",
+     "values": [
+      {
+       "type": "NPWP",
+       "value": "41.567.890.2-423.000",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Pajak dipotong atas"
+     ]
+    },
+    {
+     "text": "Ditandatangani di hadapan Bapak Heru Santosa pada 28 Maret 2026.",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Heru Santosa",
+       "how": "text",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Ditandatangani di hadapan",
+      "28 Maret 2026"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "blind2-record-id-2",
+   "lang": "id",
+   "kind": "record",
+   "public_words": [],
+   "lines": [
+    {
+     "text": "ASURANSI KESEHATAN SEJAHTERA",
+     "keep": [
+      "ASURANSI KESEHATAN SEJAHTERA"
+     ]
+    },
+    {
+     "text": "KARTU PESERTA KELUARGA",
+     "keep": [
+      "KARTU PESERTA KELUARGA"
+     ]
+    },
+    {
+     "text": "Kode Produk: PCP-02",
+     "keep": [
+      "Kode Produk: PCP-02"
+     ]
+    },
+    {
+     "text": "Produk: Prima Care Plus",
+     "keep": [
+      "Produk: Prima Care Plus"
+     ]
+    },
+    {
+     "text": "Masa Berlaku: 01/01/2026 - 31/12/2026",
+     "keep": [
+      "Masa Berlaku: 01/01/2026 - 31/12/2026"
+     ]
+    },
+    {
+     "text": "Pemegang Polis: Budi Hartanto",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Budi Hartanto",
+       "how": "label",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Nama Tertanggung",
+     "x": 50,
+     "keep": [
+      "Nama Tertanggung"
+     ]
+    },
+    {
+     "text": "Hubungan",
+     "x": 175,
+     "same_row": true,
+     "keep": [
+      "Hubungan"
+     ]
+    },
+    {
+     "text": "No. Peserta",
+     "x": 255,
+     "same_row": true,
+     "keep": [
+      "No. Peserta"
+     ]
+    },
+    {
+     "text": "Premi",
+     "x": 355,
+     "same_row": true,
+     "keep": [
+      "Premi"
+     ]
+    },
+    {
+     "text": "Sinta Dewanti",
+     "x": 50,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Sinta Dewanti",
+       "how": "column",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Istri",
+     "x": 175,
+     "same_row": true,
+     "keep": [
+      "Istri"
+     ]
+    },
+    {
+     "text": "MBR-418025",
+     "x": 255,
+     "same_row": true,
+     "values": [
+      {
+       "type": "ID",
+       "value": "MBR-418025",
+       "how": "column",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Rp 1.450.000",
+     "x": 355,
+     "same_row": true,
+     "keep": [
+      "Rp 1.450.000"
+     ]
+    },
+    {
+     "text": "Rafi Pratama",
+     "x": 50,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Rafi Pratama",
+       "how": "column",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Anak",
+     "x": 175,
+     "same_row": true,
+     "keep": [
+      "Anak"
+     ]
+    },
+    {
+     "text": "MBR-529143",
+     "x": 255,
+     "same_row": true,
+     "values": [
+      {
+       "type": "ID",
+       "value": "MBR-529143",
+       "how": "column",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Rp 980.000",
+     "x": 355,
+     "same_row": true,
+     "keep": [
+      "Rp 980.000"
+     ]
+    },
+    {
+     "text": "Kinanti Putri",
+     "x": 50,
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Kinanti Putri",
+       "how": "column",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Anak",
+     "x": 175,
+     "same_row": true,
+     "keep": [
+      "Anak"
+     ]
+    },
+    {
+     "text": "MBR-630271",
+     "x": 255,
+     "same_row": true,
+     "values": [
+      {
+       "type": "ID",
+       "value": "MBR-630271",
+       "how": "column",
+       "labelled": true
+      }
+     ]
+    },
+    {
+     "text": "Rp 980.000",
+     "x": 355,
+     "same_row": true,
+     "keep": [
+      "Rp 980.000"
+     ]
+    },
+    {
+     "text": "Total Premi Tahunan: Rp 3.410.000",
+     "keep": [
+      "Total Premi Tahunan: Rp 3.410.000"
+     ]
+    },
+    {
+     "text": "Pembayaran Premi: setiap tanggal 5",
+     "keep": [
+      "Pembayaran Premi: setiap tanggal 5"
+     ]
+    },
+    {
+     "text": "Polis elektronik dikirim ke bh.polis@example.com setiap tahun.",
+     "values": [
+      {
+       "type": "EMAIL",
+       "value": "bh.polis@example.com",
+       "how": "shape",
+       "labelled": true
+      }
+     ],
+     "keep": [
+      "Polis elektronik dikirim ke"
+     ]
+    },
+    {
+     "text": "Klaim rawat jalan dikreditkan ke rekening 0178234455 pemegang polis.",
+     "values": [
+      {
+       "type": "ACCOUNT",
+       "value": "0178234455",
+       "how": "cue",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Klaim rawat jalan dikreditkan ke"
+     ]
+    },
+    {
+     "text": "Klaim terakhir diajukan oleh Dr. Anton Wibisono di RS Mitra Sehat.",
+     "values": [
+      {
+       "type": "PERSON",
+       "value": "Anton Wibisono",
+       "how": "text",
+       "labelled": false
+      }
+     ],
+     "keep": [
+      "Klaim terakhir diajukan oleh",
+      "RS Mitra Sehat"
+     ]
+    }
+   ]
+  }
+ ]
+}

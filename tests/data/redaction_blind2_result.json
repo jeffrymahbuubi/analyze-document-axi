@@ -1,0 +1,731 @@
+{
+  "schema": "redaction-blind-result/v2",
+  "rules_commit": "50a64da1590fff4b53a1fb665611a53ec4ffa4b1",
+  "fixtures": [
+    {
+      "file": "redaction_blind2_id.json",
+      "sha256": "fd9c5ffd14afff175cb86f0d3830ee79e41e790db691284f33f0ad67da59ca1a"
+    },
+    {
+      "file": "redaction_blind2_en.json",
+      "sha256": "4bc0ee900fb9b21cbf1161a12b331ac27d3d1525c2037fe993195a053a17ee6b"
+    }
+  ],
+  "date": "2026-12-17",
+  "rules": {
+    "labelled": {
+      "complete": 20,
+      "partial": 1,
+      "values": 150
+    },
+    "unlabelled": {
+      "complete": 31,
+      "partial": 0,
+      "values": 66
+    },
+    "keep": {
+      "kept": 442,
+      "total": 448
+    },
+    "extra": 5,
+    "entities": 174,
+    "how": {
+      "label": {
+        "complete": 13,
+        "partial": 1,
+        "values": 94
+      },
+      "column": {
+        "complete": 6,
+        "partial": 0,
+        "values": 21
+      },
+      "shape": {
+        "complete": 1,
+        "partial": 0,
+        "values": 35
+      },
+      "cue": {
+        "complete": 8,
+        "partial": 0,
+        "values": 31
+      },
+      "text": {
+        "complete": 23,
+        "partial": 0,
+        "values": 35
+      }
+    },
+    "misses": [
+      {
+        "document": "blind2-statement-id-1",
+        "type": "PERSON",
+        "value": "Dian Pratiwi",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-statement-id-2",
+        "type": "PERSON",
+        "value": "Rina Marlina Susanti",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-statement-id-2",
+        "type": "PHONE",
+        "value": "(021) 5290 1188",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-id-2",
+        "type": "PERSON",
+        "value": "Ratna Dewanti",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-id-2",
+        "type": "PERSON",
+        "value": "Anisa Fitriani",
+        "how": "column",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-id-2",
+        "type": "PERSON",
+        "value": "Bagas Permana",
+        "how": "column",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-id-2",
+        "type": "PERSON",
+        "value": "Citra Larasati",
+        "how": "column",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-id-2",
+        "type": "ADDRESS",
+        "value": "Perumahan Taman Sari Blok D3 No. 8, Bogor 16152",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-message-id-2",
+        "type": "ID",
+        "value": "26017788345",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-id-1",
+        "type": "ADDRESS",
+        "value": "Jl. Rajawali 31, Bandung 40184",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-id-2",
+        "type": "PERSON",
+        "value": "Anton Wibisono",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-form-en-1",
+        "type": "PERSON",
+        "value": "Priya Nair",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-form-en-2",
+        "type": "PERSON",
+        "value": "Rebecca L. Tanaka",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-form-en-2",
+        "type": "ADDRESS",
+        "value": "2208 Birchwood Lane, Apt 4B, Tacoma, WA 98402",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-form-en-2",
+        "type": "PERSON",
+        "value": "Marcus Webb",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-statement-en-1",
+        "type": "ADDRESS",
+        "value": "9 Quarry Lane, Bristol BS3 1QT",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-statement-en-1",
+        "type": "PERSON",
+        "value": "Callum Reid",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "type": "PERSON",
+        "value": "Dalton P. Whitfield",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "type": "ADDRESS",
+        "value": "1187 Orchard Ridge Rd",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "type": "ADDRESS",
+        "value": "Madison, WI 53711",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-1",
+        "type": "PERSON",
+        "value": "Marisol Vega",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-1",
+        "type": "ADDRESS",
+        "value": "5 Wattle Street, Penrith NSW 2750",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-1",
+        "type": "PHONE",
+        "value": "0412 886 105",
+        "how": "shape",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-1",
+        "type": "ADDRESS",
+        "value": "Unit 7, 120 Banksia Avenue",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-1",
+        "type": "ADDRESS",
+        "value": "Parramatta NSW 2150",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-1",
+        "type": "PERSON",
+        "value": "Dwayne Ashby",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-2",
+        "type": "ADDRESS",
+        "value": "77 Cedar Crescent, Calgary AB T2N 1N4",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-2",
+        "type": "ID",
+        "value": "MPR-30918",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-2",
+        "type": "PERSON",
+        "value": "Priyanka Desai",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "ID",
+        "value": "TN-0049128",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "ADDRESS",
+        "value": "27 Thistle Court",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "ADDRESS",
+        "value": "Dundee DD2 4PQ",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "PHONE",
+        "value": "01632 960417",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "PERSON",
+        "value": "Fiona Maclaren",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "type": "PERSON",
+        "value": "Nathaniel R. Osei",
+        "how": "label",
+        "kind": "partial"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "type": "ADDRESS",
+        "value": "3416 Willow Bend Drive",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "type": "ADDRESS",
+        "value": "Dayton, OH 45420",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "type": "PERSON",
+        "value": "Patricia Lindqvist",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-message-en-1",
+        "type": "ADDRESS",
+        "value": "18 Fernhill Road, Stockport SK4 2DD",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-message-en-1",
+        "type": "ID",
+        "value": "60214477",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-message-en-1",
+        "type": "PERSON",
+        "value": "Bernadette Quill",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-message-en-2",
+        "type": "ID",
+        "value": "EMP-30915",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-message-en-2",
+        "type": "PERSON",
+        "value": "Fergus Doyle",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-message-en-2",
+        "type": "ADDRESS",
+        "value": "6 Shandon Row, Cork T12 9XQ",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-1",
+        "type": "PERSON",
+        "value": "Rhiannon Pugh",
+        "how": "column",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-1",
+        "type": "PERSON",
+        "value": "Tobias Ellery",
+        "how": "column",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-1",
+        "type": "PERSON",
+        "value": "Mirela Sandu",
+        "how": "column",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-1",
+        "type": "ADDRESS",
+        "value": "23 Sandpiper Close, Plymouth PL2 3BN",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-1",
+        "type": "PERSON",
+        "value": "Keith Aldous",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-2",
+        "type": "PERSON",
+        "value": "Aroha Parata",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-2",
+        "type": "ADDRESS",
+        "value": "52 Totara Street, Whangarei 0110",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-2",
+        "type": "PERSON",
+        "value": "Wiremu Tahana",
+        "how": "text",
+        "kind": "complete"
+      }
+    ],
+    "lost": [
+      {
+        "document": "blind2-invoice-id-2",
+        "keep": "Paket"
+      },
+      {
+        "document": "blind2-letter-id-1",
+        "keep": "Jl. Jenderal Sudirman Kav. 21, Jakarta 12920"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "keep": "for the primary holder"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "keep": "You can pay online or call 1-800-555-0166 any day."
+      },
+      {
+        "document": "blind2-message-en-2",
+        "keep": "Salary of €42,000 a year will be paid into account"
+      },
+      {
+        "document": "blind2-message-en-2",
+        "keep": "Please reply to confirm. A signing bonus of €1,200 is payable after probation."
+      }
+    ],
+    "extras": [
+      {
+        "document": "blind2-invoice-id-2",
+        "type": "PERSON",
+        "value": "Paket"
+      },
+      {
+        "document": "blind2-letter-id-1",
+        "type": "ADDRESS",
+        "value": "Jl. Jenderal Sudirman Kav. 21, Jakarta 12920"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "type": "PHONE",
+        "value": "1-800-555-0166"
+      },
+      {
+        "document": "blind2-message-en-1",
+        "type": "EMAIL",
+        "value": "support@example.org"
+      },
+      {
+        "document": "blind2-message-en-2",
+        "type": "EMAIL",
+        "value": "onboarding@example.net"
+      }
+    ]
+  },
+  "rules+model": {
+    "labelled": {
+      "complete": 3,
+      "partial": 0,
+      "values": 150
+    },
+    "unlabelled": {
+      "complete": 7,
+      "partial": 0,
+      "values": 66
+    },
+    "keep": {
+      "kept": 434,
+      "total": 448
+    },
+    "extra": 15,
+    "entities": 224,
+    "how": {
+      "label": {
+        "complete": 3,
+        "partial": 0,
+        "values": 94
+      },
+      "column": {
+        "complete": 0,
+        "partial": 0,
+        "values": 21
+      },
+      "shape": {
+        "complete": 0,
+        "partial": 0,
+        "values": 35
+      },
+      "cue": {
+        "complete": 2,
+        "partial": 0,
+        "values": 31
+      },
+      "text": {
+        "complete": 5,
+        "partial": 0,
+        "values": 35
+      }
+    },
+    "misses": [
+      {
+        "document": "blind2-statement-en-2",
+        "type": "ADDRESS",
+        "value": "1187 Orchard Ridge Rd",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "type": "ADDRESS",
+        "value": "Madison, WI 53711",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-invoice-en-2",
+        "type": "ID",
+        "value": "MPR-30918",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "ID",
+        "value": "TN-0049128",
+        "how": "label",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "ADDRESS",
+        "value": "27 Thistle Court",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "ADDRESS",
+        "value": "Dundee DD2 4PQ",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-message-en-2",
+        "type": "ID",
+        "value": "EMP-30915",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-message-en-2",
+        "type": "ADDRESS",
+        "value": "6 Shandon Row, Cork T12 9XQ",
+        "how": "text",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-1",
+        "type": "ADDRESS",
+        "value": "23 Sandpiper Close, Plymouth PL2 3BN",
+        "how": "cue",
+        "kind": "complete"
+      },
+      {
+        "document": "blind2-record-en-2",
+        "type": "PERSON",
+        "value": "Aroha Parata",
+        "how": "label",
+        "kind": "complete"
+      }
+    ],
+    "lost": [
+      {
+        "document": "blind2-invoice-id-1",
+        "keep": "Poin Miles masuk ke"
+      },
+      {
+        "document": "blind2-invoice-id-2",
+        "keep": "Paket"
+      },
+      {
+        "document": "blind2-letter-id-1",
+        "keep": "Jl. Jenderal Sudirman Kav. 21, Jakarta 12920"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "keep": "Merchant"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "keep": "for the primary holder"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "keep": "Customer service: 1-800-555-0100"
+      },
+      {
+        "document": "blind2-invoice-en-2",
+        "keep": "Rewards ID:"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "keep": "Customer Relations, PO Box 118, Derby DE1 9ZZ"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "keep": "Mr"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "keep": "P.O. Box 4410, Columbus OH 43215"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "keep": "You can pay online or call 1-800-555-0166 any day."
+      },
+      {
+        "document": "blind2-message-en-2",
+        "keep": "Salary of €42,000 a year will be paid into account"
+      },
+      {
+        "document": "blind2-message-en-2",
+        "keep": "Please reply to confirm. A signing bonus of €1,200 is payable after probation."
+      },
+      {
+        "document": "blind2-record-en-2",
+        "keep": "Position: Yard Supervisor"
+      }
+    ],
+    "extras": [
+      {
+        "document": "blind2-invoice-id-1",
+        "type": "PERSON",
+        "value": "Poin Miles"
+      },
+      {
+        "document": "blind2-invoice-id-2",
+        "type": "PERSON",
+        "value": "Paket"
+      },
+      {
+        "document": "blind2-letter-id-1",
+        "type": "ADDRESS",
+        "value": "Jl. Jenderal Sudirman Kav. 21, Jakarta 12920"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "type": "PERSON",
+        "value": "Merchant"
+      },
+      {
+        "document": "blind2-statement-en-2",
+        "type": "PHONE",
+        "value": "1-800-555-0100"
+      },
+      {
+        "document": "blind2-invoice-en-1",
+        "type": "ACCOUNT",
+        "value": "53 004 085 616"
+      },
+      {
+        "document": "blind2-invoice-en-2",
+        "type": "PERSON",
+        "value": "Rewards"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "ADDRESS",
+        "value": "118, Derby DE1 9"
+      },
+      {
+        "document": "blind2-letter-en-1",
+        "type": "PERSON",
+        "value": "Mr Kilbride"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "type": "ADDRESS",
+        "value": "P.O. Box 4410, Columbus OH 43215"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "type": "PERSON",
+        "value": "Mr. Osei"
+      },
+      {
+        "document": "blind2-letter-en-2",
+        "type": "PHONE",
+        "value": "1-800-555-0166"
+      },
+      {
+        "document": "blind2-message-en-1",
+        "type": "EMAIL",
+        "value": "support@example.org"
+      },
+      {
+        "document": "blind2-message-en-2",
+        "type": "EMAIL",
+        "value": "onboarding@example.net"
+      },
+      {
+        "document": "blind2-record-en-2",
+        "type": "PERSON",
+        "value": "Yard Supervisor"
+      }
+    ]
+  }
+}

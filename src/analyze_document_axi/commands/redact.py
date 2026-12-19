@@ -78,14 +78,16 @@ def configure(parser: argparse.ArgumentParser) -> None:
         "Find names, accounts, cards, identity numbers, phone numbers, e-mail addresses and "
         "addresses in an indexed PDF or EPUB and write a redacted job in which each is a "
         "placeholder such as <PERSON_1>. Rules find what has a label, a checksum or a fixed "
-        "shape; add --model for names and addresses in free text. The output holds counts "
-        "only, never a value."
+        "shape; --model is advised for documents with personal data, because it also finds most "
+        "names and addresses in free text and under labels the rules do not know. The output "
+        "holds counts only, never a value."
     )
     parser.add_argument("job", help="job id or a unique prefix of at least 4 characters")
     parser.add_argument(
         "--model",
         action="store_true",
-        help="also run the local model for names and addresses (needs the extra `redact`)",
+        help="also run the local model, advised for documents with personal data (needs the extra "
+        "`redact`)",
     )
     parser.add_argument(
         "--pdf-out",
@@ -109,8 +111,9 @@ def not_checked_lines(*, model: bool, short: int = 0, positions: bool = True) ->
     names = (
         "names and addresses are found by a model, which may miss some"
         if model
-        else "names and addresses without a label (the rules do not find them in running text; "
-        '--model is meant for that and needs the extra "redact")'
+        else "names and addresses without a label (the rules do not find them in running text) and "
+        "values under a label the rules do not know; --model is advised for documents with "
+        'personal data and needs the extra "redact"'
     )
     lines = [
         names,
@@ -393,8 +396,9 @@ def _payload(
         )
     if "model" not in info["detectors"]:
         help_lines.append(
-            f"Run `{BIN} redact {job.id} --model` to also look for names and addresses in "
-            f'running text (needs the extra "redact")'
+            f"Run `{BIN} redact {job.id} --model`, advised for documents with personal "
+            f"data: it also looks for names and addresses in running text and under other labels "
+            f'(needs the extra "redact")'
         )
         del help_lines[: max(0, len(help_lines) - MAX_HELP_LINES)]  # the first line makes room
     return Payload(data=data, rows_key="types", total=len(rows), help=help_lines)

@@ -116,18 +116,18 @@ user asks for one.
 
 ## Documents with personal data
 
-Run `redact <job>` before you read a document that holds names, accounts, cards or other personal
-data, and read only the redacted job it names: `page`, `search`, `export` and the other lookups on
-it show placeholders such as `<PERSON_1>` where the values were. The same placeholder is the same
-value everywhere. Keep placeholders as they are in your notes and never guess the value behind one.
+Before you read a document that holds names, accounts, cards or other personal data, run
+`redact <job> --model`; when the extra or the model files are missing, run `redact <job>` (rules
+only) instead. Then read only the redacted job it names: the same placeholder (`<PERSON_1>`) is the
+same value. Keep placeholders as they are in your notes and never guess the value behind one.
 
 - Never open the map file (`redaction.json`) or any file of the source job of a redacted document:
   they hold the original values. Do not read the source job with the lookups either.
 - Pass the `not_checked` lines of the output on to the user. No detector finds everything: text
   inside images is never checked, and the rules do not find names and addresses in running text
-  (letters, messages, agreements, transaction descriptions). For such a document run
-  `redact <job> --model` when the extra `redact` is installed; when it is not, tell the user that
-  those names and addresses are not redacted.
+  (letters, messages, agreements, transaction descriptions), nor values under a label they do not
+  know. After a rules-only run, tell the user that such values may still stand in the redacted job
+  and that the install page has the model; install nothing unless the user asks.
 - `redact <job> --pdf-out <file>.pdf` also writes a redacted PDF (text removed, black boxes); it
   reads the original PDF. `figure <redacted job> <block-id> --image` is refused.
 

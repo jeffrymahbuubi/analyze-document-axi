@@ -10,7 +10,17 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 
 from analyze_document_axi.redact.checks import digits_only, luhn_ok, nik_ok, npwp_ok
-from analyze_document_axi.redact.fields import phrase_kind
+from analyze_document_axi.redact.fields import NAME_HEADS, phrase_kind, tokens
+from analyze_document_axi.redact.label_words import (
+    ACCOUNT_HEADS,
+    ADDRESS_LABELS,
+    BIRTH_STRONG,
+    BIRTH_WEAK,
+    CODE_DENY,
+    LABELS,
+    NAME_STRONG,
+    NAME_WEAK,
+)
 from analyze_document_axi.redact.patterns import EMAIL_RE, after_currency, is_amount_or_date
 from analyze_document_axi.redact.types import EntityType, Span
 
@@ -45,129 +55,6 @@ def _labels(labels: Sequence[str]) -> re.Pattern[str]:
     return re.compile(r"(?<![^\W_])(?:" + alternatives + r")(?![^\W_])", re.IGNORECASE)
 
 
-NAME_STRONG = (
-    "Atas Nama",
-    "=a\\.n\\.?",
-    "Kepada Yth",
-    "Dear",
-    "Pemilik Rekening",
-    "Account Name",
-    "Account Holder",
-    "Customer Name",
-)
-NAME_WEAK = ("Nama", "Nasabah", "Name")
-ADDRESS_LABELS = ("Alamat", "Address", "Domisili")
-BIRTH_STRONG = (
-    "Tempat/Tgl Lahir",
-    "Tempat/Tanggal Lahir",
-    "Tempat, Tgl Lahir",
-    "Tempat, Tanggal Lahir",
-    "Tanggal Lahir",
-    "Tgl Lahir",
-    "Date of Birth",
-)
-BIRTH_WEAK = ("TTL", "DOB")
-ID_NOUN = (
-    r"(?:nasabah|pelanggan|karyawan|pegawai|pekerja|anggota|peserta|pasien|mahasiswa|siswa|pelajar"
-    r"|pemohon|polis|rekam[ \t]+medis|bpjs|sim|keanggotaan|kepegawaian|customer|client|employee"
-    r"|staff|member(?:ship)?|participant|patient|student|applicant|policy|medical[ \t]+record"
-    r"|driver(?:'s|s)?[ \t]+licen[sc]e|licen[sc]e|social[ \t]+security|national[ \t]+insurance"
-    r"|insurance|subscriber|payroll|personnel|tenant|guest|passenger|loyalty|booking)"
-)
-LABELS: dict[EntityType, tuple[str, ...]] = {
-    "NIK": (
-        "NIK",
-        "No. KTP",
-        "Nomor KTP",
-        "National ID",
-        "KTP",
-        "e-KTP",
-        "Nomor Induk Kependudukan",
-        "No. Identitas",
-        "Nomor Identitas",
-        "Identity No",
-        "Identity Number",
-        "ID Card No",
-        "ID Card Number",
-    ),
-    "KK": ("No. KK", "Nomor KK"),
-    "NIP": ("NIP", "Nomor Induk Pegawai"),
-    "NPWP": (
-        "NPWP",
-        "Tax ID",
-        "TIN",
-        "Taxpayer ID",
-        "Tax No",
-        "Tax Number",
-        "Nomor Pokok Wajib Pajak",
-    ),
-    "PASSPORT": ("Paspor", "Passport", "No. Paspor", "Nomor Paspor", "Passport No"),
-    "ACCOUNT": (
-        "No. Rekening",
-        "Nomor Rekening",
-        "No. Rek",
-        "Rekening",
-        "Account No",
-        "Account Number",
-        "A/C",
-        "Virtual Account",
-        "No. VA",
-        "Nomor VA",
-        "No. Akun",
-        "Nomor Akun",
-        "Acct No",
-        "Acct Number",
-        "Acc No",
-        "Bank Account",
-    ),
-    "CARD": (
-        "No. Kartu",
-        "Nomor Kartu",
-        "Card No",
-        "Card Number",
-        "Kartu Kredit",
-        "Kartu Debit",
-        "Credit Card",
-        "Debit Card",
-    ),
-    "ID": (
-        "CIF",
-        "No. Nasabah",
-        "Nomor Nasabah",
-        "Customer No",
-        "Customer Number",
-        "Customer ID",
-        "No. Pelanggan",
-        "Nomor Pelanggan",
-        "Member No",
-        "Member ID",
-        "No. Polis",
-        "Nomor Polis",
-        rf"=(?:no\.?|nomor|number|id)[ \t]*(?:induk[ \t]+)?{ID_NOUN}",
-        rf"={ID_NOUN}[ \t]+(?:id|no\.?|number|nomor|code|kode|#)",
-        r"=(?:NIM|NIS|NISN|NRP|NIDN|NUPTK|MRN|SSN)",
-    ),
-    "PHONE": (
-        "Telp",
-        "Telepon",
-        "Tel",
-        "Phone",
-        "HP",
-        "WA",
-        "WhatsApp",
-        "Mobile",
-        "Fax",
-        "Handphone",
-        "Ponsel",
-        "Telephone",
-        "Cell",
-        "Cellphone",
-        "Contact No",
-        "Contact Number",
-        "No. Kontak",
-    ),
-    "EMAIL": ("Email", "E-mail", "Surel"),
-}
 MONEY_HEADER = re.compile(
     r"(?<![^\W_])(?:debit|kredit|credit|saldo|balance|jumlah|amount|nominal|nilai)(?![^\W_])",
     re.IGNORECASE,
@@ -178,7 +65,7 @@ _NAME_WEAK_RE = _labels(NAME_WEAK)
 _ADDRESS_RE = _labels(ADDRESS_LABELS)
 _BIRTH_STRONG_RE = _labels(BIRTH_STRONG)
 _BIRTH_WEAK_RE = _labels(BIRTH_WEAK)
-_LABEL_RES: dict[EntityType, re.Pattern[str]] = {
+LABEL_RES: dict[EntityType, re.Pattern[str]] = {
     kind: _labels(words) for kind, words in LABELS.items()
 }
 _NUMBER_NAME_BEFORE = re.compile(r"(?:no|nomor)\.?[ \t]*$", re.IGNORECASE)
@@ -192,7 +79,15 @@ _ALL_LABELS = _labels(
 _POS = r"[\d*xX]"  # a digit or a mask character
 NUM_WORD = r"(?:(?:no\.?|nomor|number|num\.?|#)[ \t]*:?[ \t]*)?"  # between a label and its number
 NUMBER = rf"{_POS}+(?:[ .\-]{_POS}+)*(?!\w|[.,]\d)"
-_IDENT = r"[A-Za-z0-9*]+(?:[\-/][A-Za-z0-9*]+)*(?!\w)"
+_FIELD_END = r"(?=[ \t]*(?:$|\n|[,;)]|\.(?!\d)|\t|[ ]{2,}))"
+_IDENT = (
+    rf"(?:\d{{2,}}(?: \d{{2,}}){{1,5}}{_FIELD_END}"  # digit groups that end the field
+    r"|[A-Za-z0-9*]+(?:[\-/][A-Za-z0-9*]+)*)(?!\w)"
+)
+_PHONE_FILLER = (  # `call us on`, `hubungi kami di`, `mobile is`
+    r"(?:(?:us|me|him|her|them|kami|saya|beliau)[ \t]+)?"
+    r"(?:(?:on|at|to|is|ke|di|pada|adalah)[ \t]+)?"
+)
 _PHONE = r"\+?(?:\(\d{1,5}\)[ .\-]?)?\d+(?:[ .\-]\d+)*(?!\w|[.,]\d)"
 _PASSPORT = r"(?:[A-Za-z]{1,2}\d{6,8}|\d{8,9})(?!\w)"
 _LETTER = r"[^\W\d_]"
@@ -250,7 +145,7 @@ def column_kind(header: str) -> EntityType | None:
         return None
     org = _ORG_HEADER.search(header) is not None
     best: tuple[int, int, EntityType] | None = None
-    patterns: list[tuple[EntityType, re.Pattern[str]]] = list(_LABEL_RES.items())
+    patterns: list[tuple[EntityType, re.Pattern[str]]] = list(LABEL_RES.items())
     if not org:
         patterns.append(("PERSON", _labels((*NAME_STRONG, *NAME_WEAK, "Nama Rekening"))))
     patterns.append(("ADDRESS", _ADDRESS_RE))
@@ -263,7 +158,12 @@ def column_kind(header: str) -> EntityType | None:
     if best is not None:
         return best[2]
     phrase = phrase_kind(header)
-    return phrase[0] if phrase is not None and phrase[1] in ("sure", "role") else None
+    if phrase is not None and phrase[1] in ("sure", "role"):
+        return phrase[0]
+    words = set(tokens(header))
+    if words & ACCOUNT_HEADS and not words & (CODE_DENY | NAME_HEADS):
+        return "ACCOUNT"
+    return None
 
 
 def label_only(text: str) -> bool:
@@ -282,14 +182,14 @@ def cell_span(text: str, kind: EntityType) -> Span | None:
     if not body:
         return None
     start = text.index(body)
-    if not _cell_fits(kind, body) or (
+    if not cell_fits(kind, body) or (
         kind in ("ACCOUNT", "CARD", "ID", "PHONE") and is_amount_or_date(body)
     ):
         return None
     return Span(start, start + len(body), kind, SCORE_LABEL, "rules")
 
 
-def _cell_fits(kind: EntityType, body: str) -> bool:
+def cell_fits(kind: EntityType, body: str) -> bool:
     """Whether a whole cell has the shape of `kind`."""
     if kind in ("PERSON", "ADDRESS"):
         return sum(c.isalpha() for c in body) >= 3
@@ -316,12 +216,15 @@ def _value_fits(kind: EntityType, value: str) -> bool:
 
 def _numbers_after_labels(text: str) -> list[Span]:
     spans: list[Span] = []
-    for kind, label in _LABEL_RES.items():
+    for kind, label in LABEL_RES.items():
         if kind == "EMAIL":
             continue
         filler = _FILLER_WORDS if kind == "ACCOUNT" else ""
         shape = {"ID": _IDENT, "PHONE": _PHONE, "PASSPORT": _PASSPORT}.get(kind, NUMBER)
-        after = re.compile(LOOSE + NUM_WORD + filler + f"(?P<v>{shape})", re.IGNORECASE)
+        between = NUM_WORD + filler + NUM_WORD if filler else NUM_WORD
+        if kind == "PHONE":
+            between = _PHONE_FILLER + NUM_WORD
+        after = re.compile(LOOSE + between + f"(?P<v>{shape})", re.IGNORECASE)
         for found in label.finditer(text):
             value = after.match(text, found.end())
             if value is None:

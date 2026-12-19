@@ -1,4 +1,4 @@
-"""One scorer for every invented redaction set (dev, held-out, fresh and the blind set).
+"""One scorer for every invented redaction set (dev, held-out, fresh and the blind sets).
 
 `score_set` runs the real pipeline on the documents of a set with the detectors it is given:
 write the PDF, `index`, split into units, detect, resolve, replace, and then count per distinct
@@ -24,10 +24,14 @@ from analyze_document_axi.redact.units import units_of
 from redaction_fixtures import Fixture, dev_fixtures, fixture_pdf, gold_values
 from redaction_fixtures_fresh import fresh_fixtures
 from redaction_fixtures_heldout import heldout_fixtures
-from redaction_fixtures_lines import line_fixture_pdf, load_fixtures
+from redaction_fixtures_lines import line_fixture_pdf, load_fixtures, load_how
 
-BLIND_FILE = Path(__file__).parent / "data" / "redaction_blind.json"
-RESULT_FILE = Path(__file__).parent / "data" / "redaction_blind_result.json"
+DATA = Path(__file__).parent / "data"
+BLIND_FILE = DATA / "redaction_blind.json"
+RESULT_FILE = DATA / "redaction_blind_result.json"
+BLIND2_FILES = (DATA / "redaction_blind2_id.json", DATA / "redaction_blind2_en.json")
+RESULT2_FILE = DATA / "redaction_blind2_result.json"
+BLIND_SETS = ("blind", "blind2")
 WITH_EXTRAS = ("dev", "heldout")  # their PDFs also carry metadata, a link and an attachment
 
 
@@ -53,9 +57,40 @@ class SetScore:
     extras: tuple[tuple[str, str, str], ...]  # document, type, value
 
 
+def blind_files(name: str) -> tuple[Path, ...]:
+    """The fixture files of a blind set (read from this module at call time)."""
+    if name == "blind":
+        return (BLIND_FILE,)
+    if name == "blind2":
+        return tuple(BLIND2_FILES)
+    raise ValueError(f"{name!r} is no blind set")
+
+
+def result_file(name: str) -> Path:
+    """The file that records the one scoring of a blind set."""
+    if name == "blind":
+        return RESULT_FILE
+    if name == "blind2":
+        return RESULT2_FILE
+    raise ValueError(f"{name!r} is no blind set")
+
+
+def how_of(name: str) -> dict[tuple[str, str, str], str]:
+    """(document, type, value) -> how it is introduced, over the files of a blind set."""
+    found: dict[tuple[str, str, str], str] = {}
+    for path in blind_files(name):
+        found.update(load_how(path))
+    return found
+
+
 def set_names() -> list[str]:
-    """dev, heldout and fresh, and blind while its file exists."""
-    return ["dev", "heldout", "fresh", *(["blind"] if BLIND_FILE.exists() else [])]
+    """dev, heldout and fresh; blind while its file exists; blind2 while both of its files do."""
+    return [
+        "dev",
+        "heldout",
+        "fresh",
+        *(name for name in BLIND_SETS if all(path.exists() for path in blind_files(name))),
+    ]
 
 
 def fixtures_of(name: str) -> list[Fixture]:
@@ -65,8 +100,8 @@ def fixtures_of(name: str) -> list[Fixture]:
         return heldout_fixtures()
     if name == "fresh":
         return fresh_fixtures()
-    if name == "blind":
-        return load_fixtures(BLIND_FILE)
+    if name in BLIND_SETS:
+        return [fixture for path in blind_files(name) for fixture in load_fixtures(path)]
     raise ValueError(f"unknown set {name!r}")
 
 

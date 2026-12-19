@@ -2,7 +2,8 @@
 
 The scorer runs the real pipeline on the documents of a set with the detectors it is given. The
 rules rows asserted here are the baseline of the rules before the label grammar; the script tests
-use a fake model and temporary blind and result files, never the real ones.
+use a fake model and temporary blind and result files, never the real ones. The recorded results
+of both blind sets are pinned by their hashes: they are never written again.
 """
 
 # pyright: reportUnknownMemberType=false, reportUnknownVariableType=false, reportUnknownArgumentType=false
@@ -22,9 +23,11 @@ import redaction_sets
 from analyze_document_axi.contracts import CliError
 from analyze_document_axi.redact.rules import RulesDetector
 from analyze_document_axi.redact.types import EntityType, Span, Unit
-from redaction_sets import SetScore, fixtures_of, score_set, set_names, table
+from redaction_sets import SetScore, fixtures_of, how_of, score_set, set_names, table
 from test_redaction_fixtures_fresh import full_set, good_file, write
 
+FIRST_RESULT_SHA256 = "d2b4b0f3ff3b3f9f81c31b3471704c6d77fa71c40cc0577ce89b01e85c0efe81"
+SECOND_RESULT_SHA256 = "bf7a171c71898d2c76749bf0b973a5d0426ac04918f60e96384bd4ef3aef1ef3"
 SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 SCRIPT = SCRIPTS / "score_redaction_sets.py"
 needs_script = pytest.mark.skipif(not SCRIPT.is_file(), reason="the dev script is not in this tree")
@@ -119,6 +122,7 @@ def test_set_names_list_blind_only_while_its_file_exists(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(redaction_sets, "BLIND_FILE", tmp_path / "none.json")
+    monkeypatch.setattr(redaction_sets, "BLIND2_FILES", (tmp_path / "none.json",))
     assert set_names() == ["dev", "heldout", "fresh"]
     path = write(tmp_path, good_file(), "blind.json")
     monkeypatch.setattr(redaction_sets, "BLIND_FILE", path)
@@ -134,6 +138,61 @@ def test_the_real_file_names_are_beside_the_tests() -> None:
     assert redaction_sets.RESULT_FILE.name == "redaction_blind_result.json"
     assert redaction_sets.BLIND_FILE.parent == redaction_sets.RESULT_FILE.parent
     assert redaction_sets.BLIND_FILE.parent.name == "data"
+    assert [p.name for p in redaction_sets.BLIND2_FILES] == [
+        "redaction_blind2_id.json",
+        "redaction_blind2_en.json",
+    ]
+    assert redaction_sets.RESULT2_FILE.name == "redaction_blind2_result.json"
+    assert redaction_sets.BLIND_SETS == ("blind", "blind2")
+    assert {p.parent for p in redaction_sets.BLIND2_FILES} == {redaction_sets.BLIND_FILE.parent}
+    assert redaction_sets.RESULT2_FILE.parent == redaction_sets.BLIND_FILE.parent
+    assert redaction_sets.blind_files("blind") == (redaction_sets.BLIND_FILE,)
+    assert redaction_sets.result_file("blind2") == redaction_sets.RESULT2_FILE
+    with pytest.raises(ValueError, match="blind set"):
+        redaction_sets.blind_files("dev")
+    with pytest.raises(ValueError, match="blind set"):
+        redaction_sets.result_file("dev")
+
+
+def test_the_recorded_result_of_the_first_blind_set_is_pinned() -> None:
+    text = redaction_sets.RESULT_FILE.read_bytes()
+    assert hashlib.sha256(text).hexdigest() == FIRST_RESULT_SHA256
+
+
+def test_the_recorded_result_of_the_second_blind_set_is_pinned() -> None:
+    text = redaction_sets.RESULT2_FILE.read_bytes()
+    assert hashlib.sha256(text).hexdigest() == SECOND_RESULT_SHA256
+
+
+def two_files(tmp_path: Path) -> tuple[Path, Path]:
+    """A file for `id` (the statement) and one for `en` (the form) of the second blind set."""
+    docs = good_file()["documents"]
+    return (
+        write(tmp_path, {"documents": [docs[1]]}, "blind2_id.json"),
+        write(tmp_path, {"documents": [docs[0]]}, "blind2_en.json"),
+    )
+
+
+def test_the_second_blind_set_is_listed_only_while_both_files_exist(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    id_file, en_file = tmp_path / "blind2_id.json", tmp_path / "blind2_en.json"
+    monkeypatch.setattr(redaction_sets, "BLIND_FILE", tmp_path / "none.json")
+    monkeypatch.setattr(redaction_sets, "BLIND2_FILES", (id_file, en_file))
+    assert set_names() == ["dev", "heldout", "fresh"]
+    two_files(tmp_path)
+    en_file.rename(tmp_path / "hidden.json")
+    assert set_names() == ["dev", "heldout", "fresh"]  # one file is not enough
+    (tmp_path / "hidden.json").rename(en_file)
+    assert set_names() == ["dev", "heldout", "fresh", "blind2"]
+    monkeypatch.setattr(redaction_sets, "BLIND_FILE", write(tmp_path, good_file(), "blind.json"))
+    assert set_names() == ["dev", "heldout", "fresh", "blind", "blind2"]
+    assert redaction_sets.blind_files("blind2") == (id_file, en_file)
+    assert [f.name for f in fixtures_of("blind2")] == ["blind-statement-id", "blind-form-en"]
+    assert [f.name for f in fixtures_of("blind")] == ["blind-form-en", "blind-statement-id"]
+    how = how_of("blind2")
+    assert len(how) == 5 and how[("blind-statement-id", "PERSON", "Hendra Gunawan")] == "column"
+    assert how_of("blind") == how
 
 
 def test_the_table_has_a_header_and_one_row_per_arm_and_set() -> None:
@@ -174,6 +233,10 @@ def script(
     monkeypatch.setattr(module, "_commit", lambda: "0" * 40)
     monkeypatch.setattr(redaction_sets, "BLIND_FILE", tmp_path / "blind.json")
     monkeypatch.setattr(redaction_sets, "RESULT_FILE", tmp_path / "result.json")
+    monkeypatch.setattr(
+        redaction_sets, "BLIND2_FILES", (tmp_path / "blind2_id.json", tmp_path / "blind2_en.json")
+    )
+    monkeypatch.setattr(redaction_sets, "RESULT2_FILE", tmp_path / "result2.json")
     return Script(module, capsys)
 
 
@@ -234,8 +297,21 @@ def test_blind_detail_has_one_line_per_how_code(script: Script, tmp_path: Path) 
     code, out, _ = script.run("--set", "blind", "--detail")
     assert code == 0
     how = [line for line in out.splitlines() if line.startswith("  how ")]
-    assert [line.split()[1] for line in how] == ["label", "column", "shape", "text"]
-    assert [line.split()[-1] for line in how] == ["2", "1", "1", "1"]
+    assert [line.split()[1] for line in how] == ["label", "column", "shape", "cue", "text"]
+    assert [line.split()[-1] for line in how] == ["2", "1", "1", "0", "1"]
+    assert "  how cue 0/0 of 0" in how
+
+
+@needs_script
+def test_the_second_blind_set_has_its_own_detail_lines(script: Script, tmp_path: Path) -> None:
+    two_files(tmp_path)
+    code, out, _ = script.run("--set", "blind2", "--detail")
+    assert code == 0 and [line.split()[:2] for line in out.splitlines()[1:2]] == [
+        ["rules", "blind2"]
+    ]
+    how = [line for line in out.splitlines() if line.startswith("  how ")]
+    assert [line.split()[1] for line in how] == ["label", "column", "shape", "cue", "text"]
+    assert [line.split()[-1] for line in how] == ["2", "1", "1", "0", "1"]
 
 
 @needs_script
@@ -281,6 +357,54 @@ def test_record_writes_both_arms_once(script: Script, tmp_path: Path) -> None:
     before = redaction_sets.RESULT_FILE.read_bytes()
     assert script.run("--record", "--model", "--set", "blind")[0] == 1
     assert redaction_sets.RESULT_FILE.read_bytes() == before
+
+
+@needs_script
+def test_record_of_the_second_set_writes_its_own_file_once(script: Script, tmp_path: Path) -> None:
+    id_file, en_file = two_files(tmp_path)
+    first = redaction_sets.RESULT_FILE
+    first.write_bytes(b"first result\n")
+    code, out, _ = script.run("--record", "--model", "--set", "blind2")
+    assert code == 0 and "recorded" in out
+    text = redaction_sets.RESULT2_FILE.read_text(encoding="utf-8")
+    assert "\r" not in text and str(tmp_path) not in text and "\\" not in text
+    result = json.loads(text)
+    assert result["schema"] == "redaction-blind-result/v2" and "fixture_sha256" not in result
+    assert result["rules_commit"] == "0" * 40
+    assert result["fixtures"] == [
+        {"file": "blind2_id.json", "sha256": hashlib.sha256(id_file.read_bytes()).hexdigest()},
+        {"file": "blind2_en.json", "sha256": hashlib.sha256(en_file.read_bytes()).hexdigest()},
+    ]
+    rules, model = result["rules"], result["rules+model"]
+    assert sorted(rules["how"]) == ["column", "cue", "label", "shape", "text"]
+    assert rules["labelled"]["values"] == 4 and rules["unlabelled"]["values"] == 1
+    assert model["labelled"] == rules["labelled"] and set(result) >= {
+        "date",
+        "rules",
+        "rules+model",
+    }
+    assert first.read_bytes() == b"first result\n"  # the first result file is left alone
+    before = redaction_sets.RESULT2_FILE.read_bytes()
+    code, _, err = script.run("--record", "--model", "--set", "blind2")
+    assert code == 1 and "never overwritten" in err
+    assert redaction_sets.RESULT2_FILE.read_bytes() == before
+
+
+@needs_script
+def test_record_of_two_blind_sets_at_once_is_a_usage_error(script: Script, tmp_path: Path) -> None:
+    blind_file(tmp_path)
+    two_files(tmp_path)
+    code, out, err = script.run("--record", "--model")
+    assert (code, out) == (2, "") and "--set" in err and "exactly one blind set" in err
+    code, _, err = script.run("--record", "--model", "--set", "blind", "--set", "blind2")
+    assert code == 2 and "--set" in err
+    assert not redaction_sets.RESULT_FILE.exists() and not redaction_sets.RESULT2_FILE.exists()
+
+
+@needs_script
+def test_round2_without_check_is_a_usage_error(script: Script) -> None:
+    code, _, err = script.run("--round2", "id")
+    assert code == 2 and "--check" in err
 
 
 @needs_script

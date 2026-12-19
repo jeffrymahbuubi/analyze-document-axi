@@ -10,7 +10,7 @@
 ## Install the tool
 
 ```text
-uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.5.0"
+uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.6.0"
 ```
 
 This puts `analyze-document-axi` on your `PATH`. Check it:
@@ -19,15 +19,20 @@ This puts `analyze-document-axi` on your `PATH`. Check it:
 analyze-document-axi --version
 ```
 
-It prints the bare version (`0.5.0`). Running the command with no arguments shows the
+It prints the bare version (`0.6.0`). Running the command with no arguments shows the
 [home view](reference/home.md): where the store is and which documents are indexed.
 
 ## Upgrade
 
 ```text
-uv tool install --force "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.5.0"
+uv tool install --force "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.6.0"
 ```
 
+- New in 0.6: redaction rules that read more label wordings and the place of a value (in the block
+  below its label, in rows of a table the reader did not see, after a label joined by one space); a
+  number after `ISBN` is no longer replaced. `redact --model` is now advised for documents with
+  [personal data](guide/redaction.md). No job needs a rebuild: run `redact` again for a new redacted
+  job.
 - New in 0.5: [a table over several pages read as one](reference/table.md#tables-over-page-breaks)
   with `table --chain`, also as one CSV file, and [tables framed by horizontal
   lines](guide/indexing.md#tables), which include tables of words.
@@ -66,7 +71,8 @@ See [connect your agent](guide/agents.md).
 ## Install the model for `redact --model` (optional)
 
 `redact` finds values with rules and needs nothing extra. `redact --model` also runs a local model
-that finds names and addresses in running text. It needs two things, both optional and both on your
+that finds names and addresses in running text and under labels the rules do not know. It is advised
+for [documents with personal data](guide/redaction.md). It needs two things, both optional and both on your
 disk before the run, because the tool never downloads anything:
 
 1. **The extra `redact`** adds PyTorch and Transformers. They take about 3.2 GB installed. From a
@@ -74,7 +80,7 @@ disk before the run, because the tool never downloads anything:
    a GPU the model runs on the CPU, more slowly). For a tool install, install the extra with the tool:
 
    ```text
-   uv tool install --force "analyze-document-axi[redact] @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.5.0"
+   uv tool install --force "analyze-document-axi[redact] @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.6.0"
    ```
 
 2. **The model files**, about 570 MB, in the folder `redakta-pdp-278m` under the models folder
