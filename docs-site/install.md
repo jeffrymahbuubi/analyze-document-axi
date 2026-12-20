@@ -10,7 +10,7 @@
 ## Install the tool
 
 ```text
-uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.6.0"
+uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.7.0"
 ```
 
 This puts `analyze-document-axi` on your `PATH`. Check it:
@@ -19,15 +19,19 @@ This puts `analyze-document-axi` on your `PATH`. Check it:
 analyze-document-axi --version
 ```
 
-It prints the bare version (`0.6.0`). Running the command with no arguments shows the
+It prints the bare version (`0.7.0`). Running the command with no arguments shows the
 [home view](reference/home.md): where the store is and which documents are indexed.
 
 ## Upgrade
 
 ```text
-uv tool install --force "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.6.0"
+uv tool install --force "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.7.0"
 ```
 
+- New in 0.7: [code](guide/indexing.md#code) in a font that is monospaced only by measure is found,
+  `Listing` captions name the code below them, captions in another weight of the body font are read,
+  and code set with wide line spacing no longer gets a blank line between every two lines. Run
+  `index` again on PDFs with code to get these.
 - New in 0.6: redaction rules that read more label wordings and the place of a value (in the block
   below its label, in rows of a table the reader did not see, after a label joined by one space); a
   number after `ISBN` is no longer replaced. `redact --model` is now advised for documents with
@@ -41,14 +45,16 @@ uv tool install --force "analyze-document-axi @ git+https://github.com/jeffrymah
   file](reference/table.md#as-a-csv-file), [a SessionStart hook for your
   agent](reference/setup.md#the-session-hook), and redaction rules that know more label wordings.
 - Jobs made with an older version stay readable. Run `index` on the PDF again to rebuild its job with
-  links between the parts of a table over several pages and tables framed by horizontal lines
-  (0.5), footnotes and reference lists (0.4), figures and captions (0.3) and the tables found from
-  drawn cell borders (0.2). EPUB jobs made with 0.3 need no rebuild.
+  code, listing captions and blank lines in code (0.7), links between the parts of a table over
+  several pages and tables framed by horizontal lines (0.5), footnotes and reference lists (0.4),
+  figures and captions (0.3) and the tables found from drawn cell borders (0.2). EPUB jobs made
+  with 0.3 need no rebuild.
 - **Rebuilding a PDF job keeps most block ids.** From 0.5 on, a block that stays at the same place
   keeps its id when the job is rebuilt. Ids change only on pages where the newer version finds
-  a table it did not find before; citations to those blocks no longer resolve, the page numbers stay
-  right. This holds for jobs made with 0.4: a job made with 0.3 or older gets new ids for all its
-  blocks. To keep a job as it is, copy its job folder before you run `index` again.
+  a table, a caption or a code block it did not find before; citations to those blocks no longer
+  resolve, the page numbers stay right. This holds for jobs made with 0.4: a job made with 0.3 or
+  older gets new ids for all its blocks. To keep a job as it is, copy its job folder before you run
+  `index` again.
 - A redacted copy made with an older version keeps what that version left in. Run `redact` on the
   source job again to apply the new rules, and check the result as before.
 - If you installed the [Agent Skill](guide/agents.md), run `analyze-document-axi setup --skill` again
@@ -80,7 +86,7 @@ disk before the run, because the tool never downloads anything:
    a GPU the model runs on the CPU, more slowly). For a tool install, install the extra with the tool:
 
    ```text
-   uv tool install --force "analyze-document-axi[redact] @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.6.0"
+   uv tool install --force "analyze-document-axi[redact] @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.7.0"
    ```
 
 2. **The model files**, about 570 MB, in the folder `redakta-pdp-278m` under the models folder

@@ -259,11 +259,16 @@ def _find(job: Job, blocks: list[Block], block_id: str) -> Block:
             return block
         help_lines = [f"Run `{BIN} page {job.id} --page {block['page']}` to read its page"]
         caption = block.get("caption")
-        if block["kind"] == "caption" and caption is not None and caption["target"] is not None:
-            command = "figure" if caption["type"] == "figure" else "table"
+        # a listing caption names a code block: the `page` line above is its lookup
+        if (
+            block["kind"] == "caption"
+            and caption is not None
+            and caption["target"] is not None
+            and caption["type"] in ("figure", "table")
+        ):
             help_lines.insert(
                 0,
-                f"Run `{BIN} {command} {job.id} {caption['target']}` to read the "
+                f"Run `{BIN} {caption['type']} {job.id} {caption['target']}` to read the "
                 f"{caption['type']} this caption names",
             )
         help_lines.append(f"Run `{BIN} figure {job.id}` to list the figures")

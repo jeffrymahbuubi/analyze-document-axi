@@ -17,7 +17,12 @@ from analyze_document_axi.contracts import (
     PageRecord,
     block_id,
 )
-from analyze_document_axi.pdf.captions import caption_info, link_tables
+from analyze_document_axi.pdf.captions import (
+    body_family,
+    caption_info,
+    link_listings,
+    link_tables,
+)
 from analyze_document_axi.pdf.figure_regions import (
     EDGE,
     Box,
@@ -67,9 +72,10 @@ def add_figures(
     The input blocks are not changed. Pages without figures keep their blocks as they were.
     """
     body = body_size(blocks)
+    family = body_family(blocks, body)
     by_page: dict[int, list[Block]] = {p["page"]: [] for p in pages}
     for block in blocks:
-        by_page.setdefault(block["page"], []).append(_classify(block, body))
+        by_page.setdefault(block["page"], []).append(_classify(block, body, family))
 
     table_links: list[tuple[Block, Block]] = []
     named: dict[int, set[int]] = {}
@@ -77,6 +83,8 @@ def add_figures(
         links = link_tables(page_blocks)
         named[number] = set(links.values())
         table_links.extend((page_blocks[c], page_blocks[t]) for c, t in links.items())
+        listing_links = link_listings(page_blocks)
+        table_links.extend((page_blocks[c], page_blocks[t]) for c, t in listing_links.items())
 
     raw = {r.page: r for r in raw_pages}
     decoration = _decoration(raw_pages)
@@ -96,9 +104,9 @@ def add_figures(
 # ---- rule C and the page contexts ------------------------------------------------------------
 
 
-def _classify(block: Block, body: float | None) -> Block:
+def _classify(block: Block, body: float | None, family: str | None) -> Block:
     copy = block.copy()
-    info = caption_info(block, body)
+    info = caption_info(block, body, family)
     if info is not None:
         copy["kind"] = "caption"
         copy["caption"] = info

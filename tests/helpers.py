@@ -211,7 +211,7 @@ def make_caption_block(
     order: int,
     text: str,
     *,
-    type: Literal["figure", "table"] = "figure",
+    type: Literal["figure", "table", "listing"] = "figure",
     name: str,
     number: str,
     target: str | None = None,

@@ -24,6 +24,7 @@ from analyze_document_axi.pdf.paths import MAX_RULE_THICKNESS as MAX_RULE_THICKN
 from analyze_document_axi.pdf.paths import MIN_RULE_LENGTH as MIN_RULE_LENGTH
 from analyze_document_axi.pdf.paths import Box, clip_box, read_drawings, read_rules
 from analyze_document_axi.pdf.paths import Rule as Rule
+from analyze_document_axi.pdf.pitch import PitchTable
 from analyze_document_axi.pdf.raw import SAME_ROW_OVERLAP as SAME_ROW_OVERLAP
 from analyze_document_axi.pdf.raw import RawImage as RawImage
 from analyze_document_axi.pdf.raw import RawLine as RawLine
@@ -131,10 +132,12 @@ def _silence_mupdf() -> None:
 def _read_open_pdf(doc: Any, path: Path, on_page: Callable[[int, int], None] | None) -> PdfContent:
     total = cast(int, doc.page_count)
     pages: list[RawPage] = []
+    pitch = PitchTable(is_mono)  # looked up now, so a test can replace `is_mono`
     for index in range(total):
-        pages.append(_read_page(doc.load_page(index), index + 1))
+        pages.append(_read_page(doc.load_page(index), index + 1, pitch))
         if on_page is not None:
             on_page(index + 1, total)
+    pitch.mark(page.lines for page in pages)
     if not any(line.text.strip() for page in pages for line in page.lines):
         raise CliError(
             f"{path.name} has no text layer; scanned PDFs are not supported yet",
@@ -169,7 +172,7 @@ def _read_outline(doc: Any) -> list[OutlineEntry]:
     ]
 
 
-def _read_page(page: Any, number: int) -> RawPage:
+def _read_page(page: Any, number: int, pitch: PitchTable) -> RawPage:
     data = cast(Mapping[str, Any], page.get_text("dict", flags=TEXT_FLAGS, sort=False))
     lines: list[RawLine] = []
     marks: list[RawMark] = []
@@ -180,6 +183,7 @@ def _read_page(page: Any, number: int) -> RawPage:
             raw = _read_line(line, group)
             if raw is not None:
                 lines.append(raw)
+                pitch.add_line(cast(Sequence[Mapping[str, Any]], line["spans"]))
             marks.extend(line_marks(cast(Sequence[Mapping[str, Any]], line["spans"])))
     label = str(page.get_label() or "")
     width = round(float(data["width"]), 1)

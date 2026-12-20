@@ -1,7 +1,8 @@
-"""Captions (rule C) and the table they name (rule T) of the change add-figures-captions.
+"""Captions (rule C), the table they name (rule T) and the code a listing caption names (rule L).
 
-A caption is a `text` block whose first line starts with a label such as `Figure 3` or `Table 2.1`
-and either punctuation or a caption-like font follows. Pure functions over blocks: no PDF library.
+A caption is a `text` block whose first line starts with a label such as `Figure 3`, `Table 2.1`
+or `Listing 3.2` and either punctuation or a caption-like font follows. Pure functions over
+blocks: no PDF library.
 """
 
 import re
@@ -14,7 +15,8 @@ from analyze_document_axi.pdf.figure_regions import MAX_GAP, rs, x_overlap
 # A table label may stand in Indonesian, and after a word that says the table goes on.
 LABEL = re.compile(
     r"^(?:(?i:continued|lanjutan)\s+(?=(?i:tab)))?"
-    r"(Figure|Fig\.|FIGURE|Table|TABLE|Tabel|TABEL)\s+((?:[A-Z]\.?)?\d+(?:\.\d+)*)"
+    r"(Figure|Fig\.|FIGURE|Table|TABLE|Tabel|TABEL|Listing|LISTING)\s+"
+    r"((?:[A-Z]\.?)?\d+(?:\.\d+)*)"
 )
 # C2: what may follow the number in a strong caption.
 _STRONG_TAIL = re.compile(r"\s*[:.|\u2013\u2014](?:\s|$)")
@@ -29,7 +31,30 @@ MIN_CAPTION_SIZE = 0.6
 MIN_TABLE_GAP = -2.0
 
 
-def caption_info(block: Block, body: float | None) -> CaptionInfo | None:
+def family(name: str) -> str:
+    """C3: the type family of a font name, the name up to the first hyphen."""
+    return name.split("-")[0]
+
+
+def body_family(blocks: Sequence[Block], body: float | None) -> str | None:
+    """C3: the family with most characters among the non-code blocks at the body size."""
+    if body is None:
+        return None
+    chars: dict[str, int] = {}
+    for block in blocks:
+        font = block["font"]
+        if block["kind"] == "code" or font["mono"] or rs(font["size"]) != body:
+            continue
+        name = family(font["name"])
+        chars[name] = chars.get(name, 0) + len(block["text"])
+    if not chars:
+        return None
+    return max(chars.items(), key=lambda item: item[1])[0]
+
+
+def caption_info(
+    block: Block, body: float | None, body_family: str | None = None
+) -> CaptionInfo | None:
     """Rule C: the caption record of a `text` block, or None when it is no caption."""
     if block["kind"] != "text":
         return None
@@ -48,14 +73,21 @@ def caption_info(block: Block, body: float | None) -> CaptionInfo | None:
     if not strong:
         if _WEAK_TAIL.match(rest) is None:
             return None
-        caption_font = block["font"]["bold"] or (
-            body is not None and rs(block["font"]["size"]) != body
+        caption_font = (
+            block["font"]["bold"]
+            or (body is not None and rs(block["font"]["size"]) != body)
+            or (body_family is not None and family(block["font"]["name"]) != body_family)
         )
         if not caption_font:
             return None
     word, number = match.group(1), match.group(2)
+    kind = word.lower()
     return {
-        "type": "table" if word.lower().startswith("tab") else "figure",
+        "type": "listing"
+        if kind.startswith("lis")
+        else "table"
+        if kind.startswith("tab")
+        else "figure",
         "name": f"{word} {number}",
         "number": number,
         "target": None,
@@ -89,6 +121,34 @@ def link_tables(page_blocks: Sequence[Block]) -> dict[int, int]:
                 gap = box[1] - cap[3]
             if MIN_TABLE_GAP <= gap <= MAX_GAP and (best is None or gap < best[0]):
                 best = (gap, t)
+        if best is not None:
+            taken.add(best[1])
+            named[index] = best[1]
+    return named
+
+
+def link_listings(page_blocks: Sequence[Block]) -> dict[int, int]:
+    """Rule L on the blocks of one page in order: listing-caption index -> code block index.
+
+    Each caption, in block order, takes the nearest code block not yet named that overlaps it
+    horizontally and starts within `MAX_GAP` below it; a tie goes to the first block.
+    """
+    codes = [i for i, block in enumerate(page_blocks) if block["kind"] == "code"]
+    named: dict[int, int] = {}
+    taken: set[int] = set()
+    for index, block in enumerate(page_blocks):
+        info = block.get("caption")
+        if block["kind"] != "caption" or info is None or info["type"] != "listing":
+            continue
+        cap = block["bbox"]
+        best: tuple[float, int] | None = None
+        for c in codes:
+            box = page_blocks[c]["bbox"]
+            if c in taken or x_overlap(cap, box) <= 0:
+                continue
+            gap = box[1] - cap[3]
+            if MIN_TABLE_GAP <= gap <= MAX_GAP and (best is None or gap < best[0]):
+                best = (gap, c)
         if best is not None:
             taken.add(best[1])
             named[index] = best[1]

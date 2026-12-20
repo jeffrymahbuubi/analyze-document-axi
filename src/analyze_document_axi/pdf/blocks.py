@@ -4,7 +4,9 @@ Rules, applied per page to MuPDF's lines in order:
 1. whitespace-only lines are dropped;
 2. each MuPDF block is split into runs of lines with the same mono-ness; a non-mono run is a block;
 3. adjacent mono runs merge into one code block when they overlap horizontally and the gap is at
-   most `MAX_CODE_GAP` line heights; empty lines are rebuilt from the vertical gap;
+   most `MAX_CODE_GAP` line heights; empty lines are rebuilt from the vertical steps, counted in
+   the block's line pitch (the usual smallest step from one line to the next), or in line heights
+   when the block shows no pitch;
 4. code indentation is rebuilt from the line's x position;
 5. a code block is marked "geometry" when 3 or 4 added anything or any of its lines was joined
    from several fragments with gaps rebuilt from positions (`RawLine.rebuilt`), else "text-layer";
@@ -18,6 +20,7 @@ Rows of fragments on one baseline are joined before this module, by `pdf/rows.py
 mono and other fragments arrives here as one non-mono line and stays inside its text block.
 """
 
+import itertools
 import math
 import statistics
 from collections.abc import Mapping, Sequence
@@ -28,6 +31,9 @@ from analyze_document_axi.contracts import Block, FontInfo, Table, block_id
 from analyze_document_axi.pdf.reader import RawLine
 
 MAX_CODE_GAP = 2.5  # line heights between two mono runs that still form one code block
+MIN_STEP = 0.5  # line heights: a smaller step down is not a new row
+MAX_PITCH = 2.0  # line heights: a block whose smallest step is larger shows no single pitch
+PITCH_BAND = 1.5  # steps up to this many times the smallest one count as one line pitch
 
 
 @dataclass(frozen=True)
@@ -125,6 +131,7 @@ def _belong_together(previous: _Run, run: _Run) -> bool:
 def _code_text(lines: Sequence[RawLine]) -> tuple[str, Literal["text-layer", "geometry"]]:
     """Rules 3-5: join code lines, rebuilding blank lines and indentation from geometry."""
     height = _line_height(lines)
+    pitch = _line_pitch(lines, height)
     width = statistics.median((ln.bbox[2] - ln.bbox[0]) / len(ln.text) for ln in lines)
     left = min(ln.bbox[0] for ln in lines)
     rebuilt = any(line.rebuilt for line in lines)
@@ -132,7 +139,10 @@ def _code_text(lines: Sequence[RawLine]) -> tuple[str, Literal["text-layer", "ge
     previous: RawLine | None = None
     for line in lines:
         if previous is not None:
-            blanks = max(0, _round_half_up((line.bbox[1] - previous.bbox[3]) / height))
+            if pitch is not None:
+                blanks = max(0, _round_half_up((line.bbox[1] - previous.bbox[1]) / pitch) - 1)
+            else:
+                blanks = max(0, _round_half_up((line.bbox[1] - previous.bbox[3]) / height))
             if blanks:
                 rebuilt = True
                 out.extend([""] * blanks)
@@ -142,6 +152,22 @@ def _code_text(lines: Sequence[RawLine]) -> tuple[str, Literal["text-layer", "ge
         out.append(" " * max(0, indent) + line.text)
         previous = line
     return "\n".join(out), "geometry" if rebuilt else "text-layer"
+
+
+def _line_pitch(lines: Sequence[RawLine], height: float) -> float | None:
+    """The block's line pitch: the median of its steps up to `PITCH_BAND` times the smallest one.
+
+    A step is the distance from the top of a line to the top of the next. Steps under `MIN_STEP`
+    line heights are not candidates. None when no step is a candidate or the smallest one is
+    `MAX_PITCH` line heights or more: a block in which every step holds an empty line has no
+    pitch of its own.
+    """
+    steps = [b.bbox[1] - a.bbox[1] for a, b in itertools.pairwise(lines)]
+    candidates = [step for step in steps if step >= MIN_STEP * height]
+    if not candidates or min(candidates) >= MAX_PITCH * height:
+        return None
+    smallest = min(candidates)
+    return statistics.median(step for step in candidates if step <= PITCH_BAND * smallest)
 
 
 def _round_half_up(value: float) -> int:

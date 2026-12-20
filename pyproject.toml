@@ -1,6 +1,6 @@
 [project]
 name = "analyze-document-axi"
-version = "0.6.0"
+version = "0.7.0"
 description = "AXI-style CLI that lets AI agents understand documents beyond their plain text"
 readme = "README.md"
 license = "AGPL-3.0-only"

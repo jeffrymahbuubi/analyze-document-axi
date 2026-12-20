@@ -47,10 +47,14 @@ are never joined across the two columns of a two-column page.
 
 ## Code
 
-Consecutive lines set in a monospaced font form one `code` block. The spaces inside a line are stored
+Consecutive lines set in a monospaced font form one `code` block. A font counts as monospaced by its
+name or flag, or, without either, when the tool measures the same width per character in at least
+five different pieces of its text. A code line may hold a symbol of one or two characters from
+another font. The spaces inside a line are stored
 exactly as the text layer holds them. When the text layer has no characters for the indentation of a
-line, the tool rebuilds it from the line's position, and it rebuilds blank lines from the vertical
-gaps. A block with rebuilt whitespace is named in `rebuilt_whitespace` in the lookup output, and in an
+line, the tool rebuilds it from the line's position. Blank lines are rebuilt from the vertical
+positions: the step from one line to the next is counted in units of the block's usual line step,
+so code set with wide line spacing gets no blank line between every two lines. A block with rebuilt whitespace is named in `rebuilt_whitespace` in the lookup output, and in an
 export its citation line says `whitespace rebuilt, verify before quoting`.
 
 ## Sections
@@ -173,11 +177,13 @@ only on invented documents.
 
 ## Figures and captions
 
-A **caption** is a text block whose first line starts with `Figure`, `Fig.`, `Table` or `Tabel`
+A **caption** is a text block whose first line starts with `Figure`, `Fig.`, `Table`, `Tabel` or `Listing`
 (also after `Continued` or `Lanjutan`) and a number
-(`Figure 3`, `Table A.1`, `Fig. 2.4`) followed by a colon, a full stop, a bar or a dash, or set in a
-bold or different font. It is stored as a block of kind `caption` with the text unchanged. A line
+(`Figure 3`, `Table A.1`, `Fig. 2.4`) followed by a colon, a full stop, a bar or a dash, or set in
+bold, in another size or in another type family than the body text. It is stored as a block of kind `caption` with the text unchanged. A line
 such as `Figure 3 shows the results`, set like the body text, is ordinary text.
+
+A `Listing` caption names the code block that starts right below it on the same page.
 
 A **figure** is a `figure` block: the place of a picture or drawing. A figure is found from its
 caption: the tool takes the drawn shapes, embedded images and small label text next to the caption,

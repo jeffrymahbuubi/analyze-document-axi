@@ -9,7 +9,7 @@ User guide: https://jeffrymahbuubi.github.io/analyze-document-axi/
 ## Install
 
 ```bash
-uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.6.0"
+uv tool install "analyze-document-axi @ git+https://github.com/jeffrymahbuubi/analyze-document-axi@v0.7.0"
 ```
 
 Python 3.12; no GPU, model or network needed.

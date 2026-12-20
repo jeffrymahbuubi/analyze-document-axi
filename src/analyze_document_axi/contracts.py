@@ -18,7 +18,7 @@ from typing import Any, Literal, NotRequired, TypedDict
 
 SCHEMA = "analyze-document-axi/job/v1"
 # bumped by any change to extraction flags, block formation or the structure pass
-EXTRACT_SCHEMA = 9
+EXTRACT_SCHEMA = 11
 # version of the id rule of `block_id`, hashed into every PDF block id; bumped only when that rule
 # changes, so that a block that stays in place keeps its id when its job is rebuilt
 ID_SCHEMA = 7
@@ -126,7 +126,7 @@ class FigureInfo(TypedDict):
 
 
 class CaptionInfo(TypedDict):
-    type: Literal["figure", "table"]
+    type: Literal["figure", "table", "listing"]
     name: str  # "Figure 3"
     number: str  # "3", "2.1", "B.1"
     target: str | None  # block id of the figure or table it names
