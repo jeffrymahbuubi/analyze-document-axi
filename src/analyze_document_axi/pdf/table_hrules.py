@@ -44,7 +44,8 @@ MIN_FRAME_WIDTH = 60.0  # pt: a shorter line is a rule under a heading, not a fr
 EXTENT_TOL = 4.0  # pt: lines whose ends differ by less have one extent
 CAPTION_GAP = 40.0  # pt: the table caption stands this close above or below the frame
 MIN_BODY_ROWS = 2  # rows below the header that hold two or more cells
-TABLE_LABEL = re.compile(r"(?:Table|TABLE)\s+(?:[A-Z]\.?)?\d+(?:\.\d+)*")
+# C1: after `Table`/`TABLE` the number may be a roman numeral that no letter or digit follows.
+TABLE_LABEL = re.compile(r"(?:Table|TABLE)\s+(?:(?:[A-Z]\.?)?\d+(?:\.\d+)*|[IVXL]+(?![A-Za-z0-9]))")
 
 Rung = tuple[float, float, float]  # position (y), first x, last x of one horizontal line
 

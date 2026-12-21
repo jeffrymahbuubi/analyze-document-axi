@@ -14,7 +14,13 @@ Rules, applied per page to MuPDF's lines in order:
 7. a line whose `group` is a key of `tables` is a marker for a table found by `pdf/tables.py`: it
    forms a block of its own, kind "table", with `text` = the marker's text (one row per line, cells
    split by tabs), `lines` = the rows and `table` = the mapping's value. It never merges with a
-   neighbouring run, so a table between two code runs keeps them two code blocks.
+   neighbouring run, so a table between two code runs keeps them two code blocks;
+8. lead lines (H1): inside a MuPDF block, 1 to `MAX_LEAD_LINES` lines that share one font key
+   (font name, size rounded to 0.5 pt) and either whose first line starts with an outline label
+   (`OUTLINE_LABEL`) or that read as an unnumbered primary heading (`unnumbered_head`: `REFERENCES`,
+   `ACKNOWLEDGMENT`, `APPENDIX A ...`) form a block of their own when the next line has another
+   key. The check holds only in the lead zone (the start of a MuPDF block, after a table marker,
+   after a lead split); mono lines never split.
 
 Rows of fragments on one baseline are joined before this module, by `pdf/rows.py`; a mixed row of
 mono and other fragments arrives here as one non-mono line and stays inside its text block.
@@ -22,6 +28,7 @@ mono and other fragments arrives here as one non-mono line and stays inside its 
 
 import itertools
 import math
+import re
 import statistics
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -29,11 +36,15 @@ from typing import Literal
 
 from analyze_document_axi.contracts import Block, FontInfo, Table, block_id
 from analyze_document_axi.pdf.reader import RawLine
+from analyze_document_axi.structure.headings import unnumbered_head
 
 MAX_CODE_GAP = 2.5  # line heights between two mono runs that still form one code block
 MIN_STEP = 0.5  # line heights: a smaller step down is not a new row
 MAX_PITCH = 2.0  # line heights: a block whose smallest step is larger shows no single pitch
 PITCH_BAND = 1.5  # steps up to this many times the smallest one count as one line pitch
+MAX_LEAD_LINES = 3  # a heading above its paragraph: at most this many lines (rule 8)
+SIZE_STEP = 0.5  # pt: font sizes compare in steps of this size
+OUTLINE_LABEL = re.compile(r"^\s*(?:[IVXLCDM]+\.|[A-Z]\.|\d{1,2}\)|[a-z][:)])\s+\S")
 
 
 @dataclass(frozen=True)
@@ -86,23 +97,49 @@ def form_blocks(
 
 def _split_runs(lines: Sequence[RawLine], tables: Mapping[int, Table]) -> list[_Run]:
     """Rule 2: a new run starts when the MuPDF block or the mono-ness changes; rule 7: a marker
-    line is a run of its own."""
+    line is a run of its own; rule 8: lead lines with an outline label split off."""
     runs: list[_Run] = []
     current: list[RawLine] = []
+    lead_zone = True
     for line in lines:
         if line.group in tables:
             if current:
                 runs.append(_Run(current[-1].mono, tuple(current)))
                 current = []
             runs.append(_Run(False, (line,), tables[line.group]))
+            lead_zone = True
             continue
         if current and (line.group != current[-1].group or line.mono != current[-1].mono):
             runs.append(_Run(current[-1].mono, tuple(current)))
             current = []
+            lead_zone = True
+        elif current and not line.mono and _font_key(line) != _font_key(current[-1]):
+            if lead_zone and _is_lead(current):
+                runs.append(_Run(False, tuple(current)))
+                current = []
+            else:
+                lead_zone = False
         current.append(line)
     if current:
         runs.append(_Run(current[-1].mono, tuple(current)))
     return runs
+
+
+def _font_key(line: RawLine) -> tuple[str, float]:
+    return line.font, round(line.size / SIZE_STEP) * SIZE_STEP
+
+
+def _is_lead(run: Sequence[RawLine]) -> bool:
+    """Rule 8: 1 to `MAX_LEAD_LINES` lines of one font key that start with a label or read as an
+    unnumbered primary heading."""
+    if not 1 <= len(run) <= MAX_LEAD_LINES:
+        return False
+    key = _font_key(run[0])
+    if any(_font_key(line) != key for line in run):
+        return False
+    if OUTLINE_LABEL.match(run[0].text):
+        return True
+    return unnumbered_head("\n".join(line.text for line in run)) is not None
 
 
 def _merge_code_runs(runs: Sequence[_Run]) -> list[_Run]:

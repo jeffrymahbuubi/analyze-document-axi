@@ -72,6 +72,8 @@ help[3]: Run `analyze-document-axi reference 49ff02d084ce7d92 --limit 2 --offset
 
 - **By label** (`by: label`). One to three digits, with or without square brackets (`12`, `[12]`), or
   text without white space inside square brackets (`[Knu84]`). The entries with that label.
+  Several numbers are looked up together: `[13], [14]`, `[28]-[30]` (every number from 28 to 30)
+  or `[3, 5-7]`.
 - **By author and year** (`by: author-year`). Any other citation. Its names are the words that start
   with a capital letter, except `et`, `al`, `and`, `the`, `in`, `see`, `eg`, `ie` and `cf`; its year is
   its last four-digit number from 1500 to 2099, with a following lower-case letter when it has one.

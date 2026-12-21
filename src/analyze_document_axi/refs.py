@@ -23,6 +23,9 @@ _LEAD_END = re.compile(r",\s| and | & |\.\s")
 _BROKEN_WORD = re.compile(r"(?<=[^\W\d_])- (?=[a-z])")
 _EDGES = re.compile(r"^[\s()\[\]]+|[\s()\[\]]+$")
 _DIGITS = re.compile(r"\d{1,3}")
+_GROUP = re.compile(r"\[?\d{1,3}\]?(?:\s*(?:,|and|[-\u2013\u2014])\s*\[?\d{1,3}\]?)+")
+_GROUP_PART = re.compile(r"\d{1,3}|[-\u2013\u2014]")
+_RANGE_MAX = 100
 _NOT_A_NAME = frozenset({"et", "al", "and", "the", "in", "see", "eg", "ie", "cf"})
 _NOT_A_CITATION = "Give a label such as `[12]` or an author with a year such as `(Author, 2020)`"
 
@@ -45,6 +48,9 @@ class Citation:
 
     by: str  # `BY_LABEL` or `BY_AUTHOR_YEAR`
     q: str  # the query without white space and brackets at both ends
+    labels: tuple[
+        str, ...
+    ]  # by label: the labels asked for in order (several for a group), else ()
     names: tuple[str, ...]  # author-year: the names as typed, in order
     year: str | None  # author-year: four digits
     letter: str  # author-year: the letter after the year, "" without
@@ -108,12 +114,14 @@ def _whole_word(name: str, text: str) -> bool:
 
 
 def parse_citation(citation: str) -> Citation:
-    """Read a citation (rules Q2 and Q3); a `CliError` of code 2 when it holds no label or name."""
+    """Read a citation (rules Q2, Q3, Q7); a `CliError` of code 2 when it holds no label or name."""
     query = " ".join(citation.split())
     q = _EDGES.sub("", query)
+    if _GROUP.fullmatch(q):
+        return Citation(BY_LABEL, q, _group_labels(q), (), None, "")
     bracketed = query.startswith("[") and query.endswith("]")
     if _DIGITS.fullmatch(q) or (bracketed and q and not _spaced(q)):
-        return Citation(BY_LABEL, q, (), None, "")
+        return Citation(BY_LABEL, q, (q,), (), None, "")
     years = list(_YEAR.finditer(q))
     names = tuple(
         m.group()
@@ -123,7 +131,30 @@ def parse_citation(citation: str) -> Citation:
     if not names:
         raise CliError(f"cannot read a citation from {citation!r}", help=[_NOT_A_CITATION], code=2)
     year, letter = (years[-1].group(1), years[-1].group(2)) if years else (None, "")
-    return Citation(BY_AUTHOR_YEAR, q, names, year, letter)
+    return Citation(BY_AUTHOR_YEAR, q, (), names, year, letter)
+
+
+def _group_labels(q: str) -> tuple[str, ...]:
+    """The distinct labels of a group such as `3, 5-7` (rule Q7), in order.
+
+    A dash before number `n` after number `m` stands for `m+1..n` when `0 < n - m <= 100`, else
+    for `n` alone.
+    """
+    labels: list[str] = []
+    previous: int | None = None
+    dash = False
+    for part in _GROUP_PART.findall(q):
+        if not part[0].isdigit():
+            dash = True
+            continue
+        n = int(part)
+        if dash and previous is not None and 0 < n - previous <= _RANGE_MAX:
+            wanted = [str(i) for i in range(previous + 1, n + 1)]
+        else:
+            wanted = [part]
+        labels.extend(label for label in wanted if label not in labels)
+        previous, dash = n, False
+    return tuple(labels)
 
 
 def _spaced(text: str) -> bool:
@@ -148,8 +179,8 @@ def find_entries(found: Sequence[Entry], citation: str) -> tuple[str, list[Entry
     """
     asked = parse_citation(citation)
     if asked.by == BY_LABEL:
-        wanted = fold(asked.q)
-        return BY_LABEL, [e for e in found if e.label is not None and fold(e.label) == wanted]
+        wanted = {fold(label) for label in asked.labels}
+        return BY_LABEL, [e for e in found if e.label is not None and fold(e.label) in wanted]
     first = asked.names[0]
     matches: list[tuple[int, Entry]] = []
     for entry in found:

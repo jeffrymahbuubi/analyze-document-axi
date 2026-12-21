@@ -28,9 +28,11 @@ def configure(parser: argparse.ArgumentParser) -> None:
     parser.description = (
         "Without a citation: list the reference entries in document order. With a citation: the "
         "entries it names. One to three digits, with or without square brackets, or a label in "
-        "square brackets is looked up by label; any other citation by the author names and the "
-        "year it holds, for example (Lewis et al., 2019) or Devlin 2019. Only stored text is "
-        "shown, and the original file is not read."
+        "square brackets is looked up by label; so is a group of such numbers joined by commas, "
+        '`and` or a dash, for example "[13], [14]" or "[3, 5-7]" (a dash stands for every '
+        "number in between). Any other citation is looked up by the author names and the year it "
+        "holds, for example (Lewis et al., 2019) or Devlin 2019. Only stored text is shown, and "
+        "the original file is not read."
     )
     parser.add_argument("job", help="job id or a unique prefix of at least 4 characters")
     parser.add_argument(
@@ -69,7 +71,7 @@ def run(args: argparse.Namespace) -> Payload:
         asked = parse_citation(query)  # a usage error comes before anything else
         by, chosen = find_entries(found, query)
         total = len(chosen)
-        term = asked.q if by == BY_LABEL else asked.names[0]
+        term = query if len(asked.labels) > 1 else asked.q if by == BY_LABEL else asked.names[0]
         data["query"] = query
         data["by"] = by
     if not found:

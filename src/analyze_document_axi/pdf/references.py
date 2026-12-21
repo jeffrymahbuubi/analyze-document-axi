@@ -1,6 +1,10 @@
 """Reference lists and their entries: rule R of the change `add-footnotes-references`.
 
 Imports the contracts only. Nothing but `kind` and `reference` of a block changes.
+
+Rule R7 of the change `fix-ieee-paper-layout`: in a labelled list a block set in another size than
+the first block of the list (sizes in steps of half a point) and without a label line stays out of
+the list, so a paragraph after the last entry (an author biography) is not taken for its tail.
 """
 
 import re
@@ -69,6 +73,21 @@ def _labelled_starts(
     return starts, entry, last_number
 
 
+def _size(block: Block) -> float:
+    """The font size in steps of half a point."""
+    return round(block["font"]["size"] * 2) / 2
+
+
+def _in_list_size(region: list[Block]) -> list[Block]:
+    """Rule R7: drop the blocks of another size in which no line starts with a label."""
+    size = _size(region[0])
+    return [
+        b
+        for b in region
+        if _size(b) == size or any(_label(line) is not None for line in b["text"].split("\n"))
+    ]
+
+
 def _half(block: Block, widths: dict[int, float | None]) -> bool:
     width = widths.get(block["page"])
     return width is not None and block["bbox"][0] >= width / 2
@@ -89,8 +108,10 @@ def add_references(pages: Sequence[PageRecord], blocks: list[Block]) -> None:
 
 
 def _mark_list(region: list[Block], entry: int, widths: dict[int, float | None]) -> int:
-    """Rules R3 to R6 for one list; returns the entry counter after it."""
+    """Rules R3 to R7 for one list; returns the entry counter after it."""
     labelled = _label(region[0]["text"].split("\n")[0]) is not None
+    if labelled:
+        region = _in_list_size(region)
     left: dict[tuple[int, bool], float] = {}
     if not labelled:
         for block in region:

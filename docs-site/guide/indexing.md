@@ -72,6 +72,17 @@ Section ids are `s1`, `s2`, ... in document order over the whole tree. A bookmar
 on its target page whose text matches the bookmark title. If no block matches, the section starts at
 the first block of that page and `toc --fields anchor` shows `page` instead of `matched`.
 
+Papers numbered the IEEE way are read too: `I.`, `II.` ... are level 1, and below them `A.`,
+`1)` and `a)` or `a:` are levels 2 to 4. Each label must be the next one in order, and the heading
+must stand on its own line in another font than the body text. A line without a number in the
+font of the level 1 headings is a level 1 heading when it reads `REFERENCES`, `ACKNOWLEDGMENT`,
+`APPENDIX` (with or without a label and title), `NOMENCLATURE` or `BIOGRAPHIES`. After
+`REFERENCES` no numbered heading is looked for, except below an `APPENDIX` heading, so that a
+reference such as `A. Writer, ...` is never taken for a heading. Roman labels that follow each
+other without body text between them, such as the labels of a figure or the items of a list, are
+not headings. A heading word such as `ACKNOWLEDGMENT` or `APPENDIX A` that stands in its own font
+at the start of a paragraph is stored as a heading of its own.
+
 ## Tables
 
 Tables are found in three ways, all without a model:
@@ -185,6 +196,13 @@ such as `Figure 3 shows the results`, set like the body text, is ordinary text.
 
 A `Listing` caption names the code block that starts right below it on the same page.
 
+A sentence that starts like a caption (`Table 2. summarizes ...`) stays text when a real caption
+with that label exists. `TABLE II` with a roman number is a table caption.
+
+Some PDFs draw a table as outlines, without any text. Such a table cannot be read as cells. Its
+caption names a `figure` block instead (a table picture, `graphics: drawing`, with the caption's
+name), and `figure <job> <id> --image` renders it.
+
 A **figure** is a `figure` block: the place of a picture or drawing. A figure is found from its
 caption: the tool takes the drawn shapes, embedded images and small label text next to the caption,
 up to the nearest paragraph of body text, and stores their common box. Pictures without a caption
@@ -226,6 +244,8 @@ from the text layer. A mark stays in the text exactly where the PDF has it, as a
   in them: at each line that starts with a label (`[12]`, `[Knu84]` or `12.`; numbers must count up
   by one), or, in a list without labels, at each paragraph on the left edge of its column. No block
   is merged or split, so one entry can span several blocks and one block can hold several entries.
+  In a list with labels, a paragraph in another type size that starts no entry (the authors'
+  biographies after the last entry) is not part of the list.
   [`reference`](../reference/reference.md) lists the entries and finds the one a citation names.
 
 The summary of `index` counts `footnote_blocks` and `reference_entries`. Limits:

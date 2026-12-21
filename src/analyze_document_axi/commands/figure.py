@@ -259,18 +259,17 @@ def _find(job: Job, blocks: list[Block], block_id: str) -> Block:
             return block
         help_lines = [f"Run `{BIN} page {job.id} --page {block['page']}` to read its page"]
         caption = block.get("caption")
-        # a listing caption names a code block: the `page` line above is its lookup
-        if (
-            block["kind"] == "caption"
-            and caption is not None
-            and caption["target"] is not None
-            and caption["type"] in ("figure", "table")
-        ):
-            help_lines.insert(
-                0,
-                f"Run `{BIN} {caption['type']} {job.id} {caption['target']}` to read the "
-                f"{caption['type']} this caption names",
-            )
+        # the command follows the kind of the block the caption names, not the caption's type
+        # (a table picture is a figure block); a code target keeps the `page` line above
+        if block["kind"] == "caption" and caption is not None and caption["target"] is not None:
+            named = next((b["kind"] for b in blocks if b["id"] == caption["target"]), None)
+            command = named if named is not None else caption["type"]
+            if command in ("figure", "table"):
+                help_lines.insert(
+                    0,
+                    f"Run `{BIN} {command} {job.id} {caption['target']}` to read the "
+                    f"{command} this caption names",
+                )
         help_lines.append(f"Run `{BIN} figure {job.id}` to list the figures")
         raise CliError(
             f"block {block_id} is a {block['kind']} block, not a figure", help=help_lines

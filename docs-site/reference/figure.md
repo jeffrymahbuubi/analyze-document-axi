@@ -36,7 +36,8 @@ analyze-document-axi figure 3f2a9c01 b4e1c0a97d21 --image --dpi 200
 A figure is a `figure` block: the place of a picture or drawing on a page, with no text of its own.
 Its caption, when the PDF has one, is a separate `caption` block that names it. The tool locates
 figures and their captions; it does not read or describe what a figure shows. See
-[what indexing extracts](../guide/indexing.md#figures-and-captions).
+[what indexing extracts](../guide/indexing.md#figures-and-captions). A table that the PDF draws
+without text appears here under its caption's name (`TABLE 1`).
 
 `figure <job>` lists the figures in document order with `id`, `page`, `name` (`Figure 3`, empty
 without a caption), `graphics` (`image`, `drawing` or `mixed`), `size` (width x height in points) and

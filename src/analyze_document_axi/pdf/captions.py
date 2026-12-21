@@ -13,10 +13,12 @@ from analyze_document_axi.pdf.figure_regions import MAX_GAP, rs, x_overlap
 
 # C1: the label at the start of the first line; the number is `3`, `2.1`, `B.1`, `A1`, `S3`.
 # A table label may stand in Indonesian, and after a word that says the table goes on.
+# After `Table`/`TABLE` (group `tbl`) the number may also be a roman numeral (`II`) that no letter
+# or digit follows; the conditional makes any other word fail on a roman numeral.
 LABEL = re.compile(
     r"^(?:(?i:continued|lanjutan)\s+(?=(?i:tab)))?"
-    r"(Figure|Fig\.|FIGURE|Table|TABLE|Tabel|TABEL|Listing|LISTING)\s+"
-    r"((?:[A-Z]\.?)?\d+(?:\.\d+)*)"
+    r"(?P<word>(?P<tbl>Table|TABLE)|Figure|Fig\.|FIGURE|Tabel|TABEL|Listing|LISTING)\s+"
+    r"(?P<number>(?:[A-Z]\.?)?\d+(?:\.\d+)*|(?(tbl)[IVXL]+(?![A-Za-z0-9])|(?!)))"
 )
 # C2: what may follow the number in a strong caption.
 _STRONG_TAIL = re.compile(r"\s*[:.|\u2013\u2014](?:\s|$)")
@@ -80,7 +82,7 @@ def caption_info(
         )
         if not caption_font:
             return None
-    word, number = match.group(1), match.group(2)
+    word, number = match.group("word"), match.group("number")
     kind = word.lower()
     return {
         "type": "listing"
@@ -93,6 +95,34 @@ def caption_info(
         "target": None,
         "target_page": None,
     }
+
+
+def mentions(blocks: Sequence[Block], body: float | None, body_family: str | None) -> set[str]:
+    """C5: ids of the blocks that only mention a caption label found in a caption font elsewhere.
+
+    Blocks that `caption_info` accepts are grouped by (type, number). In a group with a member in
+    the body font (not bold, body size, body family when one is known) and a member not in it, the
+    body-font members are sentences such as `Table 2. summarizes ...`, not captions.
+    """
+    if body is None:
+        return set()
+    groups: dict[tuple[str, str], list[tuple[str, bool]]] = {}
+    for block in blocks:
+        info = caption_info(block, body, body_family)
+        if info is None:
+            continue
+        font = block["font"]
+        plain = (
+            not font["bold"]
+            and rs(font["size"]) == body
+            and (body_family is None or family(font["name"]) == body_family)
+        )
+        groups.setdefault((info["type"], info["number"]), []).append((block["id"], plain))
+    found: set[str] = set()
+    for members in groups.values():
+        if any(plain for _, plain in members) and not all(plain for _, plain in members):
+            found.update(ident for ident, plain in members if plain)
+    return found
 
 
 def link_tables(page_blocks: Sequence[Block]) -> dict[int, int]:

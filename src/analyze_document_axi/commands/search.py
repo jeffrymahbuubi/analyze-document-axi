@@ -211,11 +211,11 @@ def run(args: argparse.Namespace) -> Payload:
         rows_key="hits",
         total=len(hits),
         offset=args.offset,
-        help=_help(job, shown),
+        help=_help(job, shown, blocks),
     )
 
 
-def _help(job: Job, shown: Sequence[Hit]) -> list[str]:
+def _help(job: Job, shown: Sequence[Hit], blocks: Sequence[Block]) -> list[str]:
     """Lookups for the first hit: its section and page, then the first table and the first
     figure caption among the hits."""
     first = shown[0].block
@@ -227,15 +227,20 @@ def _help(job: Job, shown: Sequence[Hit]) -> list[str]:
     if table is not None:
         what = "its cells" if is_epub_block(table) else "a box per cell"
         lines.append(f"Run `{BIN} table {job.id} {table['id']}` for {what}")
-    figure = next((_figure_target(hit.block) for hit in shown if _figure_target(hit.block)), None)
+    kinds = {b["id"]: b["kind"] for b in blocks}
+    targets = (_figure_target(hit.block, kinds) for hit in shown)
+    figure = next((target for target in targets if target is not None), None)
     if figure is not None:
         lines.append(f"Run `{BIN} figure {job.id} {figure}` for the figure of that caption")
     return lines
 
 
-def _figure_target(block: Block) -> str | None:
-    """The id of the figure block that a caption block names, or None."""
+def _figure_target(block: Block, kinds: dict[str, str]) -> str | None:
+    """The id of the figure block that a caption block names, or None. The target's own kind
+    decides, so the caption of a table picture (a figure block) counts as well; a target that is
+    not in `kinds` is judged by the caption's type."""
     info = block.get("caption")
-    if block["kind"] != "caption" or info is None or info["type"] != "figure":
+    if block["kind"] != "caption" or info is None or info["target"] is None:
         return None
-    return info["target"]
+    kind = kinds.get(info["target"], info["type"])
+    return info["target"] if kind == "figure" else None

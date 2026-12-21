@@ -339,7 +339,7 @@ def test_a_pdf_manifest_has_no_format_and_is_reused(home: Path, tmp_path: Path) 
     job, manifest, _ = index_pdf(pdf)
     assert "format" not in manifest
     assert "epub" not in manifest
-    assert manifest["extract_schema"] == EXTRACT_SCHEMA == 11
+    assert manifest["extract_schema"] == EXTRACT_SCHEMA == 14
     assert list(manifest)[:10] == words(
         "schema extract_schema tool_version job status created_at seconds source pdf extractor"
     )
